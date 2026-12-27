@@ -36,6 +36,9 @@
   // Distance between neighbouring motors on a regular N-arm frame.
   function neighbourSpacing(wheelbase, n) { return wheelbase * Math.sin(Math.PI / n); }
 
+  // Air density against the 15 C sea-level standard. Bench tables are taken as standard air.
+  function airRatio(air) { if (!air) return 1; const t = air.temp_c == null ? 15 : air.temp_c; return Math.pow(1 - 2.25577e-5 * (air.alt_m || 0), 5.25588) * 288.15 / (273.15 + t); }
+
   function resolve(build, db, over) {
     const p = Object.assign({}, build.parts, over && over.parts);
     const motor = byId(db.motors, p.motor);
@@ -73,12 +76,15 @@
     const t = c.prop.table;
     const maxThrust = Math.max.apply(null, t.map((r) => r[1]));
     const maxCurrent = Math.max.apply(null, t.map((r) => r[2]));
-    const hover = atThrust(t, auw / c.n);
+    // At the same rpm, thrust and power both scale with density. So hovering in thin air is like lifting more in standard air.
+    const air = airRatio(over && over.air), hover = atThrust(t, auw / c.n / air), std = air === 1 ? null : atThrust(t, auw / c.n);
+    // Rotor theory says power rises with 1/sqrt(density) at least, so take whichever answer is higher.
+    if (hover) { const f = std ? Math.max(air, std.power / hover.power / Math.sqrt(air)) : air; hover.current *= f; hover.power *= f; }
     const wh = c.battery.cells * CELL_V * c.battery.mah / 1000;
     const hoverW = hover ? hover.power * c.n + c.avionicsW : null;
     const r = {
       config: c, lines, auw_g: auw, estimated_g: estimated,
-      twr: maxThrust * c.n / auw, max_total_a: maxCurrent * c.n, max_motor_a: maxCurrent,
+      air, twr: maxThrust * air * c.n / auw, max_total_a: maxCurrent * Math.max(1, air) * c.n, max_motor_a: maxCurrent * Math.max(1, air), // thin air never relaxes a current check
       battery_a: c.battery.c * c.battery.mah / 1000, energy_wh: wh,
       hover: hover, hover_w: hoverW, hover_min: hoverW ? wh * USABLE / hoverW * 60 : null,
       spacing_mm: neighbourSpacing(c.frame.wheelbase_mm, c.n), prop_mm: c.prop.diameter_in * IN,
@@ -146,5 +152,5 @@
   const vehicle = (b) => !/ardupilot/i.test(b.firmware) ? null : b.plane ? 'plane' : 'copter', wiki = (v, p) => `https://ardupilot.org/${v}/docs/${p}.html`;
   const docs = (b, text) => { const v = vehicle(b); return v ? WIKI.filter((w) => w[0].test(text) && (!w[3] || w[3] === v)).map((w) => ({ name: w[2], url: wiki(v, w[1]) })) : []; };
   const partDoc = (b, kind, part) => { const v = vehicle(b); if (!v) return null; if (part && part.ardupilot) return { name: part.name, url: part.ardupilot }; const w = WIKI_PART[kind]; return w && (!w[2] || w[2] === v) ? { name: w[1], url: wiki(v, w[0]) } : null; };
-  return { docs, partDoc, atThrust, neighbourSpacing, resolve, analyse, weightLines, CELL_V, USABLE };
+  return { docs, partDoc, airRatio, atThrust, neighbourSpacing, resolve, analyse, weightLines, CELL_V, USABLE };
 });

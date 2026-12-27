@@ -17,7 +17,7 @@
   const icon = (k) => `<svg class="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
   const mini = (b) => { const d = D.dims(b, db) || { w: 1000, h: 1110, plane: true }, s = Math.max(d.w, d.h) * 1.04; return `<svg viewBox="${-s / 2} ${-s / 2} ${s} ${s}" aria-hidden="true">${D.shape(d)}</svg>`; };
   $('#rail').innerHTML = builds.map((b) => `<button data-id="${b.id}" style="--k:${HUE[b.id]}">${mini(b)}<span>${esc(b.short)}</span></button>`).join('');
-  const pick = (id) => { cur = builds.find((b) => b.id === id) || cur; const had = Object.keys(over.parts).length; if (had && stage) stage.rebuild(cur, {}); over = { parts: {} }; setFleet(false, true); save(); render(); };
+  const pick = (id) => { cur = builds.find((b) => b.id === id) || cur; const had = Object.keys(over.parts).length; if (had && stage) stage.rebuild(cur, {}); over = { parts: {}, air: over.air }; setFleet(false, true); save(); render(); };
   $('#rail').onclick = (e) => { const t = e.target.closest('button'); if (t) go(t.dataset.id); };
   function go(id) { if (id !== cur.id && !shot) wipe(HUE[id]); closePart(true); setFly(false); if (stage && Object.keys(over.parts).length) stage.rebuild(cur, {}); pick(id); if (stage) stage.select(cur.id); }
   function setFleet(on, quiet) { fleet = on; $('#stage').classList.toggle('fleet', on); press('#t-fleet', on); if (stage && !quiet) stage.fleet(on); }
@@ -150,6 +150,7 @@
     const q = new URLSearchParams({ build: cur.id });
     Object.entries(over.parts).forEach(([k, v]) => q.set(k, v));
     if (over.payload_g != null) q.set('payload', over.payload_g);
+    if (over.air) { q.set('alt', over.air.alt_m); q.set('temp', over.air.temp_c); }
     if (part) q.set('part', part);
     history.replaceState(null, '', '#' + q);
   }
@@ -157,6 +158,7 @@
     const q = new URLSearchParams(location.hash.slice(1)), b = builds.find((x) => x.id === q.get('build'));
     if (!b) return false;
     cur = b; over = { parts: {} }; part = null; const want = q.get('part'); if (kindsOf(b).includes(want)) part = want;
+    if (q.has('alt') || q.has('temp')) { const n = (k, d, lo, hi) => { const v = q.has(k) ? Number(q.get(k)) : d; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }; over.air = { alt_m: n('alt', 0, 0, 5000), temp_c: n('temp', 15, -20, 50) }; }
     if (b.kind !== 'parts') return true;
     for (const k of Object.keys(LISTS)) {
       const v = q.get(k); if (!v || k === 'prop') continue;
@@ -167,16 +169,16 @@
     const pay = Number(q.get('payload')); if (q.has('payload') && pay >= 0) over.payload_g = Math.min(pay, maxPay(b));
     return true;
   }
-  const maxPay = (b) => b.payload_max_g || (b.order < 5 ? 500 : 2000);
+  const PL = window.AtlasPlanner, maxPay = PL.maxPayload;
   const list = (a, tag) => `<${tag}>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</${tag}>`;
   const link = (name, url) => url ? `<a href="${esc(url)}" rel="noopener">${esc(name)}</a>` : esc(name);
   const srcs = (u) => u.map((x) => `<li><a href="${esc(x)}" rel="noopener">${esc(x.replace(/^https?:\/\/(www\.)?/, ''))}</a></li>`).join('');
 
   function chart(r) {
-    const max = maxPay(cur), P = []; for (let i = 0; i <= 24; i++) { const g = max * i / 24, m = A.analyse(cur, db, { parts: over.parts, payload_g: g }).hover_min; if (m) P.push([g, m]); }
+    const max = maxPay(cur), P = []; for (let i = 0; i <= 24; i++) { const g = max * i / 24, m = A.analyse(cur, db, { parts: over.parts, payload_g: g, air: over.air }).hover_min; if (m) P.push([g, m]); }
     if (P.length < 2) return '<p>This combination cannot hover.</p>';
     const top = Math.ceil(Math.max(...P.map((p) => p[1])) / 5) * 5, X = (g) => 44 + g / max * 480, Y = (m) => 190 - m / top * 160;
-    const now = r.hover_min && r.config.payload <= max ? `<circle class="pt" cx="${X(r.config.payload)}" cy="${Y(r.hover_min)}" r="6"/><text class="now" x="${Math.min(X(r.config.payload) + 10, 440)}" y="${Y(r.hover_min) - 10}">${Math.round(r.hover_min)} min at ${kg(r.config.payload)}</text>` : '';
+    const now = r.hover_min && r.config.payload <= max ? `<circle class="pt" cx="${X(r.config.payload)}" cy="${Y(r.hover_min)}" r="6"/><text class="now" text-anchor="${X(r.config.payload) > 400 ? 'end' : 'start'}" x="${X(r.config.payload) + (X(r.config.payload) > 400 ? 0 : 10)}" y="${Y(r.hover_min) - 14}">${Math.round(r.hover_min)} min at ${kg(r.config.payload)}</text>` : '';
     const path = P.map((p) => X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1)).join('L');
     return `<svg class="chart" data-max="${max}" data-top="${top}" viewBox="0 0 540 226" role="img" aria-label="Hover time falls from ${Math.round(P[0][1])} minutes with no payload to ${Math.round(P[P.length - 1][1])} minutes at ${kg(P[P.length - 1][0])}">` +
       [0, .5, 1].map((f) => `<line class="ax" x1="44" x2="524" y1="${Y(top * f)}" y2="${Y(top * f)}"/><text x="36" y="${Y(top * f) + 4}" text-anchor="end">${top * f}</text>`).join('') +
@@ -184,7 +186,7 @@
       `<path class="ar" d="M44 190L${path}L${X(P[P.length - 1][0])} 190Z"/><path class="ln" d="M${path}"/><line class="cross" y1="30" y2="190"/><text class="tip" y="24"></text>${now}</svg>`;
   }
   function hoverChart(svg) {
-    svg.onpointermove = (e) => { const r = svg.getBoundingClientRect(), x = Math.max(44, Math.min(524, (e.clientX - r.left) / r.width * 540)), g = (x - 44) / 480 * svg.dataset.max, m = A.analyse(cur, db, { parts: over.parts, payload_g: g }).hover_min, l = svg.querySelector('.cross'), t = svg.querySelector('.tip'); l.setAttribute('x1', x); l.setAttribute('x2', x); t.setAttribute('x', x > 380 ? x - 8 : x + 8); t.setAttribute('text-anchor', x > 380 ? 'end' : 'start'); t.textContent = `${kg(g)}: ${m ? m.toFixed(1) + ' min' : 'cannot hover'}`; };
+    svg.onpointermove = (e) => { const r = svg.getBoundingClientRect(), x = Math.max(44, Math.min(524, (e.clientX - r.left) / r.width * 540)), g = (x - 44) / 480 * svg.dataset.max, m = A.analyse(cur, db, { parts: over.parts, payload_g: g, air: over.air }).hover_min, l = svg.querySelector('.cross'), t = svg.querySelector('.tip'); l.setAttribute('x1', x); l.setAttribute('x2', x); t.setAttribute('x', x > 380 ? x - 8 : x + 8); t.setAttribute('text-anchor', x > 380 ? 'end' : 'start'); t.textContent = `${kg(g)}: ${m ? m.toFixed(1) + ' min' : 'cannot hover'}`; };
   }
 
   // The build crosses the page as you scroll, with its parts list moving behind it.
@@ -208,7 +210,7 @@
     if (T.dataset.id !== b.id) { T.dataset.id = b.id; T.classList.remove('in'); void T.offsetWidth; T.classList.add('in'); } if (T.innerHTML !== html) T.innerHTML = html;
     strip(); if (stage && !stage.calm) tell();
     let h = `<div class="head"><div><h2>Make it yours</h2><p>${esc(b.name)}. Level: ${esc(b.level.toLowerCase())}. Firmware: ${esc(b.firmware)}. ${esc(pf[1])}</p></div>
-      <div class="acts"><button class="act" id="share">Copy link</button><button class="act" id="card">Download spec card</button>${changed || over.payload_g != null ? '<button class="act" id="reset">Reset</button>' : ''}</div></div>`;
+      <div class="acts"><button class="act" id="share">Copy link</button><button class="act" id="card">Download spec card</button>${changed || over.payload_g != null || over.air ? '<button class="act" id="reset">Reset</button>' : ''}</div></div>`;
     let sources = [];
     if (b.kind === 'parts') {
       const r = A.analyse(b, db, over), c = r.config;
@@ -218,8 +220,14 @@
         return `<div class="field"><label for="s-${k}">${NAMES[k]}</label><select id="s-${k}" data-k="${k}">${opts.map((o) => `<option value="${o.id}"${o.id === id ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>`;
       };
       const heavy = Math.max(...r.lines.map((l) => l.total));
+      if (changed) { const o = A.analyse(b, db, { payload_g: over.payload_g, air: over.air }), d = (v, f, u) => `<span><b>${v > 0 ? '+' : v < 0 ? '−' : ''}${f(Math.abs(v))}</b>${u}</span>`; h += `<p class="versus">Against the original: ${r.hover_min && o.hover_min ? d(Math.round(r.hover_min) - Math.round(o.hover_min), String, ' min hover') : r.hover_min ? '' : '<b>cannot hover</b>'} ${d(Math.round(r.auw_g - o.auw_g), String, ' g')} ${d(+(r.twr - o.twr).toFixed(1), (v) => v.toFixed(1), ' thrust-to-weight')}</p>`; }
+      const air = over.air || { alt_m: 0, temp_c: 15 };
       h += `<div class="grid"><div><h3>Swap any part</h3>${Object.keys(LISTS).map(sel).join('')}
         <div class="field"><label for="pay">Payload</label><div><input type="range" id="pay" min="0" max="${maxPay(b)}" step="${maxPay(b) / 100}" value="${c.payload}"><output for="pay">${kg(c.payload)}</output></div></div>
+        <h3 class="gap">Where will you fly?</h3>
+        <div class="field"><label for="alt">Altitude</label><div><input type="range" id="alt" min="0" max="5000" step="100" value="${air.alt_m}"><output for="alt">${air.alt_m} m above sea level</output></div></div>
+        <div class="field"><label for="temp">Air temperature</label><div><input type="range" id="temp" min="-20" max="50" step="1" value="${air.temp_c}"><output for="temp">${air.temp_c} °C</output></div></div>
+        ${over.air ? `<p class="note">The air there is ${Math.round(r.air * 100)}% as dense as standard air. ${r.hover_min ? `Hover time is ${mins(r.hover_min)}, against ${mins(A.analyse(b, db, { parts: over.parts, payload_g: over.payload_g }).hover_min)} in standard air.` : 'This build cannot hover there.'}</p>` : ''}
         <h3 style="margin-top:36px">Hover minutes against payload</h3>${chart(r)}</div>
       <div><h3>Will it work together?</h3><ul class="checks">${r.checks.map((k) => `<li>${icon(k.status)}<span class="st ${k.status}">${WORD[k.status]}</span><span>${esc(k.title)}<small>${esc(k.detail)}</small></span></li>`).join('')}</ul></div></div>
       <div class="block band"><h2>Where the weight goes</h2>${blocks(r)}<div class="scroll"><table><thead><tr><th>Part</th><th class="n">Qty</th><th>Weight</th></tr></thead><tbody>${r.lines.map((l) => `<tr><td>${link(l.label, l.link)}${l.estimate ? ' <small>(estimated)</small>' : ''}</td><td class="n">${l.qty}</td><td><div class="bar"><i style="width:${(l.total / heavy * 62).toFixed(1)}%"></i><span>${l.total ? Math.round(l.total) + ' g' : 'included'}</span></div></td></tr>`).join('')}</tbody><tfoot><tr><td>Takeoff weight</td><td></td><td>${Math.round(r.auw_g)} g</td></tr></tfoot></table></div></div>
@@ -232,7 +240,9 @@
       if (b.links) h += `<p>${b.links.map((l) => `<a href="${esc(l[1])}">${esc(l[0])}</a>`).join(' · ')}</p>`;
       sources = b.kit.sources;
     }
-    h += `<div class="block"><h2>Build it in this order</h2><ol class="steps">${b.setup.map((x) => { const d = A.docs(b, x); return `<li>${esc(x)}${d.length ? `<small class="docs">ArduPilot docs: ${d.map((q) => `<a href="${q.url}">${esc(q.name)}</a>`).join(', ')}</small>` : ''}</li>`; }).join('')}</ol></div>
+    if (R0) h += shopping(R0);
+    const did = PL.store.get('steps:' + b.id, []);
+    h += `<div class="block"><h2>Build it in this order</h2><p class="prog" id="prog"></p><ol class="steps">${b.setup.map((x) => { const d = A.docs(b, x); return `<li${did.includes(x) ? ' class="done"' : ''}><label><input type="checkbox" data-step="${esc(x)}"${did.includes(x) ? ' checked' : ''}>${esc(x)}</label>${d.length ? `<small class="docs">ArduPilot docs: ${d.map((q) => `<a href="${q.url}">${esc(q.name)}</a>`).join(', ')}</small>` : ''}</li>`; }).join('')}</ol></div>
       <div class="block duo"><div><h3>Why this combination</h3>${list(b.why, 'ul')}</div><div><h3>Mistakes to avoid</h3>${list(b.mistakes, 'ul')}</div><div><h3>Other options</h3><ul>${b.alternatives.map((a) => `<li><b>${link(a[0], a[2])}:</b> ${esc(a[1])}</li>`).join('')}</ul></div></div>
       <details><summary>Sources (${new Set(sources).size})</summary><ul class="src-list">${srcs([...new Set(sources)])}</ul></details>`;
     $('#build').innerHTML = h;
@@ -243,12 +253,53 @@
       save(); render('s-' + k);
     });
     const pay = $('#pay'); if (pay) pay.oninput = () => { over.payload_g = Number(pay.value); save(); render('pay'); };
+    ['alt', 'temp'].forEach((k) => { const el = $('#' + k); if (el) el.oninput = () => { over.air = { alt_m: +$('#alt').value, temp_c: +$('#temp').value }; if (!over.air.alt_m && over.air.temp_c === 15) delete over.air; save(); render(k); search(); }; });
+    progress(); if (R0) bindShop(R0);
+    document.querySelectorAll('[data-step]').forEach((t) => t.onchange = () => { const L = [...document.querySelectorAll('[data-step]:checked')].map((q) => q.dataset.step); PL.store.set('steps:' + cur.id, L); t.closest('li').classList.toggle('done', t.checked); progress(); });
     $('#share').onclick = async () => { save(); try { await navigator.clipboard.writeText(location.href); $('#share').textContent = 'Link copied'; } catch (e) { $('#share').textContent = 'Copy it from the address bar'; } };
     $('#card').onclick = card;
-    if ($('#reset')) $('#reset').onclick = () => { pick(cur.id); if (stage) stage.rebuild(cur, {}); };
+    if ($('#reset')) $('#reset').onclick = () => { delete over.air; pick(cur.id); if (stage) stage.rebuild(cur, {}); };
     const ch = $('.chart'); if (ch) hoverChart(ch);
     if (focus) document.getElementById(focus).focus();
   }
+
+  function progress() { const all = document.querySelectorAll('[data-step]').length, n = document.querySelectorAll('[data-step]:checked').length; $('#prog').innerHTML = `<b>${n} of ${all} done.</b> ${n === all ? 'All steps ticked. Now log a real flight and tell us the time.' : 'Tick a step when you finish it. Your progress is saved in this browser.'}<i style="width:${n / all * 100}%"></i>`; }
+
+  // ---- shopping list ----
+  const CUR = ['₹', '$', '€', '£'], money = (n) => PL.store.get('cur', /-IN$/.test(navigator.language) ? '₹' : '$') + n.toLocaleString(undefined, { maximumFractionDigits: 2 });
+  function shopping(r) {
+    const price = PL.store.get('price', {}), got = PL.store.get('got:' + cur.id, []), c = PL.store.get('cur', /-IN$/.test(navigator.language) ? '₹' : '$');
+    return `<div class="block" id="shop"><div class="head"><div><h2>Shopping list</h2><p>Type the prices you find in shops near you. They stay in this browser.</p></div><div class="acts"><label class="cur">Currency <select id="cur">${CUR.map((q) => `<option${q === c ? ' selected' : ''}>${q}</option>`).join('')}</select></label><button class="act" id="csv">Download list (CSV)</button></div></div>
+      <div class="scroll"><table><thead><tr><th>Bought</th><th>Part</th><th class="n">Qty</th><th class="n">Price each</th><th class="n">Total</th></tr></thead><tbody>${PL.shop(r).map((l) => `<tr data-l="${esc(l.label)}" data-q="${l.qty}"><td><input type="checkbox" aria-label="Bought ${esc(l.label)}"${got.includes(l.label) ? ' checked' : ''}></td><td>${link(l.label, l.link)}</td><td class="n">${l.qty}</td><td class="n"><input type="number" min="0" step="any" inputmode="decimal" aria-label="Price of one ${esc(l.label)}" value="${price[l.label] || ''}"></td><td class="n"></td></tr>`).join('')}</tbody><tfoot><tr><td></td><td id="shop-n"></td><td></td><td></td><td class="n" id="shop-t"></td></tr></tfoot></table></div><p class="note">Not on the list: radio, goggles, charger and tools.</p></div>`;
+  }
+  function bindShop(r) {
+    const L = PL.shop(r), box = $('#shop'), rows = [...box.querySelectorAll('tr[data-l]')];
+    const sum = () => { const price = PL.store.get('price', {}), t = PL.total(L, price); rows.forEach((q) => { const p = price[q.dataset.l]; q.lastElementChild.textContent = p ? money(p * q.dataset.q) : ''; q.classList.toggle('got', q.querySelector('[type=checkbox]').checked); }); $('#shop-n').textContent = t.priced < t.of ? `${t.priced} of ${t.of} parts have a price` : 'All parts priced'; $('#shop-t').textContent = t.priced ? money(t.sum) : ''; };
+    box.oninput = (e) => {
+      const q = e.target.closest('tr[data-l]');
+      if (e.target.id === 'cur') PL.store.set('cur', e.target.value);
+      else if (e.target.type === 'number') { const price = PL.store.get('price', {}), v = Number(e.target.value); if (v > 0) price[q.dataset.l] = v; else delete price[q.dataset.l]; PL.store.set('price', price); }
+      else if (q) PL.store.set('got:' + cur.id, rows.filter((w) => w.querySelector('[type=checkbox]').checked).map((w) => w.dataset.l));
+      sum();
+    };
+    $('#csv').onclick = () => { const a = document.createElement('a'), u = URL.createObjectURL(new Blob(['\ufeff' + PL.csv(L, PL.store.get('price', {}), $('#cur').value)], { type: 'text/csv' })); a.href = u; a.download = cur.id + '-shopping-list.csv'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+    sum();
+  }
+
+  // ---- goal finder ----
+  const LOADS = [0, 100, 250, 500, 1000, 1500, 2000, 5000, 10000], CAPS = [[0, 'Any weight'], [1000, 'Under 1 kg'], [2000, 'Under 2 kg'], [4000, 'Under 4 kg'], [25000, 'Under 25 kg']];
+  $('#ask').innerHTML = `<label>Carry <output id="a-load"></output><input type="range" id="f-load" min="0" max="${LOADS.length - 1}" value="3"></label><label>Hover for at least <output id="a-min"></output><input type="range" id="f-min" min="3" max="45" value="15"></label><label>Takeoff weight <select id="f-cap">${CAPS.map((c) => `<option value="${c[0]}">${c[1]}</option>`).join('')}</select></label>`;
+  let found = [], due = 0;
+  function search() {
+    const goal = { payload_g: LOADS[$('#f-load').value], minutes: +$('#f-min').value, max_g: +$('#f-cap').value, air: over.air }; $('#a-load').textContent = goal.payload_g ? kg(goal.payload_g) : 'nothing extra'; $('#a-min').textContent = goal.minutes + ' min'; clearTimeout(due);
+    due = setTimeout(() => {
+      const f = PL.find(A, builds, db, goal); found = f.hits.length ? f.hits : f.near ? [f.near] : [];
+      const swaps = (h) => { const c = h.r.config, L = ['motor', 'prop', 'esc', 'battery'].filter((k) => h.parts[k]); return L.length ? 'Change: ' + L.map((k) => c[k].name).join(', ') : 'No changes needed'; }, warn = (h) => { const w = h.r.checks.filter((c) => c.status === 'warn').length, u = h.r.checks.filter((c) => c.status === 'unknown').length; return w || u ? `${w ? w + (w > 1 ? ' cautions' : ' caution') : ''}${w && u ? ', ' : ''}${u ? u + ' unknown' : ''}` : 'All checks OK'; };
+      $('#found').innerHTML = `<p class="find-n">${f.hits.length ? `<b>${f.hits.length} aircraft can do it.</b> Lightest first` : f.near ? '<b>Nothing here can do that.</b> This one comes closest' : '<b>Nothing here can do that.</b> Try less payload or a higher weight limit'}${over.air ? `, at ${over.air.alt_m} m and ${over.air.temp_c} °C` : ''}. ${f.tried.toLocaleString()} combinations checked.</p><div class="hits">${found.map((h, i) => `<button data-i="${i}" style="--k:${HUE[h.build.id]}">${mini(h.build)}<b>${esc(h.build.name)}</b><span class="nums"><i>${Math.round(h.r.hover_min)} min</i><i>${kg(h.r.auw_g)}</i></span><span>${esc(swaps(h))}</span><span>${warn(h)}</span><em>Open this build</em></button>`).join('')}</div>`;
+    }, 140);
+  }
+  $('#ask').oninput = search;
+  $('#found').onclick = (e) => { const t = e.target.closest('[data-i]'); if (!t) return; const h = found[t.dataset.i], load = LOADS[$('#f-load').value]; go(h.build.id); over.parts = { ...h.parts }; over.payload_g = load; if (stage) { stage.rebuild(cur, over.parts); stage.select(cur.id, true); } save(); render(); $('#build').scrollIntoView(); };
 
   function card() {
     const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -283,5 +334,5 @@
   $('#valid').textContent = `Holybro publishes about ${v.published_hover_min} minutes of hover for the X500 V2 with a 5000 mAh pack. We calculate ${vr.hover_min.toFixed(0)}. That is one check, using a similar motor's test data, so send us your measured times.`;
   window.addEventListener('hashchange', () => { if (restore()) { render(); if (stage) { stage.rebuild(cur, over.parts); stage.select(cur.id); } const k = part; part = null; if (k) openPart(k); else closePart(true); scrollTo({ top: 0 }); } });
   if (Q.get('id')) cur = builds.find((b) => b.id === Q.get('id')) || cur;
-  restore(); const way = window.AtlasFlight.route(() => mini(cur)); render(); way.build(); new MutationObserver(way.build).observe($('#build'), { childList: true }); boot();
+  restore(); search(); const way = window.AtlasFlight.route(() => mini(cur)); render(); way.build(); new MutationObserver(way.build).observe($('#build'), { childList: true }); boot();
 })();

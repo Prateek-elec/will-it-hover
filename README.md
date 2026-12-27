@@ -61,6 +61,9 @@ The insides show a typical layout for each kind of part, not a teardown of the e
 - **It admits what it doesn't know.** If a mounting pattern or weight limit could not be confirmed, the check says *Unknown*. It never counts as a pass.
 - **You can open every part.** Click a motor, ESC, battery or GPS. It flies out, opens up, and the site explains what it is, how it works, why this build uses it and how it fails. It can read the explanation aloud.
 - **You can fly it.** Press Fly and race any aircraft around eight gates, in chase view or pilot view.
+- **It finds a build for your job.** Say how much to carry and how long to hover. It tries every motor, propeller, ESC and battery in the data and shows what works.
+- **It knows thin air.** Set the altitude and temperature to see what they cost in flight time and thrust.
+- **It helps you finish.** A shopping list adds up your own local prices, and you can tick off build steps. Both are saved only in your browser.
 - **It helps you choose.** The [guide](https://prateek-elec.github.io/drone-build-atlas/guide.html) covers motor size, KV, battery types, C rating, ESCs and flight controllers, with live tools. [What's new](https://prateek-elec.github.io/drone-build-atlas/news.html) lists firmware, battery and rule changes, each with a date and a source.
 - **You can ask.** Stuck on a motor or battery? Post it in the [forum](https://github.com/Prateek-elec/drone-build-atlas/discussions).
 - **You can take it apart.** Every aircraft opens up in 3D with its real part names. Fly it, spin it, or line up all ten at true scale.
@@ -88,6 +91,17 @@ That is one comparison, not proof for every build. Known limits:
 - Small parts such as receivers, wires and screws use estimated weights. Each build page shows how much is estimated.
 - Light quads hover below the lowest throttle the maker tested, so their times are extrapolated.
 - Prices are left out because they change weekly and differ by country.
+
+## What could come next
+
+Ideas, not promises. Help with any of them is welcome.
+
+- **More parts.** The goal finder can only suggest what is in the data: 8 motors and 7 batteries today. This would improve it most.
+- **Measured flight times.** One comparison is not enough. Real reports would show how far off the calculator is.
+- **Range and wind.** This needs measured cruise power, which bench tables do not give.
+- **Works offline.** Useful at a field with no signal.
+- **More languages.** Hindi first.
+- **Drone rules by weight and country.** Only from official sources, with a date on each rule.
 
 ## Add a part or a build
 
