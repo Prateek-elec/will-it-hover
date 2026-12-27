@@ -24,13 +24,13 @@ for (const b of builds) {
   if (b.kind === 'parts') {
     const r = A.analyse(b, db), c = r.config;
     m.push(`## Key numbers\n\n| Takeoff weight | Hover time | Thrust-to-weight | Hover power | Full-throttle current |\n|---|---|---|---|---|\n| ${kg(r.auw_g)} | ~${r.hover_min.toFixed(0)} min | ${r.twr.toFixed(1)}:1 | ${r.hover_w.toFixed(0)} W | ${r.max_total_a.toFixed(0)} A |\n\nSteady hover to 20 % battery${c.payload ? `, carrying ${kg(c.payload)}` : ', no extra payload'}. ${Math.round(r.estimated_g)} g of the weight is estimated.${r.hover.extrapolated ? ' Hover is below the lowest bench-test point, so the time is extrapolated.' : ''}`);
-    m.push(`## Parts\n\n| Part | Qty | Weight |\n|---|---:|---:|\n${r.lines.map((l) => `| ${l.label}${l.estimate ? ' *(est.)*' : ''} | ${l.qty} | ${l.total ? Math.round(l.total) + ' g' : 'included'} |`).join('\n')}\n| **Takeoff weight** | | **${Math.round(r.auw_g)} g** |`);
+    m.push(`## Parts\n\n| Part | Qty | Weight |\n|---|---:|---:|\n${r.lines.map((l) => `| ${l.link ? `[${l.label}](${l.link})` : l.label}${l.estimate ? ' *(est.)*' : ''} | ${l.qty} | ${l.total ? Math.round(l.total) + ' g' : 'included'} |`).join('\n')}\n| **Takeoff weight** | | **${Math.round(r.auw_g)} g** |`);
     m.push(`## Compatibility check\n\n| Result | Check | Detail |\n|---|---|---|\n${r.checks.map((k) => `| ${MARK[k.status]} | ${k.title} | ${k.detail} |`).join('\n')}`);
     const used = [c.frame, c.motor, c.esc, c.fc, c.battery].filter(Boolean);
     m.push(`### Notes on the parts\n\n${li(used.filter((p) => p.notes).map((p) => `**${p.name}:** ${p.notes}`))}`);
     src = used.flatMap((p) => p.sources);
   } else {
-    m.push(`## ${b.kit.name}\n\n| | |\n|---|---|\n${b.kit.facts.map((f) => `| ${f[0]} | ${f[1]} |`).join('\n')}`);
+    m.push(`## [${b.kit.name}](${b.kit.sources[0]})\n\n| | |\n|---|---|\n${b.kit.facts.map((f) => `| ${f[0]} | ${f[2] ? `[${f[1]}](${f[2]})` : f[1]} |`).join('\n')}`);
     if (b.links) m.push(li(b.links.map((l) => `[${l[0]}](${l[1]})`)));
     src = b.kit.sources;
   }
@@ -40,7 +40,7 @@ for (const b of builds) {
     const ids = {}, id = (n) => ids[n] || (ids[n] = 'n' + Object.keys(ids).length);
     m.push('## Wiring\n\n```mermaid\nflowchart LR\n' + b.wiring.map((w) => `  ${id(w[0])}["${w[0]}"] -->|"${w[2]}"| ${id(w[1])}["${w[1]}"]`).join('\n') + '\n```');
   }
-  m.push(`## Setup, in order\n\n${ol(b.setup)}`, `## Mistakes to avoid\n\n${li(b.mistakes)}`, `## Other options\n\n${li(b.alternatives.map((a) => `**${a[0]}:** ${a[1]}`))}`);
+  m.push(`## Setup, in order\n\n${ol(b.setup.map((x) => { const d = A.docs(b, x); return x + (d.length ? ` *ArduPilot docs: ${d.map((q) => `[${q.name}](${q.url})`).join(', ')}*` : ''); }))}`, `## Mistakes to avoid\n\n${li(b.mistakes)}`, `## Other options\n\n${li(b.alternatives.map((a) => `**[${a[0]}](${a[2]}):** ${a[1]}`))}`);
   m.push(`## Sources\n\n${li([...new Set(src)].map((s) => `<${s}>`))}`, `---\n\n[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)`);
   put(`builds/${b.id}.md`, m.join('\n\n') + '\n');
 }

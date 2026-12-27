@@ -45,7 +45,7 @@
       ],
       [
         "Flight controller",
-        "HEEWING FX-405, ArduPilot"
+        "HEEWING FX-405, ArduPilot", "https://ardupilot.org/plane/docs/common-heewingf405.html"
       ],
       [
         "Flight time",
@@ -78,7 +78,8 @@
   "alternatives": [
     [
       "T2 Cruza without VTOL",
-      "Simpler and lighter if you have a runway or can hand-launch"
+      "Simpler and lighter if you have a runway or can hand-launch",
+      "https://www.racedayquads.com/products/hee-wing-pnp-t2-cruza-twin-motor-wing-grey-1-2m-wingspan"
     ]
   ],
   "short": "VTOL",

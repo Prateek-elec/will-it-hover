@@ -29,12 +29,12 @@ Steady hover to 20 % battery, carrying 300 g. 567 g of the weight is estimated.
 
 | Part | Qty | Weight |
 |---|---:|---:|
-| Tarot 650 folding frame (TL65B01) | 1 | 476 g |
-| T-Motor MN5008 340KV | 4 | 540 g |
-| T-Motor P17x5.8 carbon *(est.)* | 4 | 112 g |
-| T-Motor AIR 40A *(est.)* | 4 | 120 g |
-| Holybro Pixhawk 6C *(est.)* | 1 | 45 g |
-| Tattu 6S 10000 mAh 30C | 1 | 1357 g |
+| [Tarot 650 folding frame (TL65B01)](https://hobbyking.com/en_us/tarot-fy650-iron-man-650-quad-copter-carbon-kit-tl65b01.html) | 1 | 476 g |
+| [T-Motor MN5008 340KV](https://www.ligpower.com/product/mn5008-kv340-motor-antigravity-type.html) | 4 | 540 g |
+| [T-Motor P17x5.8 carbon](https://uavgarage.com/product/t-motor-p17x5-8-propeller-cw-ccw/) *(est.)* | 4 | 112 g |
+| [T-Motor AIR 40A](https://store.tmotor.com/goods.php?id=368) *(est.)* | 4 | 120 g |
+| [Holybro Pixhawk 6C](https://holybro.com/products/pixhawk-6c) *(est.)* | 1 | 45 g |
+| [Tattu 6S 10000 mAh 30C](https://www.gensace.de/tattu-10000mah-22-2v-30c-6s1p-lipo-battery-pack-with-xt90-anti-spark-plug.html) | 1 | 1357 g |
 | GPS, power module, distribution board *(est.)* | 1 | 110 g |
 | Telemetry, receiver, wiring, landing gear *(est.)* | 1 | 180 g |
 | Payload | 1 | 300 g |
@@ -89,13 +89,13 @@ flowchart LR
 
 ## Setup, in order
 
-1. Load ArduCopter or PX4, then calibrate accelerometer, compass and radio.
-2. Set the frame to Quad X.
-3. In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and 6S. It sets filters and battery scaling for the size.
-4. Remove propellers, then use Motor Test to confirm order and direction.
-5. Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed.
-6. First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission.
-7. Run AutoTune in calm air, then read the log again.
+1. Load ArduCopter or PX4, then calibrate accelerometer, compass and radio. *ArduPilot docs: [Accelerometer](https://ardupilot.org/copter/docs/common-accelerometer-calibration.html), [Compass](https://ardupilot.org/copter/docs/common-compass-calibration-in-mission-planner.html), [Radio](https://ardupilot.org/copter/docs/common-radio-control-calibration.html)*
+2. Set the frame to Quad X. *ArduPilot docs: [Frame type](https://ardupilot.org/copter/docs/frame-type-configuration.html)*
+3. In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and 6S. It sets filters and battery scaling for the size. *ArduPilot docs: [First tuning values](https://ardupilot.org/copter/docs/setting-up-for-tuning.html)*
+4. Remove propellers, then use Motor Test to confirm order and direction. *ArduPilot docs: [Motor order](https://ardupilot.org/copter/docs/connect-escs-and-motors.html)*
+5. Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed. *ArduPilot docs: [Battery failsafe](https://ardupilot.org/copter/docs/failsafe-battery.html), [Radio failsafe](https://ardupilot.org/copter/docs/radio-failsafe.html)*
+6. First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission. *ArduPilot docs: [Vibration](https://ardupilot.org/copter/docs/common-measuring-vibration.html)*
+7. Run AutoTune in calm air, then read the log again. *ArduPilot docs: [AutoTune](https://ardupilot.org/copter/docs/autotune.html)*
 
 ## Mistakes to avoid
 
@@ -105,13 +105,13 @@ flowchart LR
 
 ## Other options
 
-- **18x6.1 props:** More thrust, but only a few mm between the tips on this frame
+- **[18x6.1 props](https://www.3dxr.co.uk/products/t-motor-carbon-prop-p18x6-1):** More thrust, but only a few mm between the tips on this frame
 
 ## Sources
 
-- <https://www.desertcart.tw/products/13568898-tarot-650>
-- <https://www.ligpower.com/jp/product/mn5008-kv340-motor-antigravity-type.html>
-- <https://store.tmotor.com/goods.php?id=1000>
+- <https://hobbyking.com/en_us/tarot-fy650-iron-man-650-quad-copter-carbon-kit-tl65b01.html>
+- <https://www.ligpower.com/product/mn5008-kv340-motor-antigravity-type.html>
+- <https://store.tmotor.com/goods.php?id=368>
 - <https://docs.holybro.com/autopilot/pixhawk-6c>
 - <https://www.gensace.de/tattu-10000mah-22-2v-30c-6s1p-lipo-battery-pack-with-xt90-anti-spark-plug.html>
 

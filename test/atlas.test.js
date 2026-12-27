@@ -74,3 +74,16 @@ test('command line and generated files', async () => {
   assert.match(ok.stdout, /Hover time/); assert.equal(bad.code, 2); assert.match(gen.stdout, /up to date/);
   const readme = require('fs').readFileSync(path.join(ROOT, 'README.md'), 'utf8'); for (const b of builds) assert.ok(readme.includes(`[**${b.name}**](builds/${b.id}.md)`), `${b.id} is missing from the README table`);
 });
+
+test('every recommended part has a product link, and ArduPilot links only appear where ArduPilot runs', () => {
+  const url = (u) => typeof u === 'string' && u.startsWith('https://');
+  for (const p of [...db.frames, ...db.motors, ...db.escs, ...db.fcs, ...db.batteries, ...db.motors.flatMap((m) => m.props)]) assert.ok(url(p.link), p.id);
+  let n = 0;
+  for (const b of builds) {
+    for (const a of b.alternatives) assert.ok(url(a[2]), `${b.id}: ${a[0]}`);
+    const d = b.setup.flatMap((x) => A.docs(b, x)); n += d.length;
+    if (!/ardupilot/i.test(b.firmware)) assert.equal(d.length, 0, b.id); else assert.ok(d.length > 0, b.id);
+    for (const q of d) assert.ok(q.url.startsWith(`https://ardupilot.org/${b.plane ? 'plane' : 'copter'}/docs/`), q.url);
+  }
+  assert.ok(n > 20);
+});

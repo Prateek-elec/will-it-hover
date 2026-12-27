@@ -29,12 +29,12 @@ Steady hover to 20 % battery, carrying 1.0 kg. 241 g of the weight is estimated.
 
 | Part | Qty | Weight |
 |---|---:|---:|
-| GEPRC Mark4-10 frame | 1 | 270 g |
-| T-Motor 3115 900KV | 4 | 445 g |
-| T-Motor C10.5x5x3 *(est.)* | 4 | 80 g |
-| T-Motor Cine 80A 4-in-1 | 1 | 29 g |
-| SpeedyBee F405 V4 *(est.)* | 1 | 11 g |
-| CNHL Black 6S 5000 mAh 65C | 1 | 790 g |
+| [GEPRC Mark4-10 frame](https://team-blacksheep.com/products/product:7652) | 1 | 270 g |
+| [T-Motor 3115 900KV](https://uav-en.tmotor.com/2026/Motor_0126/1338.html) | 4 | 445 g |
+| [T-Motor C10.5x5x3](https://www.racedayquads.com/products/t-motor-c10-5x5x3-cinematic-macro-prop-2-pack-black) *(est.)* | 4 | 80 g |
+| [T-Motor Cine 80A 4-in-1](https://racedayquads.com/collections/all-electronics/products/t-motor-cine-80a-4-8s-30x30-4in1-esc) | 1 | 29 g |
+| [SpeedyBee F405 V4](https://www.speedybee.com/speedybee-f405-v4-bls-60a-30x30-fc-esc-stack/) *(est.)* | 1 | 11 g |
+| [CNHL Black 6S 5000 mAh 65C](https://chinahobbyline.com/products/cnhl-black-series-5000mah-22-2v-6s-65c-lipo-battery-with-xt90-plug) | 1 | 790 g |
 | Camera, video transmitter, antenna *(est.)* | 1 | 60 g |
 | GPS, receiver, telemetry, wiring, screws *(est.)* | 1 | 90 g |
 | Payload | 1 | 1000 g |
@@ -62,6 +62,7 @@ Steady hover to 20 % battery, carrying 1.0 kg. 241 g of the weight is estimated.
 - **GEPRC Mark4-10 frame:** The similar Readytosky V2 also lists 270 g; another clone lists about 227 g.
 - **T-Motor 3115 900KV:** Maker recommends a 70 A ESC and a 10.5 inch X4 frame. The Power column in the maker's table is shaft output, so we use measured volts x amps for battery power.
 - **T-Motor Cine 80A 4-in-1:** Often out of stock. The NewBeeDrone Hummingbird 305 80A is an alternative, but its listings disagree on voltage (2-6S or 3-8S).
+- **SpeedyBee F405 V4:** The maker's own shop was not selling it on 27 December 2026, so check other shops for stock.
 
 ## Learn each part
 
@@ -90,13 +91,13 @@ flowchart LR
 
 ## Setup, in order
 
-1. Load ArduCopter or PX4, then calibrate accelerometer, compass and radio.
-2. Set the frame to Quad X.
-3. In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and 6S. It sets filters and battery scaling for the size.
-4. Remove propellers, then use Motor Test to confirm order and direction.
-5. Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed.
-6. First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission.
-7. Run AutoTune in calm air, then read the log again.
+1. Load ArduCopter or PX4, then calibrate accelerometer, compass and radio. *ArduPilot docs: [Accelerometer](https://ardupilot.org/copter/docs/common-accelerometer-calibration.html), [Compass](https://ardupilot.org/copter/docs/common-compass-calibration-in-mission-planner.html), [Radio](https://ardupilot.org/copter/docs/common-radio-control-calibration.html)*
+2. Set the frame to Quad X. *ArduPilot docs: [Frame type](https://ardupilot.org/copter/docs/frame-type-configuration.html)*
+3. In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and 6S. It sets filters and battery scaling for the size. *ArduPilot docs: [First tuning values](https://ardupilot.org/copter/docs/setting-up-for-tuning.html)*
+4. Remove propellers, then use Motor Test to confirm order and direction. *ArduPilot docs: [Motor order](https://ardupilot.org/copter/docs/connect-escs-and-motors.html)*
+5. Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed. *ArduPilot docs: [Battery failsafe](https://ardupilot.org/copter/docs/failsafe-battery.html), [Radio failsafe](https://ardupilot.org/copter/docs/radio-failsafe.html)*
+6. First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission. *ArduPilot docs: [Vibration](https://ardupilot.org/copter/docs/common-measuring-vibration.html)*
+7. Run AutoTune in calm air, then read the log again. *ArduPilot docs: [AutoTune](https://ardupilot.org/copter/docs/autotune.html)*
 
 ## Mistakes to avoid
 
@@ -106,7 +107,7 @@ flowchart LR
 
 ## Other options
 
-- **NewBeeDrone Hummingbird 305 80A ESC:** 14.5 g and easier to find. Confirm which voltage version you get
+- **[NewBeeDrone Hummingbird 305 80A ESC](https://www.rotorama.com/product/newbeedrone-hummingbird-305-4in1-esc-80a-3-8s-am32):** 14.5 g and easier to find. Confirm which voltage version you get
 
 ## Sources
 

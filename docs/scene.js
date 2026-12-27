@@ -2,6 +2,7 @@
 // aircraft in the world is at true scale. Shapes are illustrative; sizes are data.
 import * as THREE from './vendor/three.module.min.js';
 import { kit, bake } from './parts3d.js';
+import { createWorld, createPilot, gateAt } from './world.js';
 
 const MM = 0.01, INK = 0x14171b;
 // Outer motor diameter and body height in mm, battery L x W x H in mm (maker or shop listings).
@@ -157,7 +158,7 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
       add(p, .74, 'prop', i === n - 1 ? (c ? c.prop.name : 'Gemfan 45 mm 3-blade') : null, c ? `${c.prop.diameter_in} inch` : '45 mm');
     }
     return finish();
-    function finish() { const bb = new THREE.Box3().setFromObject(G), s = bb.getSize(new THREE.Vector3()); G.userData = { pieces, props, id: b.id, r: Math.max(s.x, s.z) / 2, min: bb.min.y, h: s.y, R: b.plane ? 3 : wbR() }; return G; }
+    function finish() { const bb = new THREE.Box3().setFromObject(G), s = bb.getSize(new THREE.Vector3()); G.userData = { pieces, props, id: b.id, size: Math.round((b.plane ? 3 : wbR()) * 200), r: Math.max(s.x, s.z) / 2, min: bb.min.y, h: s.y, R: b.plane ? 3 : wbR() }; return G; }
     function wbR() { return b.plane ? 3 : (b.kind === 'parts' ? window.Atlas.resolve(b, db, { parts }).frame.wheelbase_mm : b.size_mm) * MM / 2; }
   }
 
@@ -180,32 +181,19 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
 
   // World: everything stands on one floor, in order of size.
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(1200, 600), new THREE.ShadowMaterial({ opacity: 0.32 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const grids = [1, 10].map((s) => { const g = new THREE.GridHelper(s * 160, 160, INK, INK); g.material.transparent = true; g.material.opacity = .13; g.position.y = -.002 * s; scene.add(g); return g; });
-  // Liquid colour field behind everything. It drifts, and the pointer pushes it.
-  const liquid = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, fog: false, toneMapped: false,
-    uniforms: { c: { value: bg }, t: { value: 0 }, a: { value: 1 }, m: { value: new THREE.Vector2(.5, .5) }, w: { value: new THREE.Vector2() } },
-    vertexShader: 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 1., 1.); }',
-    fragmentShader: `uniform vec3 c; uniform float t, a; uniform vec2 m, w; varying vec2 u;
-      float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-      float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + 1.), f.x), f.y); }
-      void main(){ vec2 p = vec2(u.x * a, u.y), d = p - vec2(m.x * a, m.y); p -= w * exp(-dot(d, d) * 9.) * .5; p *= 1.5;
-        vec2 q = vec2(n(p + t * .09), n(p + 7. - t * .07)); float f = n(p + 2.6 * q + vec2(t * .05, -t * .04)) * .65 + n(p * 2.1 + 3.4 * q.yx) * .35, k = f * 7., b = fract(k), e = fwidth(k);
-        float s = floor(k) / 7. + smoothstep(1. - e * 1.5, 1., b) / 7.; vec3 o = s < .5 ? mix(c, c * .8, (.5 - s) * .95) : mix(c, vec3(1), (s - .5) * .5);
-        gl_FragColor = vec4(o, 1.);
-        #include <colorspace_fragment>
-      }` })); liquid.frustumCulled = false; liquid.renderOrder = -10; scene.add(liquid);
+  const world = createWorld(scene), { P: pilot, stick, step: flyStep, reset: flyReset } = createPilot(); scene.fog.color = world.haze;
 
   const items = {}; let X = 0;
-  builds.forEach((b) => { const g = make(b), r = g.userData.r; X += r; g.position.x = X; X += r + Math.max(.7, r * .55); place(g); scene.add(g); items[b.id] = g; });
+  builds.forEach((b) => { const g = make(b), r = g.userData.r; X += r; g.position.x = g.userData.home = X; g.userData.label = `${b.name}   ${b.plane ? 'about ' + (b.vtol ? 1200 : 1000) + ' mm wingspan' : g.userData.size + ' mm motor to motor'}`; X += r + Math.max(.7, r * .55); place(g); scene.add(g); items[b.id] = g; });
   const total = X;
   function place(g) { g.userData.y0 = -g.userData.min; g.position.y = g.userData.y0; g.traverse((o) => { o.userData.id = g.userData.id; }); g.userData.pieces.forEach((p) => p.o.traverse((o) => { o.userData.kind = p.kind; })); g.userData.props.forEach((p) => p.traverse((o) => { o.userData.kind = 'prop'; })); }
-  function rebuild(b, parts) { parts0[b.id] = parts; const old = items[b.id], g = make(b, parts); g.position.x = old.position.x; place(g); scene.remove(old); old.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); scene.add(g); items[b.id] = g; }
+  function rebuild(b, parts) { parts0[b.id] = parts; const old = items[b.id], g = make(b, parts); g.position.x = g.userData.home = old.userData.home; g.userData.label = old.userData.label; place(g); scene.remove(old); old.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); scene.add(g); items[b.id] = g; }
 
   // Downwash particles for fly mode.
   const NP = 420, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3), seed = Array.from({ length: NP }, () => [Math.random(), Math.random(), Math.random()]); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
   const wash = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffffff, size: 2.4, sizeAttenuation: false, transparent: true, opacity: 0 })); wash.frustumCulled = false; scene.add(wash);
 
-  const S = { id: null, mode: 'build', explode: 0, explodeT: 0, fly: 0, flyT: 0, yaw: .7, pitch: .42, vy: 0, vp: 0, from: null, t: 1, shift: [0, 0], fit: 1.08, zoom: 1, zoomT: 1, w: 1, h: 1, spin: true, col: bg.clone(), part: null, burst: 0, burstV: 0, open: 0, openV: 0, openT: 0, sub: -1, hover: null, px: 0, py: 0, sx: 0, sy: 0 };
+  const S = { id: null, mode: 'build', explode: 0, explodeT: 0, fly: 0, flyT: 0, yaw: .7, pitch: .19, yd: 0, pd: 0, land: 0, chase: 0, fpv: 0, fpvT: 0, ts: null, from: null, t: 1, shift: [0, 0], fit: 1.08, zoom: 1, zoomT: 1, w: 1, h: 1, spin: true, col: bg.clone(), part: null, burst: 0, burstV: 0, open: 0, openV: 0, openT: 0, sub: -1, hover: null, px: 0, py: 0, sx: 0, sy: 0 };
   let labs = [], parts0 = {};
   const calm = still || matchMedia('(prefers-reduced-motion:reduce)').matches;
   // Damped spring: value and velocity live on the object.
@@ -215,22 +203,22 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
     const wide = S.w / S.h, half = Math.tan(cam.fov * Math.PI / 360);
     if (S.mode === 'fleet') return { p: new THREE.Vector3(total / 2, 6.5, 0), d: Math.max(total * .53 / (half * wide), 26) };
     if (S.part && labs.length) {
-      const q = labs.at(-1), x = items[S.id].position.x, R = items[S.id].userData.r * .55, o = S.openT, w = lerp(q.shut.w, q.wide.w, o), h = lerp(q.shut.h, q.wide.h, o), big = S.w > 860;
+      const q = labs.at(-1), x = items[S.id].userData.home, R = items[S.id].userData.r * .55, o = S.openT, w = lerp(q.shut.w, q.wide.w, o), h = lerp(q.shut.h, q.wide.h, o), big = S.w > 860;
       return { p: new THREE.Vector3(x + lerp(q.shut.c.x, q.wide.c.x, o) * R, R * 1.7 + lerp(q.shut.c.y, q.wide.c.y, o) * R, lerp(q.shut.c.z, q.wide.c.z, o) * R), d: R * Math.max(w * 1.12 / (half * wide * (big ? .5 : .86)), (h * 1.05 + w * .3) / (half * (big ? (S.h < 780 ? .44 : .54) : .25))) };
     }
     const u = items[S.id].userData, room = S.w > 860 ? .54 : .9, room2 = S.w > 860 ? .72 : .44, e = S.explodeT, tall = u.h / 2 + u.R * e * (1.0);
-    return { p: new THREE.Vector3(items[S.id].position.x, u.h * .5 + e * u.R * (u.id === 'agri-10l' ? .5 : .45) + S.flyT * u.r * .5, 0), d: Math.max(u.r * 1.08 / (half * wide * room), (tall + u.r * .42) / (half * room2)) / (e ? S.fit : 1) };
+    return { p: new THREE.Vector3(u.home, u.h * .5 + e * u.R * (u.id === 'agri-10l' ? .5 : .45) + (calm ? S.flyT * u.r * .5 : 0), 0), d: Math.max(u.r * 1.08 / (half * wide * room), (tall + u.r * .42) / (half * room2)) / (e ? S.fit : 1) };
   };
   function fly() { S.from = { p: view.p.clone(), d: view.d, c: bg.clone() }; S.t = 0; S.col.set(S.mode === 'fleet' ? '#f3efe6' : COLORS[S.id]); if (still || matchMedia('(prefers-reduced-motion:reduce)').matches) S.t = 1; }
-  function select(id, instant) { if (S.part) part(null); S.zoomT = 1; S.id = id; S.mode = 'build'; fly(); if (instant) { S.t = 1; } }
+  function select(id, instant) { if (S.part) part(null); S.zoomT = 1; if (S.id !== id) { S.land = calm ? 0 : 1; world.drawPad(items[id].userData.label); } S.id = id; S.mode = 'build'; fly(); if (instant) { S.t = 1; } }
 
-  const V = new THREE.Vector3();
+  const V = new THREE.Vector3(), LK = new THREE.Vector3(), SA = new THREE.Vector3(), wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a)); let passed = -1, beat = 0;
   function part(kind) {
     labs.forEach((q) => { q.kT = 0; }); S.sub = -1; S.zoomT = 1;
     if (!kind) { S.part = null; S.openT = 0; return; }
     const it = items[S.id], p = it.userData.pieces.find((q) => q.kind === kind && q.name) || it.userData.pieces.find((q) => q.kind === kind) || it.userData.pieces.find((q) => q.kind === 'motor'); if (!p) return;
     const q = closeUp(builds.find((b) => b.id === S.id), parts0[S.id] || {}, kind); q.from = S.part ? new THREE.Vector3(it.position.x + it.userData.r * 1.4, it.userData.r * .6, 0) : p.o.getWorldPosition(new THREE.Vector3());
-    q.to = new THREE.Vector3(it.position.x, it.userData.r * .55 * 1.7, 0); q.R = it.userData.r * .55; S.part = kind; S.open = S.openV = S.openT = 0; labs.push(q); scene.add(q.g);
+    q.to = new THREE.Vector3(it.userData.home, it.userData.r * .55 * 1.7, 0); q.R = it.userData.r * .55; S.part = kind; S.open = S.openV = S.openT = 0; labs.push(q); scene.add(q.g);
   }
   function anchors() { const q = labs.at(-1); if (!S.part || !q || q.k < .6) return []; return q.subs.map((s, i) => { V.copy(s.at); s.o.localToWorld(V); V.project(cam); return { i, key: s.key, x: (V.x + 1) / 2 * S.w, y: (1 - V.y) / 2 * S.h }; }); }
   function callouts() {
@@ -241,27 +229,34 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
   function frame(now, dtOver) {
     const dt = dtOver != null ? dtOver : Math.min(.05, (now - last) / 1000 || 0); last = now; clock += dt;
     S.explode += (S.explodeT - S.explode) * (still ? 1 : Math.min(1, dt * 5)); S.fly += (S.flyT - S.fly) * (still ? 1 : Math.min(1, dt * 2.4));
-    if (S.spin && !drag && S.mode === 'build') S.yaw += dt * .16; S.yaw += S.vy; S.pitch = Math.max(.06, Math.min(1.45, S.pitch + S.vp)); S.vy *= .9; S.vp *= .9;
+    if (S.spin && !drag && S.mode === 'build') S.yaw += dt * .16; { const k = 1 - Math.exp(-dt * 13), a = S.yd * k, b = S.pd * k; S.yaw += a; S.yd -= a; S.pitch = Math.max(.05, Math.min(1.45, S.pitch + b)); S.pd -= b; }
+    S.land = S.land < .001 ? 0 : S.land * Math.exp(-dt * 2.6); const live = S.flyT && !calm && S.mode === 'build'; if (live) flyStep(dt);
     S.face = lerp(S.face || 0, S.mode === 'fleet' ? 1 : 0, still ? 1 : Math.min(1, dt * 4));
     S.zoom = lerp(S.zoom, S.zoomT, calm ? 1 : Math.min(1, dt * 8)); S.sx = lerp(S.sx, S.px, Math.min(1, dt * 4)); S.sy = lerp(S.sy, S.py, Math.min(1, dt * 4));
-    { const m = liquid.material.uniforms, tx = S.px * .5 + .5, ty = S.py * .5 + .5; if (!calm) { m.t.value = clock; m.w.value.multiplyScalar(Math.exp(-dt * 2)).add(new THREE.Vector2(tx - m.m.value.x, ty - m.m.value.y).multiplyScalar(.09)).clampLength(0, .7); } else m.t.value = 12; m.m.value.lerp(V.set(tx, ty, 0), Math.min(1, dt * 6)); m.a.value = S.w / S.h; }
     spring(S, 'burst', 'burstV', S.part ? 1 : 0, dt, 60, 14); spring(S, 'open', 'openV', S.openT, dt, 55, 10.5);
     const g = goal(); g.d /= S.zoom;
     if (S.t < 1) { S.t = Math.min(1, S.t + dt / 1.7); const k = ease(S.t); view.p.lerpVectors(S.from.p, g.p, k); view.d = Math.exp(lerp(Math.log(S.from.d), Math.log(g.d), k)) * (1 + .5 * Math.sin(Math.PI * k)); bg.lerpColors(S.from.c, S.col, k); } else { view.p.lerp(g.p, still ? 1 : Math.min(1, dt * 6)); view.d = lerp(view.d, g.d, still ? 1 : Math.min(1, dt * 6)); bg.copy(S.col); }
-    scene.fog.near = view.d * 1.25; scene.fog.far = view.d * (S.mode === 'fleet' ? 4 : 3.1);
+    scene.fog.near = view.d * 2; scene.fog.far = view.d * 16;
     const yaw = S.mode === 'fleet' ? .22 : S.yaw, pitch = S.mode === 'fleet' ? .3 : S.pitch;
     const yw = calm ? yaw : yaw + S.sx * .09, pt = calm ? pitch : Math.max(.04, pitch - S.sy * .05);
-    cam.position.set(view.p.x + Math.sin(yw) * Math.cos(pt) * view.d, Math.max(.05, view.p.y + Math.sin(pt) * view.d), view.p.z + Math.cos(yw) * Math.cos(pt) * view.d); cam.lookAt(view.p); cam.near = view.d * .03; cam.far = view.d * 8;
+    cam.position.set(view.p.x + Math.sin(yw) * Math.cos(pt) * view.d, Math.max(.05, view.p.y + Math.sin(pt) * view.d), view.p.z + Math.cos(yw) * Math.cos(pt) * view.d); cam.up.set(0, 1, 0); cam.fov = 30;
+    const me0 = items[S.id], r0 = me0 ? me0.userData.r : 1, look = LK.copy(view.p), ch = calm ? 0 : ease(Math.min(1, Math.max(0, S.fly * 1.04)));
+    if (ch > .001) { // chase camera, or the pilot's own view from the nose
+      S.fpv = lerp(S.fpv, S.fpvT, Math.min(1, dt * 6)); S.cy = live ? S.cy + (pilot.yaw - S.cy) * (1 - Math.exp(-dt * lerp(4.5, 30, S.fpv))) : S.cy; const sy = Math.sin(S.cy), cy = Math.cos(S.cy), fast = Math.min(1, pilot.speed / pilot.max), x = me0.userData.home + pilot.x * r0, y = me0.userData.y0 + pilot.y * r0, z = pilot.z * r0, v = S.fpv, back = lerp(4.6 + fast * .9, -.75, v), up = lerp(1.5, .16, v), lp = lerp(1.2, 9, v);
+      cam.position.lerp(V.set(x + sy * back * r0, y + up * r0, z + cy * back * r0), ch); look.lerp(V.set(x - sy * lp * r0, y + lerp(.35, .16 + pilot.pitch * 1.5, v) * r0, z - cy * lp * r0), ch); cam.up.set(-cy * Math.sin(pilot.roll * lerp(.22, 1, v)) * ch, 1, sy * Math.sin(pilot.roll * lerp(.22, 1, v)) * ch).normalize(); cam.fov = lerp(30, lerp(50, 78, v) + fast * 11, ch);
+    }
+    cam.lookAt(look); cam.near = Math.min(view.d * .03, lerp(1, .12, ch) * r0); cam.far = view.d * 60;
     S.off = S.off || [...S.shift]; [0, 1].forEach((i) => { S.off[i] = lerp(S.off[i], S.shift[i], calm ? 1 : Math.min(1, dt * 5)); });
-    if (S.mode === 'build') cam.setViewOffset(S.w, S.h, -S.off[0] * S.w, -S.off[1] * S.h, S.w, S.h); else cam.clearViewOffset(); cam.updateProjectionMatrix();
-    const ext = S.mode === 'fleet' ? total * .55 : items[S.id].userData.r * 2.2; sun.target.position.copy(view.p); sun.position.set(view.p.x - ext * .5, view.p.y + ext * 1.7, view.p.z + ext * .6); const sc = sun.shadow.camera; sc.left = sc.bottom = -ext * 1.1; sc.right = sc.top = ext * 1.1; sc.near = .1; sc.far = ext * 5; sc.updateProjectionMatrix(); sun.shadow.normalBias = ext * .002;
-    const lv = Math.log10(view.d / 14); grids[0].material.opacity = .15 * Math.max(0, Math.min(1, 1 - lv)); grids.forEach((q, i) => { const s = i ? 10 : 1; q.position.x = Math.round(view.p.x / s) * s; }); grids[1].material.opacity = .15;
+    if (S.mode === 'build') cam.setViewOffset(S.w, S.h, -S.off[0] * S.w * (1 - ch), -S.off[1] * S.h * (1 - ch), S.w, S.h); else cam.clearViewOffset(); cam.updateProjectionMatrix();
+    let ext = S.mode === 'fleet' ? total * .55 : items[S.id].userData.r * 2.2; const at = SA.copy(view.p); if (ch > .001) at.lerp(V.set(me0.userData.home + pilot.x * r0, pilot.y * r0 * .5, pilot.z * r0), ch); ext *= 1 + ch * 1.6; sun.target.position.copy(at); sun.position.set(at.x - ext * .5, at.y + ext * 1.7, at.z + ext * .6); const sc = sun.shadow.camera; sc.left = sc.bottom = -ext * 1.1; sc.right = sc.top = ext * 1.1; sc.near = .1; sc.far = ext * 5; sc.updateProjectionMatrix(); sun.shadow.normalBias = ext * .002;
     for (const id in items) {
       const u = items[id].userData, me = id === S.id && S.mode === 'build', e = me ? S.explode : 0, f = me ? S.fly : 0;
       { const want = me || S.mode === 'fleet' || S.t < .8 ? 1 : 0, g2 = items[id]; g2.userData.s = me ? 1 : lerp(g2.userData.s == null ? 1 : g2.userData.s, want, still ? 1 : Math.min(1, dt * 7)); g2.visible = g2.userData.s > .02; g2.scale.setScalar(Math.max(.02, g2.userData.s)); }
       const bu = me ? S.burst : 0; if (me && S.part && bu > .97) items[id].visible = false;
-      if (items[id].visible) u.pieces.forEach((p, i) => { spring(p, 'k', 'v', me ? S.explodeT : 0, dt, 105 - (i % 7) * 9, 12 - (i % 5) * .6); const hv = me && !S.part && S.hover === p.kind ? 1 : 0; p.hv = lerp(p.hv, hv, calm ? 1 : Math.min(1, dt * 12)); p.o.position.copy(p.base).addScaledVector(p.dir, (p.k + p.hv * .07 + bu * .9) * u.R); p.o.scale.setScalar(Math.max(.001, (1 - Math.min(1, bu * 1.05)) * (1 + p.hv * .06))); }); items[id].position.y = u.y0 + f * u.r * (.75 + .05 * Math.sin(clock * 2)); S.face = S.face || 0; items[id].rotation.set(f * .1 * Math.sin(clock * 1.3), S.face * 2.75, f * .12 * Math.sin(clock * .9 + 1));
-      u.props.forEach((p) => { const q = p.userData; const da = dt * q.dir * (me ? .5 + f * 46 : .5); q.spin.rotation.y += da; if (q.bell) q.bell.rotation.y += da; q.blur.material.opacity = f * .3; q.blade.transparent = true; q.blade.opacity = lerp(q.base, .3, f); });
+      if (items[id].visible) u.pieces.forEach((p, i) => { spring(p, 'k', 'v', me ? S.explodeT : 0, dt, 105 - (i % 7) * 9, 12 - (i % 5) * .6); const hv = me && !S.part && S.hover === p.kind ? 1 : 0; p.hv = lerp(p.hv, hv, calm ? 1 : Math.min(1, dt * 12)); p.o.position.copy(p.base).addScaledVector(p.dir, (p.k + p.hv * .07 + bu * .9) * u.R); p.o.scale.setScalar(Math.max(.001, (1 - Math.min(1, bu * 1.05)) * (1 + p.hv * .06))); }); const g3 = items[id], ld = me ? S.land : S.mode === 'fleet' ? 0 : 1 - g3.userData.s, bob = f * .05 * Math.sin(clock * 2), pl = me && !calm;
+      g3.position.set(u.home + (pl ? pilot.x * u.r * f : 0), u.y0 + f * u.r * (pl ? pilot.y : .75) + (bob + ld * 1.5) * u.r, pl ? pilot.z * u.r * f : 0); g3.rotation.order = 'YXZ';
+      g3.rotation.set(f * (.04 * Math.sin(clock * 1.3) + (pl ? pilot.pitch : 0)) - ld * .3, S.face * 2.75 + (pl ? wrap(pilot.yaw) * f : 0) + ld * .7, f * (.05 * Math.sin(clock * .9 + 1) + (pl ? pilot.roll : 0)) + ld * .22);
+      u.props.forEach((p) => { const q = p.userData; const da = dt * q.dir * (me ? .5 + Math.max(f, Math.min(1, S.land * 1.6)) * 46 : .5); q.spin.rotation.y += da; if (q.bell) q.bell.rotation.y += da; const bl = me ? Math.max(f, Math.min(1, S.land * 1.6)) : 0; q.blur.material.opacity = bl * .3; q.blade.transparent = true; q.blade.opacity = lerp(q.base, .3, bl); });
     }
     for (const q of labs) {
       spring(q, 'k', 'v', q.kT, dt, 48, 11.5); const k = Math.max(0, q.k), here = q === labs.at(-1), o = here ? Math.max(0, S.open) : 0; q.g.visible = k > .01;
@@ -269,10 +264,16 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
       q.subs.forEach((s, i) => { s.pop = lerp(s.pop, here && S.sub === i ? 1 : 0, calm ? 1 : Math.min(1, dt * 9)); s.o.position.copy(s.base).addScaledVector(s.dir, o); const z = s.base.lengthSq() < 1e-9 ? 1 + s.pop * .1 : 1; s.o.scale.setScalar(z); }); if (q.tick) q.tick(calm ? .3 : clock, o);
     }
     labs = labs.filter((q) => { if (q.kT || q.k > .02) return true; scene.remove(q.g); q.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); return false; });
-    const it = items[S.id]; wash.material.opacity = S.fly * .75; if (S.fly > .02 && it) { const u = it.userData, y = it.position.y; it.updateMatrixWorld(); const ps = u.props.map((p) => p.getWorldPosition(new THREE.Vector3())), pr = u.r * .3; for (let i = 0; i < NP; i++) { const q = seed[i], c = ps[i % ps.length], a = q[0] * 6.283, k = (q[2] + clock * (.7 + q[1] * .5)) % 1, r = pr * Math.sqrt(q[1]) * (1 + k * k * 1.6); pp[i * 3] = c.x + Math.cos(a) * r; pp[i * 3 + 1] = Math.max(.02, c.y * (1 - k)); pp[i * 3 + 2] = c.z + Math.sin(a) * r; } pg.attributes.position.needsUpdate = true; }
+    const it = items[S.id]; wash.material.opacity = S.id === 'foam-plane' ? 0 : S.fly * .75; if (S.fly > .02 && it) { const u = it.userData, y = it.position.y; it.updateMatrixWorld(); const ps = u.props.map((p) => p.getWorldPosition(new THREE.Vector3())), pr = u.r * .3; for (let i = 0; i < NP; i++) { const q = seed[i], c = ps[i % ps.length], a = q[0] * 6.283, k = (q[2] + clock * (.7 + q[1] * .5)) % 1, r = pr * Math.sqrt(q[1]) * (1 + k * k * 1.6); pp[i * 3] = c.x + Math.cos(a) * r; pp[i * 3 + 1] = Math.max(.02, c.y * (1 - k)); pp[i * 3 + 2] = c.z + Math.sin(a) * r; } pg.attributes.position.needsUpdate = true; }
+    if (ch > .001) { if (pilot.passed >= 0) { world.pop(pilot.passed); passed = pilot.passed; } world.trail(pilot, dt, ch * Math.min(1, pilot.speed / pilot.max * 1.6) * (1 - S.fpv)); }
+    world.update({ cam, color: bg, x: it ? it.userData.home : 0, r: S.mode === 'fleet' ? total / 46 : it.userData.r, dt, clock: calm ? 12 : clock, settle: Math.max(0, S.t * 3 - 2) * (S.part ? .5 : 1), fleet: S.mode === 'fleet', fly: calm ? 0 : S.fly, next: pilot.next, snap: still || S.land === 0 && S.ts == null, look: view.p }); S.ts = 1;
+    // Ten aircraft at once: their shadows barely change, so redraw them less often.
+    renderer.shadowMap.autoUpdate = !(S.mode === 'fleet' && S.t >= 1 && !calm); if (!renderer.shadowMap.autoUpdate && ++beat % 6 === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, cam);
   }
-  function resize() { const r = canvas.getBoundingClientRect(); S.w = r.width; S.h = r.height; renderer.setPixelRatio(still || manual ? 1 : Math.min(devicePixelRatio, S.w < 860 ? 1.5 : 2)); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
+  let quality = 1, slow = 0, seen = 0;
+  const pace = (ms) => { if (ms > 100) return; seen++; if (ms > 21) slow++; if (seen < 90) return; if (slow > 50 && quality > .55) { quality *= .8; resize(); } seen = slow = 0; };
+  function resize() { const r = canvas.getBoundingClientRect(); S.w = r.width; S.h = r.height; renderer.setPixelRatio(still || manual ? 1 : Math.min(devicePixelRatio, S.w < 860 ? 1.5 : 2) * quality); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
 
   let drag = null, moved = 0, pinch = 0; const ray = new THREE.Raycaster(), touches = new Map(), zoom = (f) => { S.zoomT = Math.max(.6, Math.min(3.2, S.zoomT * f)); };
   const hit = (e) => { const r = canvas.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const list = S.part ? labs.filter((q) => q.kT).map((q) => q.inner) : S.mode === 'fleet' ? Object.values(items) : [items[S.id]]; const h = ray.intersectObjects(list, true).find((q) => q.object.visible && (!S.part || q.object.userData.sub != null)); return h ? h.object.userData : null; };
@@ -284,15 +285,16 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
     if (touches.has(e.pointerId)) touches.set(e.pointerId, [e.clientX, e.clientY]);
     if (touches.size === 2) { const [a, b] = [...touches.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) zoom(d / pinch); pinch = d; moved = 99; return; }
     if (!drag) { if (e.pointerType === 'mouse') hoverDue = e; return; }
-    const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy); S.vy = -dx * .006; if (e.pointerType === 'mouse') S.vp = dy * .004; if (moved > 6 && onHover) onHover(null, null, e);
+    const dx = e.clientX - drag[0], dy = e.clientY - drag[1]; drag = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy); S.yd -= dx * .0062; S.fling = -dx * .0062; if (e.pointerType === 'mouse') S.pd += dy * .0042; if (moved > 6 && onHover) onHover(null, null, e);
   });
-  const up = (e) => { touches.delete(e.pointerId); if (touches.size < 2) pinch = 0; if (drag && moved < 6 && e.type === 'pointerup') { const h = hit(e); if (S.part) { if (onSub) onSub(h ? h.sub : -1); } else if (h && S.mode === 'fleet') onPick(h.id); else if (h && h.kind && onPart) onPart(h.kind); } drag = null; canvas.style.cursor = 'grab'; };
+  const up = (e) => { if (drag && moved > 6) S.yd += (S.fling || 0) * 6; S.fling = 0; touches.delete(e.pointerId); if (touches.size < 2) pinch = 0; if (drag && moved < 6 && e.type === 'pointerup') { const h = hit(e); if (S.part) { if (onSub) onSub(h ? h.sub : -1); } else if (h && S.mode === 'fleet') onPick(h.id); else if (h && h.kind && onPart) onPart(h.kind); } drag = null; canvas.style.cursor = 'grab'; };
   canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up); canvas.addEventListener('pointerleave', (e) => { S.hover = null; hoverDue = null; S.px = S.py = 0; if (onHover) onHover(null, null, e); });
   canvas.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoom(Math.exp(-e.deltaY * .006)); }, { passive: false });
   canvas.addEventListener('dblclick', () => { S.zoomT = S.zoomT > 1.2 ? 1 : 1.9; });
   let visible = true, running = false; if (!still && !manual) new IntersectionObserver((e) => { visible = e[0].isIntersecting; loop(); }).observe(canvas); addEventListener('resize', resize); resize();
   let after = null;
-  function loop() { if (running || !visible || still || manual) return; running = true; last = performance.now(); const tick = (n) => { if (!visible || document.hidden) { running = false; return; } if (hoverDue && !drag) { hoverAt(hoverDue); hoverDue = null; } frame(n); if (after) after(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+  function loop() { if (running || !visible || still || manual) return; running = true; last = performance.now(); const tick = (n) => { if (!visible || document.hidden) { running = false; return; } if (hoverDue && !drag) { hoverAt(hoverDue); hoverDue = null; } pace(n - last); frame(n); if (after) after(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
-  return { select, rebuild, callouts, part, anchors, zoom, kinds: (id) => [...new Set(items[id].userData.pieces.map((p) => p.kind))], open: (on) => { S.openT = on ? 1 : 0; }, sub: (i) => { S.sub = i; }, resize, frame, state: S, start: (cb) => { after = cb; loop(); }, fleet: (on) => { S.mode = on ? 'fleet' : 'build'; fly(); }, explode: (on) => { S.explodeT = on ? 1 : 0; }, flight: (on) => { S.flyT = on ? 1 : 0; }, project: (id) => { const u = items[id]; V.set(u.position.x, u.userData.h * 1.05 + .4, 0).project(cam); return [(V.x + 1) / 2 * S.w, (1 - V.y) / 2 * S.h]; } };
+  return { select, rebuild, callouts, part, anchors, zoom, kinds: (id) => [...new Set(items[id].userData.pieces.map((p) => p.kind))], open: (on) => { S.openT = on ? 1 : 0; }, sub: (i) => { S.sub = i; }, resize, frame, state: S, start: (cb) => { after = cb; loop(); }, fleet: (on) => { if (!on && quality < 1) { quality = 1; seen = slow = 0; resize(); } S.mode = on ? 'fleet' : 'build'; fly(); }, explode: (on) => { S.explodeT = on ? 1 : 0; }, flight: (on, o) => { if (on) { if (S.fly < .05) { flyReset(o); S.cy = 0; } } else { S.fpvT = 0; stick.t = stick.y = stick.p = stick.r = 0; } S.flyT = on ? 1 : 0; }, pilot, stick, calm, fpv: () => (S.fpvT = S.fpvT ? 0 : 1),
+    passed: () => { const p = passed; passed = -1; return p; }, marker: () => { const u = items[S.id].userData, q = gateAt(pilot.next); V.set(u.home + q.x * u.r, q.y * u.r, q.z * u.r).applyMatrix4(cam.matrixWorldInverse); const behind = V.z > 0; V.applyMatrix4(cam.projectionMatrix); return { x: behind ? -V.x : V.x, y: behind ? -V.y : V.y, behind }; }, metres: () => items[S.id].userData.r * .1, project: (id) => { const u = items[id]; V.set(u.position.x, u.userData.h * 1.05 + .4, 0).project(cam); return [(V.x + 1) / 2 * S.w, (1 - V.y) / 2 * S.h]; } };
 }

@@ -88,7 +88,8 @@
   "alternatives": [
     [
       "SpeedyBee 2006 1950KV motors",
-      "Made for this frame. 23 g and 21.6 A peak, but we found no thrust table, so it is not modelled here"
+      "Made for this frame. 23 g and 21.6 A peak, but we found no thrust table, so it is not modelled here",
+      "https://pyrodrone.com/products/speedybee-2006-1950kv-bee35-3-5-inch-fpv-motor-4-pcs"
     ]
   ],
   "short": "3.5 inch"

@@ -17,11 +17,11 @@
 | Firmware | ArduPilot Plane 4.6.3 |
 | Proof | **Flown.** We flew this aircraft, and the log is public. |
 
-## Scratch-built foam-board plane
+## [Scratch-built foam-board plane](https://github.com/Prateek-elec/rc-plane-speedybee-wing405)
 
 | | |
 |---|---|
-| Flight controller | SpeedyBee F405 Wing |
+| Flight controller | [SpeedyBee F405 Wing](https://ardupilot.org/plane/docs/common-speedybeef405wing.html) |
 | Motor | 1000KV brushless, 2-blade prop |
 | Battery | 4S |
 | GPS | Ready To Sky, with compass |
@@ -50,11 +50,11 @@ Open a part to see inside it and read how it works, how to choose one and what g
 ## Setup, in order
 
 1. Balance the plane at the designed centre of gravity before anything else.
-2. Load the parameter file from the linked repo as a reference, then redo every calibration on your own plane.
-3. In FBWA, tilt the plane by hand: the control surfaces must move to level it again.
-4. Test radio-loss failsafe on the ground with the prop removed.
-5. First flight in calm wind with an experienced pilot. Take off in FBWA.
-6. Run AutoTune once it flies well.
+2. Load the parameter file from the linked repo as a reference, then redo every calibration on your own plane. *ArduPilot docs: [First-time setup](https://ardupilot.org/plane/docs/arduplane-setup.html)*
+3. In FBWA, tilt the plane by hand: the control surfaces must move to level it again. *ArduPilot docs: [FBWA mode](https://ardupilot.org/plane/docs/fbwa-mode.html)*
+4. Test radio-loss failsafe on the ground with the prop removed. *ArduPilot docs: [Failsafe](https://ardupilot.org/plane/docs/apms-failsafe-function.html)*
+5. First flight in calm wind with an experienced pilot. Take off in FBWA. *ArduPilot docs: [FBWA mode](https://ardupilot.org/plane/docs/fbwa-mode.html)*
+6. Run AutoTune once it flies well. *ArduPilot docs: [AutoTune](https://ardupilot.org/plane/docs/automatic-tuning-with-autotune.html)*
 
 ## Mistakes to avoid
 
@@ -64,7 +64,7 @@ Open a part to see inside it and read how it works, how to choose one and what g
 
 ## Other options
 
-- **SonicModell AR Wing Pro (1000 mm):** Moulded flying wing: 2216 1400KV, 40 A ESC, 8x5 prop, 4S, 1425 g maximum takeoff weight
+- **[SonicModell AR Wing Pro (1000 mm)](https://www.unmannedtechshop.co.uk/products/sonicmodell-ar-wing-pro-fpv-airplane-1000mm):** Moulded flying wing: 2216 1400KV, 40 A ESC, 8x5 prop, 4S, 1425 g maximum takeoff weight
 
 ## Sources
 

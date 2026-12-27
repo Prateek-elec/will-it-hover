@@ -29,11 +29,11 @@ Steady hover to 20 % battery, no extra payload. 92 g of the weight is estimated.
 
 | Part | Qty | Weight |
 |---|---:|---:|
-| SpeedyBee Bee35 frame | 1 | 138 g |
-| OddityRC 2006 2150KV | 4 | 88 g |
-| Gemfan D90 3-blade *(est.)* | 4 | 12 g |
-| SpeedyBee F405 Mini 35A stack (FC + ESC) *(est.)* | 1 | 20 g |
-| CNHL Black 6S 1300 mAh 100C | 1 | 230 g |
+| [SpeedyBee Bee35 frame](https://www.speedybee.com/speedybee-bee35-3-5-inch-frame/) | 1 | 138 g |
+| [OddityRC 2006 2150KV](https://cubefpv.com/product/motor-oddityrc-stream-2006-2150kv/) | 4 | 88 g |
+| [Gemfan D90 3-blade](https://pyrodrone.com/products/gemfan-d90-ducted-durable-3-blade-t-mount-5mm-2cw-2ccw-choose-color) *(est.)* | 4 | 12 g |
+| [SpeedyBee F405 Mini 35A stack (FC + ESC)](https://www.speedybee.com/speedybee-f405-mini-bls-35a-20x20-stack/) *(est.)* | 1 | 20 g |
+| [CNHL Black 6S 1300 mAh 100C](https://www.myfpvstore.com/batteries/mini-quad-batteries/cnhl-black-series-1300mah-22-2v-6s-100c-lipo-battery) | 1 | 230 g |
 | Camera and digital video unit *(est.)* | 1 | 40 g |
 | Receiver, wiring, screws *(est.)* | 1 | 20 g |
 | **Takeoff weight** | | **548 g** |
@@ -58,7 +58,7 @@ Steady hover to 20 % battery, no extra payload. 92 g of the weight is estimated.
 
 - **SpeedyBee Bee35 frame:** Listings suggest 1800-2300 KV on 6S and a 900-1500 mAh pack. The optional heat sink (15 g) and camera gimbal (28 g) are listed separately.
 - **OddityRC 2006 2150KV:** The test table is for samples, per the seller. The recommended ESC is 30 A.
-- **SpeedyBee F405 Mini 35A stack (FC + ESC):** Listings give 7.2 g without saying whether that covers the whole stack, so we assume 20 g. XT60 lead assumed.
+- **SpeedyBee F405 Mini 35A stack (FC + ESC):** Listings give 7.2 g without saying whether that covers the whole stack, so we assume 20 g. XT60 lead assumed. The maker's own shop was not selling it on 27 December 2026, so check other shops for stock.
 - **CNHL Black 6S 1300 mAh 100C:** The V2 130C pack is a different, lighter battery (about 209 g).
 
 ## Learn each part
@@ -104,7 +104,7 @@ flowchart LR
 
 ## Other options
 
-- **SpeedyBee 2006 1950KV motors:** Made for this frame. 23 g and 21.6 A peak, but we found no thrust table, so it is not modelled here
+- **[SpeedyBee 2006 1950KV motors](https://pyrodrone.com/products/speedybee-2006-1950kv-bee35-3-5-inch-fpv-motor-4-pcs):** Made for this frame. 23 g and 21.6 A peak, but we found no thrust table, so it is not modelled here
 
 ## Sources
 

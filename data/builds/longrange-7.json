@@ -95,11 +95,13 @@
   "alternatives": [
     [
       "GNB 3000 mAh Li-ion pack",
-      "111 g lighter for the same energy, but only 30 A continuous"
+      "111 g lighter for the same energy, but only 30 A continuous",
+      "https://pyrodrone.com/collections/long-range-li-ion-batteries/products/gnb-3000mah-6s-10c-li-ion-sony-vtc6-long-range-battery-xt60"
     ],
     [
       "HQ 7x4x3 props",
-      "More grip, more current"
+      "More grip, more current",
+      "https://www.racedayquads.com/products/hq-durable-7x4x3-tri-blade-7-prop-4-pack"
     ]
   ],
   "short": "7 inch"

@@ -29,10 +29,10 @@ Steady hover to 20 % battery, carrying 10.0 kg. 900 g of the weight is estimated
 
 | Part | Qty | Weight |
 |---|---:|---:|
-| EFT G610 10 L spray frame | 1 | 6640 g |
-| Hobbywing X6 Plus power system | 6 | 4740 g |
-| MFP 24x8.0 folding (included) | 6 | included |
-| Tattu Plus 12S 16000 mAh 15C | 1 | 4700 g |
+| [EFT G610 10 L spray frame](https://zbotic.in/product/eft-g610-10l-6-axis-agriculture-drone-frame/) | 1 | 6640 g |
+| [Hobbywing X6 Plus power system](https://hobbywing.com/en/products/xrotor-x6-plus269) | 6 | 4740 g |
+| [MFP 24x8.0 folding (included)](https://hobbywing.com/en/products/xrotor-x6-plus269) | 6 | included |
+| [Tattu Plus 12S 16000 mAh 15C](https://grepow.com/uav-battery/15c-16000-12s-lipo-tattu-smart-uav-battery.html) | 1 | 4700 g |
 | Flight controller, GPS, radar, pump, wiring *(est.)* | 1 | 900 g |
 | Payload | 1 | 10000 g |
 | **Takeoff weight** | | **26980 g** |
@@ -89,10 +89,10 @@ flowchart LR
 
 1. Get the frame's maximum takeoff weight in writing. We could not find one for the G610.
 2. Confirm that the arm diameter fits the 30 mm motor clamp.
-3. Set the frame to Hexa X and follow ArduPilot's Hobbywing DroneCAN ESC guide.
-4. Remove propellers, then use Motor Test to confirm order and direction.
+3. Set the frame to Hexa X and follow ArduPilot's Hobbywing DroneCAN ESC guide. *ArduPilot docs: [Frame type](https://ardupilot.org/copter/docs/frame-type-configuration.html), [Hobbywing DroneCAN ESC](https://ardupilot.org/copter/docs/common-hobbywing-dronecan-esc.html)*
+4. Remove propellers, then use Motor Test to confirm order and direction. *ArduPilot docs: [Motor order](https://ardupilot.org/copter/docs/connect-escs-and-motors.html)*
 5. First flights: empty tank, then a quarter, a half and full, all with plain water.
-6. Set the battery failsafe with the full-tank current in mind. Voltage sags much more when loaded.
+6. Set the battery failsafe with the full-tank current in mind. Voltage sags much more when loaded. *ArduPilot docs: [Battery failsafe](https://ardupilot.org/copter/docs/failsafe-battery.html)*
 7. Check every arm lock and prop bolt before each flight.
 
 ## Mistakes to avoid
@@ -103,7 +103,7 @@ flowchart LR
 
 ## Other options
 
-- **Hobbywing X8 G2:** 17.5 kg maximum thrust per motor, for larger frames
+- **[Hobbywing X8 G2](https://www.hobbywing.com/en/products/xrotor-x8-g2):** 17.5 kg maximum thrust per motor, for larger frames
 
 ## Sources
 

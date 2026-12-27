@@ -17,7 +17,7 @@
 | Firmware | Betaflight |
 | Proof | **Sold as a kit.** The maker sells these parts together. We have not flown it ourselves. |
 
-## BETAFPV Meteor75 Pro
+## [BETAFPV Meteor75 Pro](https://betafpv.com/collections/all/products/meteor75-pro-brushless-whoop-quadcopter)
 
 | | |
 |---|---|
@@ -57,7 +57,7 @@ Open a part to see inside it and read how it works, how to choose one and what g
 
 ## Other options
 
-- **BETAFPV Air75:** Lighter at 21 g and quicker, but less durable
+- **[BETAFPV Air75](https://betafpv.com/collections/air-series/products/air75-brushless-whoop-quadcopter):** Lighter at 21 g and quicker, but less durable
 
 ## Sources
 

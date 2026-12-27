@@ -52,14 +52,14 @@
 
   function weightLines(c) {
     const lines = [];
-    const add = (label, qty, each, est) => lines.push({ label, qty, each, total: qty * each, estimate: !!est });
-    add(c.frame.name, 1, c.frame.weight_g);
-    add(c.motor.name, c.n, c.motor.weight_g, c.motor.weight_estimated);
-    add(c.prop.name, c.n, c.prop.weight_g, c.prop.weight_estimated);
+    const add = (label, qty, each, est, link) => lines.push({ label, qty, each, total: qty * each, estimate: !!est, link });
+    add(c.frame.name, 1, c.frame.weight_g, false, c.frame.link);
+    add(c.motor.name, c.n, c.motor.weight_g, c.motor.weight_estimated, c.motor.link);
+    add(c.prop.name, c.n, c.prop.weight_g, c.prop.weight_estimated, c.prop.link);
     const q = c.esc.type === '4in1' ? 1 : c.n;
-    if (c.esc.weight_g) add(c.esc.name, q, c.esc.weight_g, c.esc.weight_estimated);
-    if (c.fc) add(c.fc.name, 1, c.fc.weight_g, c.fc.weight_estimated);
-    add(c.battery.name, 1, c.battery.weight_g);
+    if (c.esc.weight_g) add(c.esc.name, q, c.esc.weight_g, c.esc.weight_estimated, c.esc.link);
+    if (c.fc) add(c.fc.name, 1, c.fc.weight_g, c.fc.weight_estimated, c.fc.link);
+    add(c.battery.name, 1, c.battery.weight_g, false, c.battery.link);
     c.extras.forEach((e) => add(e.name, 1, e.weight_g, true));
     if (c.payload) add('Payload', 1, c.payload);
     return lines;
@@ -135,5 +135,16 @@
     if (load) { const g = r.auw_g / c.n; add('axis-load', 'Load per motor', g > load[1] ? 'fail' : 'pass', `${(g / 1000).toFixed(2)} kg per motor, maker recommends ${load[0] / 1000}-${load[1] / 1000} kg`); }
     return out;
   }
-  return { atThrust, neighbourSpacing, resolve, analyse, weightLines, CELL_V, USABLE };
+  // ArduPilot documentation for one line of text, or for one kind of part, on aircraft that can run ArduPilot.
+  const WIKI = [
+    [/accelerometer/i, 'common-accelerometer-calibration', 'Accelerometer'], [/compass and radio/i, 'common-compass-calibration-in-mission-planner', 'Compass'], [/compass and radio/i, 'common-radio-control-calibration', 'Radio'],
+    [/set the frame to/i, 'frame-type-configuration', 'Frame type', 'copter'], [/initial parameter setup/i, 'setting-up-for-tuning', 'First tuning values', 'copter'], [/motor test/i, 'connect-escs-and-motors', 'Motor order', 'copter'],
+    [/dronecan esc/i, 'common-hobbywing-dronecan-esc', 'Hobbywing DroneCAN ESC'], [/battery failsafe/i, 'failsafe-battery', 'Battery failsafe', 'copter'], [/radio-loss failsafe/i, 'radio-failsafe', 'Radio failsafe', 'copter'], [/failsafe/i, 'apms-failsafe-function', 'Failsafe', 'plane'],
+    [/gps rescue or rtl/i, 'rtl-mode', 'Return to launch', 'copter'], [/vibration/i, 'common-measuring-vibration', 'Vibration'], [/autotune/i, 'autotune', 'AutoTune', 'copter'], [/autotune/i, 'automatic-tuning-with-autotune', 'AutoTune', 'plane'],
+    [/every calibration/i, 'arduplane-setup', 'First-time setup', 'plane'], [/fbwa/i, 'fbwa-mode', 'FBWA mode', 'plane'], [/tilt servo/i, 'guide-tilt-rotor', 'Tilt-rotor setup', 'plane'], [/first transition/i, 'quadplane-flight-modes', 'QuadPlane flight modes', 'plane']];
+  const WIKI_PART = { motor: ['connect-escs-and-motors', 'Connect ESCs and motors', 'copter'], tiltmotor: ['guide-tilt-rotor', 'Tilt-rotor setup', 'plane'], esc: ['connect-escs-and-motors', 'Connect ESCs and motors', 'copter'], fc: ['common-autopilots', 'Choosing an autopilot'], gps: ['common-positioning-landing-page', 'GPS and compass'], receiver: ['common-rc-systems', 'Radio control systems'], battery: ['common-powermodule-landingpage', 'Battery monitors'], tank: ['common-sprayer', 'Crop sprayer'] };
+  const vehicle = (b) => !/ardupilot/i.test(b.firmware) ? null : b.plane ? 'plane' : 'copter', wiki = (v, p) => `https://ardupilot.org/${v}/docs/${p}.html`;
+  const docs = (b, text) => { const v = vehicle(b); return v ? WIKI.filter((w) => w[0].test(text) && (!w[3] || w[3] === v)).map((w) => ({ name: w[2], url: wiki(v, w[1]) })) : []; };
+  const partDoc = (b, kind, part) => { const v = vehicle(b); if (!v) return null; if (part && part.ardupilot) return { name: part.name, url: part.ardupilot }; const w = WIKI_PART[kind]; return w && (!w[2] || w[2] === v) ? { name: w[1], url: wiki(v, w[0]) } : null; };
+  return { docs, partDoc, atThrust, neighbourSpacing, resolve, analyse, weightLines, CELL_V, USABLE };
 });

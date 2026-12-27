@@ -1,0 +1,21 @@
+name: Ask which part to choose
+description: Get help choosing a motor, propeller, battery or ESC
+title: "Question: "
+labels: ["question"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What do you want to build?
+      placeholder: A 7 inch quad that carries a 200 g camera for 15 minutes
+    validations: { required: true }
+  - type: input
+    id: weight
+    attributes: { label: Takeoff weight, placeholder: "about 1.2 kg" }
+  - type: input
+    id: parts
+    attributes: { label: Parts you already have, placeholder: "6S 3000 mAh pack, 7 inch frame" }
+  - type: textarea
+    id: question
+    attributes: { label: Your question }
+    validations: { required: true }

@@ -29,12 +29,12 @@ Steady hover to 20 % battery, no extra payload. 109 g of the weight is estimated
 
 | Part | Qty | Weight |
 |---|---:|---:|
-| TBS Source One V5 5" frame | 1 | 124 g |
-| T-Motor P2207 V2 1950KV | 4 | 135 g |
-| T-Motor T5146 3-blade *(est.)* | 4 | 18 g |
-| SpeedyBee BLS 60A 4-in-1 | 1 | 24 g |
-| SpeedyBee F405 V4 *(est.)* | 1 | 11 g |
-| CNHL Black 6S 1300 mAh 100C | 1 | 230 g |
+| [TBS Source One V5 5" frame](https://www.racedayquads.com/products/tbs-source-one-v5-5-freestyle-long-range-frame) | 1 | 124 g |
+| [T-Motor P2207 V2 1950KV](https://www.ligpower.com/product/p2207-v2-kv1950-fpv-motor.html) | 4 | 135 g |
+| [T-Motor T5146 3-blade](https://pyrodrone.com/collections/t-motor-products/products/t-motor-t5146-propeller-set-of-4) *(est.)* | 4 | 18 g |
+| [SpeedyBee BLS 60A 4-in-1](https://www.unmannedtechshop.co.uk/products/speedybee-bls-60a-30x30-4-in-1-esc) | 1 | 24 g |
+| [SpeedyBee F405 V4](https://www.speedybee.com/speedybee-f405-v4-bls-60a-30x30-fc-esc-stack/) *(est.)* | 1 | 11 g |
+| [CNHL Black 6S 1300 mAh 100C](https://www.myfpvstore.com/batteries/mini-quad-batteries/cnhl-black-series-1300mah-22-2v-6s-100c-lipo-battery) | 1 | 230 g |
 | Camera, video transmitter, antenna *(est.)* | 1 | 45 g |
 | Receiver, wiring, screws, straps *(est.)* | 1 | 35 g |
 | **Takeoff weight** | | **620 g** |
@@ -60,6 +60,7 @@ Steady hover to 20 % battery, no extra payload. 109 g of the weight is estimated
 - **TBS Source One V5 5" frame:** Open-source frame with 6 mm arms. 16x16 M3 motor holes are listed for the later V6; we could not confirm the V5 pattern.
 - **T-Motor P2207 V2 1950KV:** Maker's table starts at 50 % throttle, so light hover figures are extrapolated.
 - **SpeedyBee BLS 60A 4-in-1:** BLHeli_S firmware. Fit the supplied 1000 uF capacitor. XT60 lead assumed.
+- **SpeedyBee F405 V4:** The maker's own shop was not selling it on 27 December 2026, so check other shops for stock.
 - **CNHL Black 6S 1300 mAh 100C:** The V2 130C pack is a different, lighter battery (about 209 g).
 
 ## Learn each part
@@ -105,7 +106,7 @@ flowchart LR
 
 ## Other options
 
-- **T-Hobby 2207 with T5147:** More thrust, but draws up to 46.7 A per motor. Swap it in the calculator
+- **[T-Hobby 2207 with T5147](https://www.ligpower.com/product/black-friday-2207-fpv-motor.html):** More thrust, but draws up to 46.7 A per motor. Swap it in the calculator
 
 ## Sources
 

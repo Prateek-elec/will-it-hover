@@ -13,18 +13,20 @@
 <section class="stage" id="stage" aria-label="3D view">
   <canvas id="gl"></canvas><div class="flat" id="flat" hidden></div>
   <svg class="leads" id="leads" aria-hidden="true"></svg><div class="tags" id="tags" aria-hidden="true"></div>
-  <header class="top"><a class="brand" href="./">Drone Build Atlas</a><nav><a href="#build">Specs</a><a href="#compare">Compare</a><a href="#method">Method</a><a href="https://github.com/Prateek-elec/drone-build-atlas">GitHub</a></nav></header>
+  <header class="top"><a class="brand" href="./">Drone Build Atlas</a><nav><a href="guide.html">How to choose</a><a href="news.html">What's new</a><a href="#build">Specs</a><a href="#compare">Compare</a><a href="#method">Method</a><a href="https://github.com/Prateek-elec/drone-build-atlas">GitHub</a></nav></header>
   <div class="title" id="title"></div><div class="title all" aria-hidden="true"><div class="h">Every size.<br>True scale.</div><p>Click any aircraft to fly to it.</p></div>
   <div class="title ptitle" id="ptitle" aria-hidden="true"></div>
   <div class="pins" id="pins"></div><div class="tip" id="tip" aria-hidden="true"></div>
   <p class="hint" id="hint">Drag to turn it. Click any part to learn it.</p>
   <div class="zoom"><button id="z-in" aria-label="Zoom in">+</button><button id="z-out" aria-label="Zoom out">−</button></div>
+  <div class="hud" id="hud" aria-label="Flight display" hidden></div>
   <div class="strip" id="strip" role="group" aria-label="Choose a part to learn about"></div>
   <div class="ptools"><button id="p-back">Back to the drone</button><button id="p-open" aria-pressed="true">Close it up</button></div>
   <aside class="panel" id="panel" tabindex="-1" aria-label="Part explanation" hidden></aside>
   <div class="tools"><button id="t-explode" aria-pressed="false">Take it apart</button><button id="t-fly" aria-pressed="false">Fly</button><button id="t-fleet" aria-pressed="false">Show all</button></div>
   <div class="rail" id="rail" role="group" aria-label="Choose a build"></div>
 </section>
+<nav class="route" id="route" aria-label="Sections"></nav>
 <main>
 <section id="build"></section>
 <section id="compare"><h2>All ten, side by side</h2><div class="scroll"><table id="cmp"></table></div></section>
@@ -35,10 +37,11 @@
   <div><h3>Checked against reality</h3><p id="valid"></p></div>
   <div><h3>Unknown means unknown</h3><p>If we could not confirm a spec, the check says so. It never counts as a pass.</p></div>
   <div><h3>The 3D models</h3><p>Sized from the parts data and shown at true scale. The shapes and the insides of parts show a typical layout, not CAD of the exact product. The foam plane's wingspan is not recorded, so it is drawn at about 1 m.</p></div>
+  <div><h3>Fly mode</h3><p>A simple arcade flight, not a simulator. Aircraft with a higher thrust-to-weight ratio fly faster and turn sharper. The course grows with the aircraft, and the speed shown is for that course.</p></div>
   </div>
   <p class="safety"><strong>Before you build:</strong> these are planning figures, not a safety approval. LiPo packs can burn and propellers cut. Remove propellers for bench work, check every spec with the seller, and follow the drone law where you live.</p>
 </section>
 </main>
 <footer><span>MIT licensed. No affiliate links or paid placements.</span> <a href="https://github.com/Prateek-elec/drone-build-atlas/issues/new/choose">Report a wrong spec or add your build</a></footer>
-<script src="core.js"></script><script src="draw.js"></script><script src="data.js"></script><script src="explain.js"></script><script src="graphics.js"></script><script src="app.js"></script>
+<script src="core.js"></script><script src="draw.js"></script><script src="data.js"></script><script src="explain.js"></script><script src="graphics.js"></script><script src="flight.js"></script><script src="app.js"></script>
 </body></html>

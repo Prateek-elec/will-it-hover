@@ -1,0 +1,17 @@
+name: Send a news update
+description: New firmware, parts, batteries or rules
+title: "News: "
+labels: ["news"]
+body:
+  - type: input
+    id: source
+    attributes: { label: Link to the source, description: An official page or a test report is best }
+    validations: { required: true }
+  - type: input
+    id: date
+    attributes: { label: Date it was published }
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes: { label: What changed, and why it matters to builders }
+    validations: { required: true }

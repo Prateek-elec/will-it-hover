@@ -21,7 +21,7 @@
     "facts": [
       [
         "Flight controller",
-        "SpeedyBee F405 Wing"
+        "SpeedyBee F405 Wing", "https://ardupilot.org/plane/docs/common-speedybeef405wing.html"
       ],
       [
         "Motor",
@@ -85,7 +85,8 @@
   "alternatives": [
     [
       "SonicModell AR Wing Pro (1000 mm)",
-      "Moulded flying wing: 2216 1400KV, 40 A ESC, 8x5 prop, 4S, 1425 g maximum takeoff weight"
+      "Moulded flying wing: 2216 1400KV, 40 A ESC, 8x5 prop, 4S, 1425 g maximum takeoff weight",
+      "https://www.unmannedtechshop.co.uk/products/sonicmodell-ar-wing-pro-fpv-airplane-1000mm"
     ]
   ],
   "links": [

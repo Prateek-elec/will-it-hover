@@ -29,12 +29,12 @@ Steady hover to 20 % battery, no extra payload. 148 g of the weight is estimated
 
 | Part | Qty | Weight |
 |---|---:|---:|
-| GEPRC Mark4 7" frame | 1 | 121 g |
-| Hobbywing XRotor 2807 1300KV | 4 | 236 g |
-| HQProp 7x3.5x3 *(est.)* | 4 | 32 g |
-| SpeedyBee BLS 60A 4-in-1 | 1 | 24 g |
-| SpeedyBee F405 V4 *(est.)* | 1 | 11 g |
-| GNB 6S 3000 mAh 100C | 1 | 418 g |
+| [GEPRC Mark4 7" frame](https://www.hobbyrc.co.uk/geprc-mark4-7-frame-2) | 1 | 121 g |
+| [Hobbywing XRotor 2807 1300KV](https://hobbywing.com/en/products/xrotor2807) | 4 | 236 g |
+| [HQProp 7x3.5x3](https://www.racedayquads.com/products/hq-prop-durable-7x3-5x3-tri-blade-7-prop-4-pack) *(est.)* | 4 | 32 g |
+| [SpeedyBee BLS 60A 4-in-1](https://www.unmannedtechshop.co.uk/products/speedybee-bls-60a-30x30-4-in-1-esc) | 1 | 24 g |
+| [SpeedyBee F405 V4](https://www.speedybee.com/speedybee-f405-v4-bls-60a-30x30-fc-esc-stack/) *(est.)* | 1 | 11 g |
+| [GNB 6S 3000 mAh 100C](https://www.rotorama.com/product/gnb-3000mah-6s-100c) | 1 | 418 g |
 | Camera, video transmitter, antenna *(est.)* | 1 | 50 g |
 | GPS, receiver, buzzer, wiring, screws *(est.)* | 1 | 55 g |
 | **Takeoff weight** | | **946 g** |
@@ -60,6 +60,7 @@ Steady hover to 20 % battery, no extra payload. 148 g of the weight is estimated
 - **GEPRC Mark4 7" frame:** Sellers list 121 g, 140 g and 150 g. Many clones use the Mark4 name, so weigh yours.
 - **Hobbywing XRotor 2807 1300KV:** Maker limits continuous full throttle to 14 s (HQ7x3.5x3) or 9 s (HQ7x4x3).
 - **SpeedyBee BLS 60A 4-in-1:** BLHeli_S firmware. Fit the supplied 1000 uF capacitor. XT60 lead assumed.
+- **SpeedyBee F405 V4:** The maker's own shop was not selling it on 27 December 2026, so check other shops for stock.
 
 ## Learn each part
 
@@ -96,7 +97,7 @@ flowchart LR
 6. Set failsafe to Drop and test it: switch the radio off with props removed.
 7. Calibrate voltage against a multimeter. Set the current scale from the ESC maker (400 for the SpeedyBee BLS 60A).
 8. Hover for 30 seconds, land, and feel the motors. Too hot to hold means stop and check the tune, filters and props.
-9. Wait for a solid GPS fix before arming. Test GPS Rescue or RTL high up and close to home before you rely on it.
+9. Wait for a solid GPS fix before arming. Test GPS Rescue or RTL high up and close to home before you rely on it. *ArduPilot docs: [Return to launch](https://ardupilot.org/copter/docs/rtl-mode.html)*
 
 ## Mistakes to avoid
 
@@ -106,8 +107,8 @@ flowchart LR
 
 ## Other options
 
-- **GNB 3000 mAh Li-ion pack:** 111 g lighter for the same energy, but only 30 A continuous
-- **HQ 7x4x3 props:** More grip, more current
+- **[GNB 3000 mAh Li-ion pack](https://pyrodrone.com/collections/long-range-li-ion-batteries/products/gnb-3000mah-6s-10c-li-ion-sony-vtc6-long-range-battery-xt60):** 111 g lighter for the same energy, but only 30 A continuous
+- **[HQ 7x4x3 props](https://www.racedayquads.com/products/hq-durable-7x4x3-tri-blade-7-prop-4-pack):** More grip, more current
 
 ## Sources
 

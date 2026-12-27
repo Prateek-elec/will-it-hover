@@ -19,15 +19,20 @@
   $('#rail').innerHTML = builds.map((b) => `<button data-id="${b.id}" style="--k:${HUE[b.id]}">${mini(b)}<span>${esc(b.short)}</span></button>`).join('');
   const pick = (id) => { cur = builds.find((b) => b.id === id) || cur; const had = Object.keys(over.parts).length; if (had && stage) stage.rebuild(cur, {}); over = { parts: {} }; setFleet(false, true); save(); render(); };
   $('#rail').onclick = (e) => { const t = e.target.closest('button'); if (t) go(t.dataset.id); };
-  function go(id) { closePart(true); if (stage && Object.keys(over.parts).length) stage.rebuild(cur, {}); pick(id); if (stage) stage.select(cur.id); }
+  function go(id) { closePart(true); setFly(false); if (stage && Object.keys(over.parts).length) stage.rebuild(cur, {}); pick(id); if (stage) stage.select(cur.id); }
   function setFleet(on, quiet) { fleet = on; $('#stage').classList.toggle('fleet', on); press('#t-fleet', on); if (stage && !quiet) stage.fleet(on); }
   const press = (s, on) => $(s).setAttribute('aria-pressed', on);
   const setExplode = (on) => { exploded = on; press('#t-explode', on); $('#t-explode').textContent = on ? 'Put together' : 'Take it apart'; if (stage) { stage.explode(on); shift(); } };
-  const setFly = (on) => { flying = on; press('#t-fly', on); $('#t-fly').textContent = on ? 'Land' : 'Fly'; if (stage) stage.flight(on); };
+  let hud = null; const setFly = (on) => {
+    if (on === flying) return; flying = on; press('#t-fly', on); $('#t-fly').textContent = on ? 'Land' : 'Fly'; if (!stage) return;
+    const t = cur.kind === 'parts' ? A.analyse(cur, db, over).twr || 2 : cur.vtol ? 2.5 : 3; stage.flight(on, { max: Math.min(17, 9.5 + t * .7), grip: Math.min(3.2, 1.3 + t * .17), plane: !!cur.plane && !cur.vtol });
+    if (shot || stage.calm) return; if (!hud) hud = window.AtlasFlight.flight(stage, () => { setFly(false); $('#t-fly').focus({ preventScroll: true }); });
+    $('#hud').hidden = false; void $('#hud').offsetWidth; $('#stage').classList.toggle('flying', on); hud.set(on, matchMedia('(pointer:coarse)').matches); if (on) { scrollTo({ top: 0, behavior: 'smooth' }); document.activeElement.blur(); } else setTimeout(() => { if (!flying) $('#hud').hidden = true; }, 500);
+  };
   $('#t-explode').onclick = () => { if (fleet) setFleet(false); if (!exploded) setFly(false); setExplode(!exploded); };
   $('#t-fly').onclick = () => { if (fleet) setFleet(false); if (!flying) setExplode(false); setFly(!flying); };
   $('#t-fleet').onclick = () => { setExplode(false); setFly(false); setFleet(!fleet); };
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && part) return closePart(); if (/SELECT|INPUT/.test(e.target.tagName) || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; if (part) { const L = kindsOf(cur); return openPart(L[(L.indexOf(part) + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length]); } const i = builds.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1); if (builds[i]) go(builds[i].id); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && part) return closePart(); if (flying || /SELECT|INPUT/.test(e.target.tagName) || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; if (part) { const L = kindsOf(cur); return openPart(L[(L.indexOf(part) + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length]); } const i = builds.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1); if (builds[i]) go(builds[i].id); });
 
   // Callouts: labels in a column on the right, ordered by height so lines never cross.
   let tagKey = '';
@@ -35,7 +40,7 @@
     pins(); const show = exploded && stage && !fleet && !part && stage.state.explode > .55; $('#tags').classList.toggle('live', show); $('#tags').style.opacity = $('#leads').style.opacity = show ? 1 : 0; if (!show) return;
     const st = stage.state, L = stage.callouts().sort((a, b) => a.y - b.y), key = L.map((l) => l.name).join('|');
     if (key !== tagKey) { tagKey = key; $('#tags').innerHTML = L.map((l) => `<button class="tag" tabindex="-1" data-kind="${l.kind}"><b>${esc(l.name)}</b><span>${esc(l.info || '')}</span></button>`).join(''); }
-    const small = st.w <= 860, tight = small || (st.h - 328) / Math.max(1, L.length - 1) < 52, h = small ? 26 : tight ? 28 : 50, top = small ? 200 : 92, bot = st.h - (small ? 290 : 236), gap = Math.min(h + 7, (bot - top) / Math.max(1, L.length - 1)), ys = []; $('#tags').classList.toggle('tight', tight); L.forEach((l, i) => { ys[i] = Math.max(l.y, i ? ys[i - 1] + gap : top); }); for (let i = L.length - 1, lim = bot; i >= 0; i--) { ys[i] = Math.min(ys[i], lim); lim = ys[i] - gap; }
+    const small = st.w <= 860, tight = small || (st.h - 380) / Math.max(1, L.length - 1) < 52, h = small ? 26 : tight ? 28 : 50, top = small ? 200 : 92, bot = st.h - (small ? 322 : 288), gap = Math.min(h + 7, (bot - top) / Math.max(1, L.length - 1)), ys = []; $('#tags').classList.toggle('tight', tight); L.forEach((l, i) => { ys[i] = Math.max(l.y, i ? ys[i - 1] + gap : top); }); for (let i = L.length - 1, lim = bot; i >= 0; i--) { ys[i] = Math.min(ys[i], lim); lim = ys[i] - gap; }
     const el = $('#tags').children, edge = el[0] ? el[0].offsetLeft : st.w; let p = '';
     L.forEach((l, i) => { el[i].style.top = ys[i] - h / 2 + 'px'; p += `<path d="M${edge} ${ys[i].toFixed(1)}H${edge - (small ? 8 : 26)}L${l.x.toFixed(1)} ${l.y.toFixed(1)}"/><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="4"/>`; }); $('#leads').innerHTML = p;
   }
@@ -53,7 +58,7 @@
     if (k === 'fc') { add('Firmware', it.firmware && it.firmware.join(', ')); add('Mounting', it.mount === 'case' ? 'Closed case' : it.mount + ' mm'); add('Weight', grams); }
     if (k === 'battery') { add('Cells', it.cells + 'S, ' + (it.cells * 3.7).toFixed(1) + ' V'); add('Capacity', it.mah + ' mAh'); add('Energy', (it.cells * 3.7 * it.mah / 1000).toFixed(0) + ' Wh'); add('Label C rating', it.c + 'C'); add('Plug', it.connector); add('Weight', grams); }
     if (k === 'frame') { add('Wheelbase', it.wheelbase_mm + ' mm'); add('Largest propeller', it.max_prop_in && it.max_prop_in + ' in'); add('Takeoff limit', it.mtow_g && kg(it.mtow_g)); add('Weight', grams); }
-    return `<section><h3>This one in numbers</h3><table>${R.map((q) => `<tr><th>${esc(q[0])}</th><td>${esc(q[1])}</td></tr>`).join('')}</table>${it.notes ? `<p class="note">${esc(it.notes)}</p>` : ''}${it.sources ? `<details><summary>Sources</summary><ul class="src-list">${srcs(it.sources)}</ul></details>` : ''}</section>`;
+    return `<section><h3>This one in numbers</h3><table>${R.map((q) => `<tr><th>${esc(q[0])}</th><td>${esc(q[1])}</td></tr>`).join('')}</table>${it.link ? `<p><a class="act buy" href="${esc(it.link)}" rel="noopener">Open the product page</a></p>` : ''}${it.notes ? `<p class="note">${esc(it.notes)}</p>` : ''}${it.sources ? `<details><summary>Sources</summary><ul class="src-list">${srcs(it.sources)}</ul></details>` : ''}</section>`;
   }
   let insideKeys = [];
   function openPart(k, from) {
@@ -68,7 +73,7 @@
       <section><h3 data-say>How it works</h3><ol>${say(E.how)}</ol></section>
       ${why.length ? `<section class="why"><h3 data-say>Why this one, on this ${cur.plane ? 'plane' : 'drone'}</h3><ul>${say(why)}</ul></section>` : ''}
       <section><h3 data-say>What is inside</h3><div class="ins">${insideKeys.map((q, i) => `<button data-i="${i}" data-key="${q}"><i>${i + 1}</i><span data-say data-sub="${i}"><b>${esc(E.inside[q][0])}.</b> ${esc(E.inside[q][1])}</span></button>`).join('')}</div></section>
-      <section><h3 data-say>How to choose one</h3><ul>${say(E.choose)}</ul></section><section><h3 data-say>What goes wrong</h3><ul>${say(E.fail)}</ul></section>${specs(k)}<button class="act next" id="p-next">Next: ${esc(X[next].name)}</button>`;
+      <section><h3 data-say>How to choose one</h3><ul>${say(E.choose)}</ul>${({ motor: 1, tiltmotor: 1, prop: 1, battery: 1, esc: 1, fc: 1, aio: 1 })[k] ? `<a class="gl" href="guide.html#${{ battery: 'battery', esc: 'esc', fc: 'fc', aio: 'fc' }[k] || 'motor'}">Open the ${{ battery: 'battery', esc: 'ESC', fc: 'flight controller', aio: 'flight controller' }[k] || 'motor'} guide</a>` : ''}</section><section><h3 data-say>What goes wrong</h3><ul>${say(E.fail)}</ul></section>${specs(k)}${((d) => d ? `<p class="docs">ArduPilot docs: <a href="${d.url}">${esc(d.name)}</a></p>` : '')(A.partDoc(cur, k, it))}<button class="act next" id="p-next">Next: ${esc(X[next].name)}</button>`;
     P.hidden = false; void P.offsetWidth; $('#stage').classList.add('learn'); P.classList.remove('swap'); void P.offsetWidth; P.classList.add('swap'); P.scrollTop = 0; if (G) G.bind(P.querySelector('.gfx'));
     $('#p-x').onclick = () => closePart(); $('#p-next').onclick = () => openPart(next); $('#p-say').onclick = () => { if (speaking) { aloud = false; hush(); } else { aloud = true; speak(); } }; if (!('speechSynthesis' in window)) $('#p-say').hidden = true;
     P.querySelector('.ins').onclick = (e) => { const t = e.target.closest('button'); if (t) pickKey(t.dataset.key, true); };
@@ -114,7 +119,7 @@
     stage.select(cur.id, true);
     if (shot) { document.body.classList.add('shot'); stage.state.shift = [Number(Q.get('sx') || 0), Number(Q.get('sy') || 0)]; stage.resize(); stage.state.spin = false; if (Q.has('yaw')) stage.state.yaw = +Q.get('yaw'); if (Q.has('pitch')) stage.state.pitch = +Q.get('pitch'); if (shot === 'fleet') setFleet(true); if (shot === 'explode') setExplode(true); if (shot === 'fly') setFly(true); for (let i = 0; i < 4; i++) stage.frame(0, .6); tags(); window.STAGE = stage; document.title = 'ready'; return; }
     if (part) { const k = part; part = null; openPart(k); }
-    stage.start(tags);
+    stage.start(() => { tags(); if (hud) hud.tick(); });
   }
   function shift() { if (stage && !shot) stage.state.shift = part ? innerWidth > 860 ? [-Math.min(460, innerWidth * .4) / 2 / innerWidth, innerHeight < 780 ? -.055 : -.03] : [0, -.255] : innerWidth > 860 ? [.17, innerWidth < 1181 ? -.05 : .02] : [exploded ? -.2 : 0, exploded ? .03 : -.08]; }
   function flat() { $('#flat').hidden = false; $('#t-explode').hidden = $('#t-fly').hidden = $('#t-fleet').hidden = true; const d = D.dims(cur, db) || { w: 1000, h: 1110, plane: true }, s = Math.max(d.w, d.h) * 1.05; $('#flat').innerHTML = `<svg viewBox="${-s / 2} ${-s / 2} ${s} ${s}">${D.shape(d)}</svg>`; }
@@ -142,6 +147,7 @@
   }
   const maxPay = (b) => b.payload_max_g || (b.order < 5 ? 500 : 2000);
   const list = (a, tag) => `<${tag}>${a.map((x) => `<li>${esc(x)}</li>`).join('')}</${tag}>`;
+  const link = (name, url) => url ? `<a href="${esc(url)}" rel="noopener">${esc(name)}</a>` : esc(name);
   const srcs = (u) => u.map((x) => `<li><a href="${esc(x)}" rel="noopener">${esc(x.replace(/^https?:\/\/(www\.)?/, ''))}</a></li>`).join('');
 
   function chart(r) {
@@ -183,18 +189,18 @@
         <div class="field"><label for="pay">Payload</label><div><input type="range" id="pay" min="0" max="${maxPay(b)}" step="${maxPay(b) / 100}" value="${c.payload}"><output for="pay">${kg(c.payload)}</output></div></div>
         <h3 style="margin-top:36px">Hover minutes against payload</h3>${chart(r)}</div>
       <div><h3>Will it work together?</h3><ul class="checks">${r.checks.map((k) => `<li>${icon(k.status)}<span class="st ${k.status}">${WORD[k.status]}</span><span>${esc(k.title)}<small>${esc(k.detail)}</small></span></li>`).join('')}</ul></div></div>
-      <div class="block"><h2>Where the weight goes</h2><div class="scroll"><table><thead><tr><th>Part</th><th class="n">Qty</th><th>Weight</th></tr></thead><tbody>${r.lines.map((l) => `<tr><td>${esc(l.label)}${l.estimate ? ' <small>(estimated)</small>' : ''}</td><td class="n">${l.qty}</td><td><div class="bar"><i style="width:${(l.total / heavy * 62).toFixed(1)}%"></i><span>${l.total ? Math.round(l.total) + ' g' : 'included'}</span></div></td></tr>`).join('')}</tbody><tfoot><tr><td>Takeoff weight</td><td></td><td>${Math.round(r.auw_g)} g</td></tr></tfoot></table></div></div>
+      <div class="block"><h2>Where the weight goes</h2><div class="scroll"><table><thead><tr><th>Part</th><th class="n">Qty</th><th>Weight</th></tr></thead><tbody>${r.lines.map((l) => `<tr><td>${link(l.label, l.link)}${l.estimate ? ' <small>(estimated)</small>' : ''}</td><td class="n">${l.qty}</td><td><div class="bar"><i style="width:${(l.total / heavy * 62).toFixed(1)}%"></i><span>${l.total ? Math.round(l.total) + ' g' : 'included'}</span></div></td></tr>`).join('')}</tbody><tfoot><tr><td>Takeoff weight</td><td></td><td>${Math.round(r.auw_g)} g</td></tr></tfoot></table></div></div>
       <div class="block"><h2>How it connects</h2><p class="key"><span><i class="p"></i>Main power</span><span><i></i>Signal and low power</span></p><div class="scroll">${D.wiring(b.wiring)}</div><details><summary>Every connection as a list</summary><ul>${b.wiring.map((w) => `<li><b>${esc(w[0])}</b> to <b>${esc(w[1])}</b>: ${esc(w[2])}</li>`).join('')}</ul></details></div>`;
       const used = [c.frame, c.motor, c.esc, c.fc, c.battery].filter(Boolean);
       sources = used.flatMap((p) => p.sources);
       h += `<details><summary>Notes on these parts</summary><ul>${used.filter((p) => p.notes).map((p) => `<li><b>${esc(p.name)}:</b> ${esc(p.notes)}</li>`).join('')}</ul></details>`;
     } else {
-      h += `<h3 style="margin-top:22px">${esc(b.kit.name)}</h3><div class="scroll"><table><tbody>${b.kit.facts.map((f) => `<tr><th>${esc(f[0])}</th><td>${esc(f[1])}</td></tr>`).join('')}</tbody></table></div>`;
+      h += `<h3 style="margin-top:22px">${link(b.kit.name, b.kit.sources[0])}</h3><div class="scroll"><table><tbody>${b.kit.facts.map((f) => `<tr><th>${esc(f[0])}</th><td>${link(f[1], f[2])}</td></tr>`).join('')}</tbody></table></div>`;
       if (b.links) h += `<p>${b.links.map((l) => `<a href="${esc(l[1])}">${esc(l[0])}</a>`).join(' · ')}</p>`;
       sources = b.kit.sources;
     }
-    h += `<div class="block"><h2>Build it in this order</h2><ol class="steps">${b.setup.map((x) => `<li>${esc(x)}</li>`).join('')}</ol></div>
-      <div class="block duo"><div><h3>Why this combination</h3>${list(b.why, 'ul')}</div><div><h3>Mistakes to avoid</h3>${list(b.mistakes, 'ul')}</div><div><h3>Other options</h3><ul>${b.alternatives.map((a) => `<li><b>${esc(a[0])}:</b> ${esc(a[1])}</li>`).join('')}</ul></div></div>
+    h += `<div class="block"><h2>Build it in this order</h2><ol class="steps">${b.setup.map((x) => { const d = A.docs(b, x); return `<li>${esc(x)}${d.length ? `<small class="docs">ArduPilot docs: ${d.map((q) => `<a href="${q.url}">${esc(q.name)}</a>`).join(', ')}</small>` : ''}</li>`; }).join('')}</ol></div>
+      <div class="block duo"><div><h3>Why this combination</h3>${list(b.why, 'ul')}</div><div><h3>Mistakes to avoid</h3>${list(b.mistakes, 'ul')}</div><div><h3>Other options</h3><ul>${b.alternatives.map((a) => `<li><b>${link(a[0], a[2])}:</b> ${esc(a[1])}</li>`).join('')}</ul></div></div>
       <details><summary>Sources (${new Set(sources).size})</summary><ul class="src-list">${srcs([...new Set(sources)])}</ul></details>`;
     $('#build').innerHTML = h;
     document.querySelectorAll('#build select').forEach((s) => s.onchange = () => {
@@ -242,5 +248,5 @@
   $('#valid').textContent = `Holybro publishes about ${v.published_hover_min} minutes of hover for the X500 V2 with a 5000 mAh pack. We calculate ${vr.hover_min.toFixed(0)}. That is one check, using a similar motor's test data, so send us your measured times.`;
   window.addEventListener('hashchange', () => { if (restore()) { render(); if (stage) { stage.rebuild(cur, over.parts); stage.select(cur.id); } const k = part; part = null; if (k) openPart(k); else closePart(true); scrollTo({ top: 0 }); } });
   if (Q.get('id')) cur = builds.find((b) => b.id === Q.get('id')) || cur;
-  restore(); render(); boot();
+  restore(); const way = window.AtlasFlight.route(() => mini(cur)); render(); way.build(); new MutationObserver(way.build).observe($('#build'), { childList: true }); boot();
 })();

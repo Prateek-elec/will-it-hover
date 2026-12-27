@@ -87,7 +87,8 @@
   "alternatives": [
     [
       "Hobbywing X8 G2",
-      "17.5 kg maximum thrust per motor, for larger frames"
+      "17.5 kg maximum thrust per motor, for larger frames",
+      "https://www.hobbywing.com/en/products/xrotor-x8-g2"
     ]
   ],
   "short": "Spray hexa"
