@@ -21,7 +21,7 @@
 
 | Takeoff weight | Hover time | Thrust-to-weight | Hover power | Full-throttle current |
 |---|---|---|---|---|
-| 620 g | ~11 min | 9.9:1 | 129 W | 141 A |
+| 610 g | ~12 min | 10.1:1 | 127 W | 141 A |
 
 Steady hover to 20 % battery, no extra payload. 91 g of the weight is estimated. Hover is below the lowest bench-test point, so the time is extrapolated.
 
@@ -34,10 +34,10 @@ Steady hover to 20 % battery, no extra payload. 91 g of the weight is estimated.
 | [T-Motor T5146 3-blade](https://pyrodrone.com/collections/t-motor-products/products/t-motor-t5146-propeller-set-of-4) | 4 | 20 g |
 | [SpeedyBee BLS 60A 4-in-1](https://www.unmannedtechshop.co.uk/products/speedybee-bls-60a-30x30-4-in-1-esc) | 1 | 24 g |
 | [SpeedyBee F405 V4](https://www.speedybee.com/speedybee-f405-v4-bls-60a-30x30-fc-esc-stack/) *(est.)* | 1 | 11 g |
-| [CNHL Black 6S 1300 mAh 100C](https://www.myfpvstore.com/batteries/mini-quad-batteries/cnhl-black-series-1300mah-22-2v-6s-100c-lipo-battery) | 1 | 230 g |
+| [Tattu R-Line V5 6S 1400 mAh 150C](https://gensace.de/products/tattu-r-line-version-5-0-1400mah-22-2v-150c-6s1p-lipo-battery-pack-with-xt60-plug) | 1 | 222 g |
 | Camera, video transmitter, antenna *(est.)* | 1 | 45 g |
 | Receiver, wiring, screws, straps *(est.)* | 1 | 35 g |
-| **Takeoff weight** | | **622 g** |
+| **Takeoff weight** | | **614 g** |
 
 ## Compatibility check
 
@@ -47,12 +47,12 @@ Steady hover to 20 % battery, no extra payload. 91 g of the weight is estimated.
 | ✅ OK | ESC voltage | 6S pack, rated 3-6S |
 | ✅ OK | ESC current | 35.3 A per motor at full throttle, ESC rated 60 A continuous, 80 A burst |
 | ✅ OK | Motor current | 35.3 A with this prop, motor peak rating 39.3 A |
-| ⚠️ Caution | Battery current | 141 A at full throttle, pack rated 130 A. Full throttle would overload this pack, so limit the throttle or pick a stronger one |
+| ✅ OK | Battery current | 141 A at full throttle, pack rated 210 A |
 | ✅ OK | Propeller clearance | 30 mm between neighbouring prop tips (130 mm props, 160 mm spacing, assuming a regular layout) |
 | ❔ Unknown | Motor mounting holes | Hole pattern not confirmed for both parts. Check before buying |
 | ✅ OK | Stack mounting | ESC 30.5x30.5, FC 30.5x30.5; frame 20x20, 30.5x30.5 |
 | ✅ OK | Battery connector | Both XT60 |
-| ✅ OK | Thrust-to-weight | 9.9:1, target for this class 5:1 or more |
+| ✅ OK | Thrust-to-weight | 10.1:1, target for this class 5:1 or more |
 | ✅ OK | Hover throttle | Below 50 % (lighter than the lowest bench-test point) |
 
 ### Notes on the parts
@@ -61,7 +61,7 @@ Steady hover to 20 % battery, no extra payload. 91 g of the weight is estimated.
 - **T-Motor P2207 V2 1950KV:** Maker's table starts at 50 % throttle, so light hover figures are extrapolated.
 - **SpeedyBee BLS 60A 4-in-1:** BLHeli_S firmware. Fit the supplied 1000 uF capacitor. XT60 lead assumed.
 - **SpeedyBee F405 V4:** The maker's own shop was not selling it on 27 December 2026, so check other shops for stock.
-- **CNHL Black 6S 1300 mAh 100C:** The V2 130C pack is a different, lighter battery (about 209 g).
+- **Tattu R-Line V5 6S 1400 mAh 150C:** Three listings agree on 222 g. The US maker page allows 20 g either way.
 
 ## Learn each part
 
@@ -117,7 +117,9 @@ flowchart LR
 - <https://betaflight.com/docs/wiki/boards/current/SPEEDYBEEF405V4>
 - <https://ardupilot.org/plane/docs/common-speedybeef4-v3.html>
 - <https://oscarliang.com/speedybee-f405-v4/>
-- <https://www.myfpvstore.com/batteries/mini-quad-batteries/cnhl-black-series-1300mah-22-2v-6s-100c-lipo-battery>
+- <https://gensace.de/products/tattu-r-line-version-5-0-1400mah-22-2v-150c-6s1p-lipo-battery-pack-with-xt60-plug>
+- <https://genstattu.com/tattu-r-line-version-5-0-1400mah-6s-150c-22-2v-lipo-battery-pack-with-xt60-plug/>
+- <https://www.racedayquads.com/products/copy-of-tattu-r-line-version-4-0-22-2v-6s-1400mah-130c-lipo-battery-xt60>
 
 ---
 

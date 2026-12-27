@@ -206,7 +206,7 @@
     document.documentElement.style.setProperty('--c', HUE[b.id]); document.documentElement.style.setProperty('--hue', HUE[b.id]); flyby(R0); $('meta[name=theme-color]').content = HUE[b.id]; if (!stage && !$('#flat').hidden) flat();
     const pf = changed ? ['Your version', 'You changed parts, so this exact combination is calculated only.'] : proof[b.proof];
     const nums = R0 ? [[kg(R0.auw_g), 'ready to fly'], [mins(R0.hover_min), 'hover'], [R0.twr.toFixed(1) + ':1', 'thrust-to-weight']] : (b.headline || []);
-    const T = $('#title'), html = `<h1>${esc(b.name)}</h1><p>${esc(b.tagline)}.</p><ul class="big">${nums.map((n) => `<li><b>${esc(n[0])}</b><span>${esc(n[1])}</span></li>`).join('')}</ul><div class="proof">${esc(pf[0])}</div>`;
+    const T = $('#title'), html = `<p class="what">Pick drone parts. See if it will hover before you buy.</p><h1>${esc(b.name)}</h1><p>${esc(b.tagline)}.</p><ul class="big">${nums.map((n) => `<li><b>${esc(n[0])}</b><span>${esc(n[1])}</span></li>`).join('')}</ul><div class="proof">${esc(pf[0])}</div>`;
     if (T.dataset.id !== b.id) { T.dataset.id = b.id; T.classList.remove('in'); void T.offsetWidth; T.classList.add('in'); } if (T.innerHTML !== html) T.innerHTML = html;
     strip(); if (stage && !stage.calm) tell();
     let h = `<div class="head"><div><h2>Make it yours</h2><p>${esc(b.name)}. Level: ${esc(b.level.toLowerCase())}. Firmware: ${esc(b.firmware)}. ${esc(pf[1])}</p></div>
