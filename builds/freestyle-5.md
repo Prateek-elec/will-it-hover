@@ -1,0 +1,111 @@
+<!-- Generated from data/builds/freestyle-5.json. Edit that file, then run: node scripts/generate.js -->
+
+# 5 inch Freestyle
+
+**The one everyone builds first, for good reason.**
+
+| | |
+|---|---|
+| Good for | Freestyle, Racing practice, Action camera |
+| Level | Intermediate |
+| Firmware | Betaflight |
+| Proof | **Calculated only.** Nobody has reported flying this exact combination to us yet. |
+
+## Key numbers
+
+| Takeoff weight | Hover time | Thrust-to-weight | Hover power | Full-throttle current |
+|---|---|---|---|---|
+| 620 g | ~11 min | 10.0:1 | 129 W | 141 A |
+
+Steady hover to 20 % battery, no extra payload. 109 g of the weight is estimated. Hover is below the lowest bench-test point, so the time is extrapolated.
+
+## Parts
+
+| Part | Qty | Weight |
+|---|---:|---:|
+| TBS Source One V5 5" frame | 1 | 124 g |
+| T-Motor P2207 V2 1950KV | 4 | 135 g |
+| T-Motor T5146 3-blade *(est.)* | 4 | 18 g |
+| SpeedyBee BLS 60A 4-in-1 | 1 | 24 g |
+| SpeedyBee F405 V4 *(est.)* | 1 | 11 g |
+| CNHL Black 6S 1300 mAh 100C | 1 | 230 g |
+| Camera, video transmitter, antenna *(est.)* | 1 | 45 g |
+| Receiver, wiring, screws, straps *(est.)* | 1 | 35 g |
+| **Takeoff weight** | | **620 g** |
+
+## Compatibility check
+
+| Result | Check | Detail |
+|---|---|---|
+| ✅ OK | Motor voltage | 6S pack, rated 6S |
+| ✅ OK | ESC voltage | 6S pack, rated 3-6S |
+| ✅ OK | ESC current | 35.3 A per motor at full throttle, ESC rated 60 A continuous, 80 A burst |
+| ✅ OK | Motor current | 35.3 A with this prop, motor peak rating 39.3 A |
+| ⚠️ Caution | Battery current | 141 A at full throttle, pack rated 130 A. Full throttle would overload this pack |
+| ✅ OK | Propeller clearance | 30 mm between neighbouring prop tips (130 mm props, 160 mm spacing, assuming a regular layout) |
+| ❔ Unknown | Motor mounting holes | Hole pattern not confirmed for both parts. Check before buying |
+| ✅ OK | Stack mounting | ESC 30.5x30.5, FC 30.5x30.5; frame 20x20, 30.5x30.5 |
+| ✅ OK | Battery connector | Both XT60 |
+| ✅ OK | Thrust-to-weight | 10.0:1, target for this class 5:1 or more |
+| ✅ OK | Hover throttle | Below 50 % (lighter than the lowest bench-test point) |
+
+### Notes on the parts
+
+- **TBS Source One V5 5" frame:** Open-source frame with 6 mm arms. 16x16 M3 motor holes are listed for the later V6; we could not confirm the V5 pattern.
+- **T-Motor P2207 V2 1950KV:** Maker's table starts at 50 % throttle, so light hover figures are extrapolated.
+- **SpeedyBee BLS 60A 4-in-1:** BLHeli_S firmware. Fit the supplied 1000 uF capacitor. XT60 lead assumed.
+- **CNHL Black 6S 1300 mAh 100C:** The V2 130C pack is a different, lighter battery (about 209 g).
+
+## Why this combination
+
+- Parts for this size are the cheapest and easiest to find, so repairs are quick.
+- The frame is open source: you can cut your own replacement arms.
+- The 60 A ESC runs well below its limit, which helps it survive crashes.
+
+## Wiring
+
+```mermaid
+flowchart LR
+  n0["Battery 6S"] -->|"XT60 lead, capacitor across the pads"| n1["4-in-1 ESC"]
+  n1["4-in-1 ESC"] -->|"3 phase wires each"| n2["4 motors"]
+  n1["4-in-1 ESC"] -->|"ESC harness: battery voltage, ground, M1-M4, current"| n3["Flight controller"]
+  n3["Flight controller"] -->|"Regulated supply, ground, video or UART"| n4["Video transmitter"]
+  n3["Flight controller"] -->|"5V, ground, TX, RX"| n5["ELRS receiver"]
+  n6["Camera"] -->|"Analog via FC, digital direct"| n4["Video transmitter"]
+```
+
+## Setup, in order
+
+1. Before the first power-up, check for a short between battery + and - with a multimeter, then use a smoke stopper.
+2. Remove the propellers for every bench step.
+3. Set the ESC protocol to DSHOT300 and the motor pole count to 14, then turn on bidirectional DSHOT if your ESC firmware supports it.
+4. Check motor order and direction in the Motors tab.
+5. Set the receiver protocol to CRSF and confirm every channel moves the right way.
+6. Set failsafe to Drop and test it: switch the radio off with props removed.
+7. Calibrate voltage against a multimeter. Set the current scale from the ESC maker (400 for the SpeedyBee BLS 60A).
+8. Hover for 30 seconds, land, and feel the motors. Too hot to hold means stop and check the tune, filters and props.
+
+## Mistakes to avoid
+
+- Motor screws that are too long. They touch the windings and burn the motor.
+- Leaving out the capacitor. Voltage spikes kill flight controllers and add video noise.
+- Fitting props upside down or on the wrong corner. It flips on takeoff.
+
+## Other options
+
+- **T-Hobby 2207 with T5147:** More thrust, but draws up to 46.7 A per motor. Swap it in the calculator
+
+## Sources
+
+- <https://www.racedayquads.com/products/tbs-source-one-v5-5-freestyle-long-range-frame>
+- <https://oscarliang.com/source-one-v5>
+- <https://www.ligpower.com/product/p2207-v2-kv1950-fpv-motor.html>
+- <https://www.unmannedtechshop.co.uk/products/speedybee-bls-60a-30x30-4-in-1-esc>
+- <https://betaflight.com/docs/wiki/boards/current/SPEEDYBEEF405V4>
+- <https://ardupilot.org/plane/docs/common-speedybeef4-v3.html>
+- <https://oscarliang.com/speedybee-f405-v4/>
+- <https://www.myfpvstore.com/batteries/mini-quad-batteries/cnhl-black-series-1300mah-22-2v-6s-100c-lipo-battery>
+
+---
+
+[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)

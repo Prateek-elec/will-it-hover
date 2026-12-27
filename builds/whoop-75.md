@@ -1,0 +1,57 @@
+<!-- Generated from data/builds/whoop-75.json. Edit that file, then run: node scripts/generate.js -->
+
+# 75 mm Whoop
+
+**Learn indoors without breaking anything.**
+
+| | |
+|---|---|
+| Good for | First FPV drone, Indoor flying, Winter practice |
+| Level | Beginner |
+| Firmware | Betaflight |
+| Proof | **Sold as a kit.** The maker sells these parts together. We have not flown it ourselves. |
+
+## BETAFPV Meteor75 Pro
+
+| | |
+|---|---|
+| Weight without battery | 30.5 g |
+| Wheelbase | 80.8 mm |
+| Motors | 1102, 21000KV (22000KV before July 2026) |
+| Props | Gemfan 45 mm 3-blade |
+| Battery | 1S 550-580 mAh |
+| Flight time | 6:30 claimed by the maker; about 5 minutes in Oscar Liang's test |
+| Receiver | ELRS 2.4 GHz, built in |
+| Video | 5.8 GHz analog, up to 400 mW |
+
+## Why this combination
+
+- At this size, buying ready-built is cheaper than buying parts, and the soldering is too fine for a first project.
+- Ducts protect the props, the walls and your fingers.
+- One board holds the flight controller, ESC, receiver and video transmitter, so little can come loose.
+
+## Setup, in order
+
+1. Practise 5 to 10 hours in a simulator first with the same radio.
+2. Bind the ELRS receiver. The radio module and the drone must run the same major ELRS version.
+3. Set a video power that is legal where you live. Indoors, 25 mW is plenty.
+4. Set a low-voltage alarm and land when it sounds.
+
+## Mistakes to avoid
+
+- Buying one battery. Flights last about 5 minutes, so get at least four.
+- Leaving it powered on the bench with no airflow. The video transmitter overheats.
+- Flying outdoors in wind. It weighs less than an egg.
+
+## Other options
+
+- **BETAFPV Air75:** Lighter at 21 g and quicker, but less durable
+
+## Sources
+
+- <https://betafpv.com/collections/all/products/meteor75-pro-brushless-whoop-quadcopter>
+- <https://oscarliang.com/betafpv-meteor75-pro-whoop-analog>
+
+---
+
+[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)

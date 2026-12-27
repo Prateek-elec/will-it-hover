@@ -1,0 +1,16 @@
+name: A spec is wrong
+description: Correct a number, or fill in an unknown
+labels: [data]
+body:
+  - type: input
+    id: part
+    attributes: { label: Part }
+    validations: { required: true }
+  - type: textarea
+    id: fix
+    attributes: { label: What should it say? }
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: Source link }
+    validations: { required: true }

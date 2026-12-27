@@ -1,0 +1,108 @@
+{
+  "id": "dev-500",
+  "order": 6,
+  "name": "500 mm Developer Drone",
+  "tagline": "The best way to learn autonomy",
+  "use": [
+    "ArduPilot and PX4",
+    "Student projects",
+    "Computer vision"
+  ],
+  "level": "Beginner to intermediate",
+  "kind": "parts",
+  "proof": "maker",
+  "firmware": "PX4 or ArduPilot",
+  "motors": 4,
+  "min_twr": 2,
+  "avionics_w": 8,
+  "payload_g": 0,
+  "published_hover_min": 18,
+  "parts": {
+    "frame": "x500-v2",
+    "motor": "air2216ii-920",
+    "prop": "t1045",
+    "esc": "hb-20",
+    "fc": "pixhawk-6c",
+    "battery": "hrb-4s-5000"
+  },
+  "extras": [
+    {
+      "name": "GPS, power module, distribution board",
+      "weight_g": 90
+    },
+    {
+      "name": "Telemetry radio, receiver, wiring",
+      "weight_g": 50
+    }
+  ],
+  "why": [
+    "It is a kit: about 30 minutes to assemble, with no soldering.",
+    "It is the reference drone in the PX4 documentation, so most questions are already answered.",
+    "There are mounting holes for a Raspberry Pi or Jetson.",
+    "Holybro publishes a hover time, so we can test our calculator against it."
+  ],
+  "wiring": [
+    [
+      "Battery 4S",
+      "Power module",
+      "XT60"
+    ],
+    [
+      "Power module",
+      "Power distribution board",
+      "XT60"
+    ],
+    [
+      "Power distribution board",
+      "4 ESCs",
+      "XT30 plugs"
+    ],
+    [
+      "Power module",
+      "Pixhawk 6C",
+      "POWER1: 5V and sensing"
+    ],
+    [
+      "4 ESCs",
+      "Pixhawk 6C",
+      "Signal and ground to motor outputs"
+    ],
+    [
+      "GPS + compass",
+      "Pixhawk 6C",
+      "GPS1 port"
+    ],
+    [
+      "Telemetry radio",
+      "Pixhawk 6C",
+      "TELEM1"
+    ],
+    [
+      "Receiver",
+      "Pixhawk 6C",
+      "RC input"
+    ]
+  ],
+  "setup": [
+    "Load ArduCopter or PX4, then calibrate accelerometer, compass and radio.",
+    "Set the frame to Quad X.",
+    "In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and 4S. It sets filters and battery scaling for the size.",
+    "Remove propellers, then use Motor Test to confirm order and direction.",
+    "Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed.",
+    "First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission.",
+    "Run AutoTune in calm air, then read the log again."
+  ],
+  "mistakes": [
+    "Skipping compass calibration outdoors. The drone circles, then drifts away.",
+    "Powering a Jetson from the flight controller. Give it its own regulator.",
+    "Running your own code on the first flight. Fly it by hand first, then in simulation, then outdoors."
+  ],
+  "alternatives": [
+    [
+      "Holybro X650 kit",
+      "Bigger, for heavier companion computers"
+    ]
+  ],
+  "kit_fit": true,
+  "short": "500 mm"
+}

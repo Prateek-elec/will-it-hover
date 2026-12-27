@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drone Build Atlas: a complete build for every size</title>
+<meta name="description" content="Ten drone builds from a 45 g whoop to a 27 kg crop sprayer. Real parts, sourced specs, compatibility checks and flight time you can recalculate.">
+<meta property="og:title" content="Drone Build Atlas"><meta property="og:description" content="Pick a size. Get a full build with sourced parts and a compatibility check.">
+<meta property="og:image" content="https://prateek-elec.github.io/drone-build-atlas/assets/social.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="#">Drone Build Atlas</a><nav><a href="#compare">Compare</a><a href="#method">How it works</a><a href="https://github.com/Prateek-elec/drone-build-atlas">GitHub</a></nav></header>
+<main>
+<section class="hero">
+  <h1>Pick a size. Get the whole build.</h1>
+  <p class="lead">Ten aircraft, from a 45 g whoop to a 27 kg crop sprayer. Real parts with links to their sources, and a compatibility check you can rerun with your own parts.</p>
+  <div class="lineup" id="lineup"></div>
+  <p class="note">Drawn to the same scale from the parts data. The foam-board plane is missing because its wingspan is not recorded.</p>
+  <div class="picker" id="picker"></div>
+</section>
+<section id="build" aria-live="polite"></section>
+<section id="compare"><h2>All builds side by side</h2><div class="scroll"><table id="cmp"></table></div></section>
+<section id="method" class="method"><h2>How the numbers are made</h2>
+  <div class="cols">
+  <div><h3>Thrust and power</h3><p>Taken from the motor maker's or seller's bench-test table for that exact motor and propeller, then interpolated. If hover needs less thrust than the lowest test point, we scale down with an exponent of 1.3 and say so.</p></div>
+  <div><h3>Flight time</h3><p>Steady hover, using 80 % of the battery at 3.7 V per cell. Hard flying can halve it. Efficient forward flight can beat it.</p></div>
+  <div><h3>Checked against reality</h3><p id="valid"></p></div>
+  <div><h3>Unknown means unknown</h3><p>If we could not confirm a spec, the check says so. It never counts as a pass.</p></div>
+  </div>
+  <p class="safety"><strong>Before you build:</strong> these are planning figures, not a safety approval. LiPo packs can burn and propellers cut. Remove propellers for bench work, check every spec with the seller, and follow the drone law where you live.</p>
+</section>
+</main>
+<footer>MIT licensed. No affiliate links or paid placements. <a href="https://github.com/Prateek-elec/drone-build-atlas/issues/new/choose">Report a wrong spec or add your build</a></footer>
+<script src="core.js"></script><script src="draw.js"></script><script src="data.js"></script><script src="app.js"></script>
+</body></html>

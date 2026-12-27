@@ -1,0 +1,106 @@
+{
+  "id": "longrange-7",
+  "order": 4,
+  "name": "7 inch Long Range",
+  "tagline": "Go far, come back",
+  "use": [
+    "Mountain cruising",
+    "Long-range video",
+    "Searching large areas"
+  ],
+  "level": "Advanced",
+  "kind": "parts",
+  "proof": "calculated",
+  "firmware": "Betaflight, INAV or ArduPilot",
+  "motors": 4,
+  "min_twr": 4,
+  "avionics_w": 14,
+  "payload_g": 0,
+  "parts": {
+    "frame": "mark4-7",
+    "motor": "hw-2807-1300",
+    "prop": "hq7x35x3",
+    "esc": "sb-bls-60",
+    "fc": "sb-f405-v4",
+    "battery": "gnb-6s-3000"
+  },
+  "extras": [
+    {
+      "name": "Camera, video transmitter, antenna",
+      "weight_g": 50
+    },
+    {
+      "name": "GPS, receiver, buzzer, wiring, screws",
+      "weight_g": 55
+    }
+  ],
+  "why": [
+    "7 inch props lift more per watt than 5 inch, so the same energy goes further.",
+    "3.5 pitch props draw 48.5 A at full throttle instead of 56.7 A with 4 pitch, which leaves the ESC more room.",
+    "GPS gives you a rescue mode if the video or radio link drops."
+  ],
+  "wiring": [
+    [
+      "Battery 6S",
+      "4-in-1 ESC",
+      "XT60 lead, capacitor across the pads"
+    ],
+    [
+      "4-in-1 ESC",
+      "4 motors",
+      "3 phase wires each"
+    ],
+    [
+      "4-in-1 ESC",
+      "Flight controller",
+      "ESC harness: battery voltage, ground, M1-M4, current"
+    ],
+    [
+      "Flight controller",
+      "Video transmitter",
+      "Regulated supply, ground, video or UART"
+    ],
+    [
+      "Flight controller",
+      "ELRS receiver",
+      "5V, ground, TX, RX"
+    ],
+    [
+      "Camera",
+      "Video transmitter",
+      "Analog via FC, digital direct"
+    ],
+    [
+      "GPS + compass",
+      "Flight controller",
+      "UART and I2C, mounted away from power wires"
+    ]
+  ],
+  "setup": [
+    "Before the first power-up, check for a short between battery + and - with a multimeter, then use a smoke stopper.",
+    "Remove the propellers for every bench step.",
+    "Set the ESC protocol to DSHOT300 and the motor pole count to 14, then turn on bidirectional DSHOT if your ESC firmware supports it.",
+    "Check motor order and direction in the Motors tab.",
+    "Set the receiver protocol to CRSF and confirm every channel moves the right way.",
+    "Set failsafe to Drop and test it: switch the radio off with props removed.",
+    "Calibrate voltage against a multimeter. Set the current scale from the ESC maker (400 for the SpeedyBee BLS 60A).",
+    "Hover for 30 seconds, land, and feel the motors. Too hot to hold means stop and check the tune, filters and props.",
+    "Wait for a solid GPS fix before arming. Test GPS Rescue or RTL high up and close to home before you rely on it."
+  ],
+  "mistakes": [
+    "Going out until the battery is half empty. A headwind home costs more, so turn around earlier.",
+    "Using a Li-ion pack and full throttle together. Select the Li-ion pack in the calculator and watch the battery check.",
+    "Mounting the GPS beside the video transmitter. It loses satellites."
+  ],
+  "alternatives": [
+    [
+      "GNB 3000 mAh Li-ion pack",
+      "111 g lighter for the same energy, but only 30 A continuous"
+    ],
+    [
+      "HQ 7x4x3 props",
+      "More grip, more current"
+    ]
+  ],
+  "short": "7 inch"
+}

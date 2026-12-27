@@ -1,0 +1,105 @@
+{
+  "id": "endurance-17",
+  "order": 7,
+  "name": "17 inch Endurance",
+  "tagline": "Slow props, long flights",
+  "use": [
+    "Mapping",
+    "Inspection",
+    "Search"
+  ],
+  "level": "Advanced",
+  "kind": "parts",
+  "proof": "calculated",
+  "firmware": "ArduPilot or PX4",
+  "motors": 4,
+  "min_twr": 2,
+  "avionics_w": 12,
+  "payload_g": 300,
+  "parts": {
+    "frame": "tarot-650",
+    "motor": "mn5008-340",
+    "prop": "p17x58",
+    "esc": "air-40",
+    "fc": "pixhawk-6c",
+    "battery": "tattu-6s-10000"
+  },
+  "extras": [
+    {
+      "name": "GPS, power module, distribution board",
+      "weight_g": 110
+    },
+    {
+      "name": "Telemetry, receiver, wiring, landing gear",
+      "weight_g": 180
+    }
+  ],
+  "why": [
+    "Large, slow props lift far more per watt: over 11 g/W here, against about 3 to 5 g/W for a 5 or 7 inch.",
+    "T-Motor recommends this motor for 17 to 18 inch props on 6S.",
+    "It hovers at about 40 % throttle, which leaves plenty of control in wind."
+  ],
+  "wiring": [
+    [
+      "Battery 6S",
+      "Power module",
+      "Anti-spark XT90"
+    ],
+    [
+      "Power module",
+      "Power distribution board",
+      "Main power"
+    ],
+    [
+      "Power distribution board",
+      "4 ESCs",
+      "One lead each"
+    ],
+    [
+      "Power module",
+      "Pixhawk 6C",
+      "5V and sensing"
+    ],
+    [
+      "4 ESCs",
+      "Pixhawk 6C",
+      "Signal and ground"
+    ],
+    [
+      "GPS + compass",
+      "Pixhawk 6C",
+      "GPS1, on a mast"
+    ],
+    [
+      "Telemetry radio",
+      "Pixhawk 6C",
+      "TELEM1"
+    ],
+    [
+      "Receiver",
+      "Pixhawk 6C",
+      "RC input"
+    ]
+  ],
+  "setup": [
+    "Load ArduCopter or PX4, then calibrate accelerometer, compass and radio.",
+    "Set the frame to Quad X.",
+    "In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and 6S. It sets filters and battery scaling for the size.",
+    "Remove propellers, then use Motor Test to confirm order and direction.",
+    "Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed.",
+    "First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission.",
+    "Run AutoTune in calm air, then read the log again."
+  ],
+  "mistakes": [
+    "Ordering before checking the frame. We could not confirm its motor holes or maximum prop size.",
+    "Fitting 18 inch props without measuring. The calculator shows how small the gap gets.",
+    "Trusting folding arms without checking the locks before each flight."
+  ],
+  "alternatives": [
+    [
+      "18x6.1 props",
+      "More thrust, but only a few mm between the tips on this frame"
+    ]
+  ],
+  "short": "17 inch"
+}

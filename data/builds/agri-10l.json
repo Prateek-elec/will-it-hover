@@ -1,0 +1,94 @@
+{
+  "id": "agri-10l",
+  "order": 8,
+  "name": "10 L Spray Hexacopter",
+  "tagline": "Farm work, serious machine",
+  "use": [
+    "Crop spraying"
+  ],
+  "level": "Professional",
+  "kind": "parts",
+  "proof": "calculated",
+  "firmware": "ArduPilot",
+  "motors": 6,
+  "min_twr": 2,
+  "avionics_w": 80,
+  "payload_g": 10000,
+  "payload_max_g": 12000,
+  "parts": {
+    "frame": "eft-g610",
+    "motor": "hw-x6-plus",
+    "prop": "mfp24x8",
+    "esc": "x6p-esc",
+    "battery": "tattu-12s-16000"
+  },
+  "extras": [
+    {
+      "name": "Flight controller, GPS, radar, pump, wiring",
+      "weight_g": 900
+    }
+  ],
+  "why": [
+    "Motor, ESC and prop come as one sealed (IPX6) unit, which matters around chemicals.",
+    "The load per motor stays inside Hobbywing's recommended 3.5 to 5.5 kg with a full tank.",
+    "Six motors give more margin than four, but do not count on a safe landing after a motor failure with a full tank."
+  ],
+  "wiring": [
+    [
+      "Battery 12S",
+      "Power distribution",
+      "AS150U anti-spark, fused"
+    ],
+    [
+      "Power distribution",
+      "6 X6 Plus units",
+      "One lead each"
+    ],
+    [
+      "Power distribution",
+      "Flight controller",
+      "Isolated power module"
+    ],
+    [
+      "Flight controller",
+      "6 X6 Plus units",
+      "PWM plus CAN"
+    ],
+    [
+      "Flight controller",
+      "Pump and flow meter",
+      "PWM out, pulse in"
+    ],
+    [
+      "GPS or RTK",
+      "Flight controller",
+      "Serial or CAN"
+    ],
+    [
+      "Terrain radar",
+      "Flight controller",
+      "Serial or CAN"
+    ]
+  ],
+  "setup": [
+    "Get the frame's maximum takeoff weight in writing. We could not find one for the G610.",
+    "Confirm that the arm diameter fits the 30 mm motor clamp.",
+    "Set the frame to Hexa X and follow ArduPilot's Hobbywing DroneCAN ESC guide.",
+    "Remove propellers, then use Motor Test to confirm order and direction.",
+    "First flights: empty tank, then a quarter, a half and full, all with plain water.",
+    "Set the battery failsafe with the full-tank current in mind. Voltage sags much more when loaded.",
+    "Check every arm lock and prop bolt before each flight."
+  ],
+  "mistakes": [
+    "Climbing at full throttle with a full tank. All six motors at maximum exceed this battery's current rating.",
+    "Flying a half-full tank fast. The liquid sloshes, so use a baffled tank.",
+    "Ignoring the law. Spraying usually needs its own licence, on top of a drone licence."
+  ],
+  "alternatives": [
+    [
+      "Hobbywing X8 G2",
+      "17.5 kg maximum thrust per motor, for larger frames"
+    ]
+  ],
+  "short": "Spray hexa"
+}

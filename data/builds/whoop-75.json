@@ -1,0 +1,84 @@
+{
+  "id": "whoop-75",
+  "order": 1,
+  "name": "75 mm Whoop",
+  "tagline": "Learn indoors without breaking anything",
+  "use": [
+    "First FPV drone",
+    "Indoor flying",
+    "Winter practice"
+  ],
+  "level": "Beginner",
+  "kind": "kit",
+  "proof": "maker",
+  "firmware": "Betaflight",
+  "cells": 1,
+  "size_mm": 80.8,
+  "prop_mm": 45,
+  "motors": 4,
+  "kit": {
+    "name": "BETAFPV Meteor75 Pro",
+    "facts": [
+      [
+        "Weight without battery",
+        "30.5 g"
+      ],
+      [
+        "Wheelbase",
+        "80.8 mm"
+      ],
+      [
+        "Motors",
+        "1102, 21000KV (22000KV before July 2026)"
+      ],
+      [
+        "Props",
+        "Gemfan 45 mm 3-blade"
+      ],
+      [
+        "Battery",
+        "1S 550-580 mAh"
+      ],
+      [
+        "Flight time",
+        "6:30 claimed by the maker; about 5 minutes in Oscar Liang's test"
+      ],
+      [
+        "Receiver",
+        "ELRS 2.4 GHz, built in"
+      ],
+      [
+        "Video",
+        "5.8 GHz analog, up to 400 mW"
+      ]
+    ],
+    "sources": [
+      "https://betafpv.com/collections/all/products/meteor75-pro-brushless-whoop-quadcopter",
+      "https://oscarliang.com/betafpv-meteor75-pro-whoop-analog"
+    ]
+  },
+  "why": [
+    "At this size, buying ready-built is cheaper than buying parts, and the soldering is too fine for a first project.",
+    "Ducts protect the props, the walls and your fingers.",
+    "One board holds the flight controller, ESC, receiver and video transmitter, so little can come loose."
+  ],
+  "setup": [
+    "Practise 5 to 10 hours in a simulator first with the same radio.",
+    "Bind the ELRS receiver. The radio module and the drone must run the same major ELRS version.",
+    "Set a video power that is legal where you live. Indoors, 25 mW is plenty.",
+    "Set a low-voltage alarm and land when it sounds."
+  ],
+  "mistakes": [
+    "Buying one battery. Flights last about 5 minutes, so get at least four.",
+    "Leaving it powered on the bench with no airflow. The video transmitter overheats.",
+    "Flying outdoors in wind. It weighs less than an egg."
+  ],
+  "alternatives": [
+    [
+      "BETAFPV Air75",
+      "Lighter at 21 g and quicker, but less durable"
+    ]
+  ],
+  "short": "75 mm",
+  "weight_label": "45 g"
+}

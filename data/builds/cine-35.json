@@ -1,0 +1,95 @@
+{
+  "id": "cine-35",
+  "order": 2,
+  "name": "3.5 inch Cinewhoop",
+  "tagline": "Smooth video close to people and walls",
+  "use": [
+    "Real estate video",
+    "Indoor fly-throughs",
+    "Travel"
+  ],
+  "level": "Intermediate",
+  "kind": "parts",
+  "proof": "calculated",
+  "firmware": "Betaflight",
+  "motors": 4,
+  "min_twr": 3,
+  "avionics_w": 12,
+  "payload_g": 0,
+  "parts": {
+    "frame": "bee35",
+    "motor": "oddity-2006-2150",
+    "prop": "gf-d90-3",
+    "esc": "sb-f405mini-35",
+    "battery": "cnhl-6s-1300"
+  },
+  "extras": [
+    {
+      "name": "Camera and digital video unit",
+      "weight_g": 40
+    },
+    {
+      "name": "Receiver, wiring, screws",
+      "weight_g": 20
+    }
+  ],
+  "why": [
+    "Ducts let you fly near walls and make contact less damaging. They never make it safe to touch people.",
+    "2150KV sits inside the 1800-2300KV range listed for this frame on 6S.",
+    "The motor needs under 22 A, so a small 35 A stack has room to spare."
+  ],
+  "wiring": [
+    [
+      "Battery 6S",
+      "4-in-1 ESC",
+      "XT60 lead, capacitor across the pads"
+    ],
+    [
+      "4-in-1 ESC",
+      "4 motors",
+      "3 phase wires each"
+    ],
+    [
+      "4-in-1 ESC",
+      "Flight controller",
+      "ESC harness: battery voltage, ground, M1-M4, current"
+    ],
+    [
+      "Flight controller",
+      "Video transmitter",
+      "Regulated supply, ground, video or UART"
+    ],
+    [
+      "Flight controller",
+      "ELRS receiver",
+      "5V, ground, TX, RX"
+    ],
+    [
+      "Camera",
+      "Video transmitter",
+      "Analog via FC, digital direct"
+    ]
+  ],
+  "setup": [
+    "Before the first power-up, check for a short between battery + and - with a multimeter, then use a smoke stopper.",
+    "Remove the propellers for every bench step.",
+    "Set the ESC protocol to DSHOT300 and the motor pole count to 14, then turn on bidirectional DSHOT if your ESC firmware supports it.",
+    "Check motor order and direction in the Motors tab.",
+    "Set the receiver protocol to CRSF and confirm every channel moves the right way.",
+    "Set failsafe to Drop and test it: switch the radio off with props removed.",
+    "Calibrate voltage against a multimeter. Set the current scale from the ESC maker (400 for the SpeedyBee BLS 60A).",
+    "Hover for 30 seconds, land, and feel the motors. Too hot to hold means stop and check the tune, filters and props."
+  ],
+  "mistakes": [
+    "Adding a full-size action camera and expecting the same flight time. Try it with the payload slider first.",
+    "Using 4S-only 3000KV motors on 6S. They will overheat.",
+    "Flying in strong wind. Ducts act like sails."
+  ],
+  "alternatives": [
+    [
+      "SpeedyBee 2006 1950KV motors",
+      "Made for this frame. 23 g and 21.6 A peak, but we found no thrust table, so it is not modelled here"
+    ]
+  ],
+  "short": "3.5 inch"
+}

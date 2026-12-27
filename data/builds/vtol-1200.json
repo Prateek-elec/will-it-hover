@@ -1,0 +1,86 @@
+{
+  "id": "vtol-1200",
+  "order": 10,
+  "name": "1.2 m VTOL Plane",
+  "tagline": "Takes off like a drone, cruises like a plane",
+  "use": [
+    "Mapping without a runway",
+    "Long-distance survey"
+  ],
+  "level": "Advanced",
+  "kind": "kit",
+  "proof": "maker",
+  "firmware": "ArduPilot Plane (QuadPlane)",
+  "cells": 6,
+  "motors": 3,
+  "plane": true,
+  "vtol": true,
+  "size_mm": 1200,
+  "kit": {
+    "name": "HEEWING T2 Cruza VTOL",
+    "facts": [
+      [
+        "Wingspan",
+        "1200 mm"
+      ],
+      [
+        "Length",
+        "1110 mm"
+      ],
+      [
+        "Takeoff weight",
+        "2000-3500 g"
+      ],
+      [
+        "Battery",
+        "6S"
+      ],
+      [
+        "Motors",
+        "Three (sellers list 2812 or 3110 680KV)"
+      ],
+      [
+        "Props",
+        "10x6 glass fibre"
+      ],
+      [
+        "Flight controller",
+        "HEEWING FX-405, ArduPilot"
+      ],
+      [
+        "Flight time",
+        "Not found, so not claimed"
+      ]
+    ],
+    "sources": [
+      "https://www.unmannedtechshop.co.uk/products/hee-wing-t2-cruza-vtol-fpv-plane-pnp-fc-and-carry-case",
+      "https://zbotic.in/product/heewing-t2-cruza-vtol-pnp-aircraft-1-2m-without-flight-controller/",
+      "https://ardupilot.org/rover/docs/common-heewingf405.html"
+    ]
+  },
+  "why": [
+    "VTOL is the hardest type to design yourself. Starting from a kit skips the riskiest part.",
+    "Two front motors tilt forward for cruise, so most of the lifting hardware also does useful work in forward flight.",
+    "It runs ArduPilot, so what you learn carries over to larger aircraft."
+  ],
+  "setup": [
+    "Treat the supplied parameters as a starting point only. The seller says so too.",
+    "Check tilt servo direction and end points with props removed.",
+    "Hover first, low and in calm air. Do not attempt a transition until hovering is solid.",
+    "Make the first transition high, into the wind, with plenty of space ahead.",
+    "Set the behaviour for a failed transition and know which switch returns you to hover."
+  ],
+  "mistakes": [
+    "Hovering for too long. Hover uses far more power than cruise.",
+    "Transitioning downwind at low height.",
+    "Loading it to 3.5 kg before it flies well at 2 kg."
+  ],
+  "alternatives": [
+    [
+      "T2 Cruza without VTOL",
+      "Simpler and lighter if you have a runway or can hand-launch"
+    ]
+  ],
+  "short": "VTOL",
+  "weight_label": "2-3.5 kg"
+}

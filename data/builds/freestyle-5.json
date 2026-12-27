@@ -1,0 +1,96 @@
+{
+  "id": "freestyle-5",
+  "order": 3,
+  "name": "5 inch Freestyle",
+  "tagline": "The one everyone builds first, for good reason",
+  "use": [
+    "Freestyle",
+    "Racing practice",
+    "Action camera"
+  ],
+  "level": "Intermediate",
+  "kind": "parts",
+  "proof": "calculated",
+  "firmware": "Betaflight",
+  "motors": 4,
+  "min_twr": 5,
+  "avionics_w": 12,
+  "payload_g": 0,
+  "parts": {
+    "frame": "source-one-v5",
+    "motor": "tmotor-p2207v2-1950",
+    "prop": "t5146-3",
+    "esc": "sb-bls-60",
+    "fc": "sb-f405-v4",
+    "battery": "cnhl-6s-1300"
+  },
+  "extras": [
+    {
+      "name": "Camera, video transmitter, antenna",
+      "weight_g": 45
+    },
+    {
+      "name": "Receiver, wiring, screws, straps",
+      "weight_g": 35
+    }
+  ],
+  "why": [
+    "Parts for this size are the cheapest and easiest to find, so repairs are quick.",
+    "The frame is open source: you can cut your own replacement arms.",
+    "The 60 A ESC runs well below its limit, which helps it survive crashes."
+  ],
+  "wiring": [
+    [
+      "Battery 6S",
+      "4-in-1 ESC",
+      "XT60 lead, capacitor across the pads"
+    ],
+    [
+      "4-in-1 ESC",
+      "4 motors",
+      "3 phase wires each"
+    ],
+    [
+      "4-in-1 ESC",
+      "Flight controller",
+      "ESC harness: battery voltage, ground, M1-M4, current"
+    ],
+    [
+      "Flight controller",
+      "Video transmitter",
+      "Regulated supply, ground, video or UART"
+    ],
+    [
+      "Flight controller",
+      "ELRS receiver",
+      "5V, ground, TX, RX"
+    ],
+    [
+      "Camera",
+      "Video transmitter",
+      "Analog via FC, digital direct"
+    ]
+  ],
+  "setup": [
+    "Before the first power-up, check for a short between battery + and - with a multimeter, then use a smoke stopper.",
+    "Remove the propellers for every bench step.",
+    "Set the ESC protocol to DSHOT300 and the motor pole count to 14, then turn on bidirectional DSHOT if your ESC firmware supports it.",
+    "Check motor order and direction in the Motors tab.",
+    "Set the receiver protocol to CRSF and confirm every channel moves the right way.",
+    "Set failsafe to Drop and test it: switch the radio off with props removed.",
+    "Calibrate voltage against a multimeter. Set the current scale from the ESC maker (400 for the SpeedyBee BLS 60A).",
+    "Hover for 30 seconds, land, and feel the motors. Too hot to hold means stop and check the tune, filters and props."
+  ],
+  "mistakes": [
+    "Motor screws that are too long. They touch the windings and burn the motor.",
+    "Leaving out the capacitor. Voltage spikes kill flight controllers and add video noise.",
+    "Fitting props upside down or on the wrong corner. It flips on takeoff."
+  ],
+  "alternatives": [
+    [
+      "T-Hobby 2207 with T5147",
+      "More thrust, but draws up to 46.7 A per motor. Swap it in the calculator"
+    ]
+  ],
+  "short": "5 inch"
+}

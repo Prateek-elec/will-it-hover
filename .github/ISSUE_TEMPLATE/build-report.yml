@@ -1,0 +1,22 @@
+name: I built one
+description: Send measured numbers for a build
+labels: [build-report]
+body:
+  - type: input
+    id: build
+    attributes: { label: Which build?, placeholder: "7 inch Long Range" }
+    validations: { required: true }
+  - type: textarea
+    id: parts
+    attributes: { label: Parts you used, description: Paste a builder link if you changed anything }
+    validations: { required: true }
+  - type: input
+    id: weight
+    attributes: { label: Weight on a scale with battery (g) }
+    validations: { required: true }
+  - type: input
+    id: time
+    attributes: { label: Measured hover time and battery left, placeholder: "17 min, landed at 3.6 V per cell" }
+  - type: textarea
+    id: evidence
+    attributes: { label: Log, photo or video link, description: Remove your home location from logs before you share them }

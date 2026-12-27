@@ -1,0 +1,108 @@
+<!-- Generated from data/builds/endurance-17.json. Edit that file, then run: node scripts/generate.js -->
+
+# 17 inch Endurance
+
+**Slow props, long flights.**
+
+| | |
+|---|---|
+| Good for | Mapping, Inspection, Search |
+| Level | Advanced |
+| Firmware | ArduPilot or PX4 |
+| Proof | **Calculated only.** Nobody has reported flying this exact combination to us yet. |
+
+## Key numbers
+
+| Takeoff weight | Hover time | Thrust-to-weight | Hover power | Full-throttle current |
+|---|---|---|---|---|
+| 3.2 kg | ~35 min | 4.4:1 | 300 W | 106 A |
+
+Steady hover to 20 % battery, carrying 300 g. 567 g of the weight is estimated.
+
+## Parts
+
+| Part | Qty | Weight |
+|---|---:|---:|
+| Tarot 650 folding frame (TL65B01) | 1 | 476 g |
+| T-Motor MN5008 340KV | 4 | 540 g |
+| T-Motor P17x5.8 carbon *(est.)* | 4 | 112 g |
+| T-Motor AIR 40A *(est.)* | 4 | 120 g |
+| Holybro Pixhawk 6C *(est.)* | 1 | 45 g |
+| Tattu 6S 10000 mAh 30C | 1 | 1357 g |
+| GPS, power module, distribution board *(est.)* | 1 | 110 g |
+| Telemetry, receiver, wiring, landing gear *(est.)* | 1 | 180 g |
+| Payload | 1 | 300 g |
+| **Takeoff weight** | | **3240 g** |
+
+## Compatibility check
+
+| Result | Check | Detail |
+|---|---|---|
+| ✅ OK | Motor voltage | 6S pack, rated 6S |
+| ✅ OK | ESC voltage | 6S pack, rated 6S |
+| ✅ OK | ESC current | 26.4 A per motor at full throttle, ESC rated 40 A continuous |
+| ✅ OK | Motor current | 26.4 A with this prop, motor peak rating 35 A |
+| ✅ OK | Battery current | 106 A at full throttle, pack rated 300 A |
+| ✅ OK | Propeller clearance | 28 mm between neighbouring prop tips (432 mm props, 460 mm spacing, assuming a regular layout) |
+| ❔ Unknown | Motor mounting holes | Hole pattern not confirmed for both parts. Check before buying |
+| ✅ OK | Thrust-to-weight | 4.4:1, target for this class 2:1 or more |
+| ✅ OK | Hover throttle | About 41 % on the bench-test scale |
+| ❔ Unknown | Frame weight limit | No takeoff-weight limit found for this frame |
+
+### Notes on the parts
+
+- **Tarot 650 folding frame (TL65B01):** Only one listing found. Confirm the motor plate pattern and maximum prop size with the seller before ordering.
+- **T-Motor MN5008 340KV:** Maker recommends the AIR 40A ESC and 17-18 inch props.
+- **T-Motor AIR 40A:** Recommended by T-Motor for the MN5008 340KV. We only confirmed the 40 A name rating and 6S use through that recommendation.
+
+## Why this combination
+
+- Large, slow props lift far more per watt: over 11 g/W here, against about 3 to 5 g/W for a 5 or 7 inch.
+- T-Motor recommends this motor for 17 to 18 inch props on 6S.
+- It hovers at about 40 % throttle, which leaves plenty of control in wind.
+
+## Wiring
+
+```mermaid
+flowchart LR
+  n0["Battery 6S"] -->|"Anti-spark XT90"| n1["Power module"]
+  n1["Power module"] -->|"Main power"| n2["Power distribution board"]
+  n2["Power distribution board"] -->|"One lead each"| n3["4 ESCs"]
+  n1["Power module"] -->|"5V and sensing"| n4["Pixhawk 6C"]
+  n3["4 ESCs"] -->|"Signal and ground"| n4["Pixhawk 6C"]
+  n5["GPS + compass"] -->|"GPS1, on a mast"| n4["Pixhawk 6C"]
+  n6["Telemetry radio"] -->|"TELEM1"| n4["Pixhawk 6C"]
+  n7["Receiver"] -->|"RC input"| n4["Pixhawk 6C"]
+```
+
+## Setup, in order
+
+1. Load ArduCopter or PX4, then calibrate accelerometer, compass and radio.
+2. Set the frame to Quad X.
+3. In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and 6S. It sets filters and battery scaling for the size.
+4. Remove propellers, then use Motor Test to confirm order and direction.
+5. Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed.
+6. First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission.
+7. Run AutoTune in calm air, then read the log again.
+
+## Mistakes to avoid
+
+- Ordering before checking the frame. We could not confirm its motor holes or maximum prop size.
+- Fitting 18 inch props without measuring. The calculator shows how small the gap gets.
+- Trusting folding arms without checking the locks before each flight.
+
+## Other options
+
+- **18x6.1 props:** More thrust, but only a few mm between the tips on this frame
+
+## Sources
+
+- <https://www.desertcart.tw/products/13568898-tarot-650>
+- <https://www.ligpower.com/jp/product/mn5008-kv340-motor-antigravity-type.html>
+- <https://store.tmotor.com/goods.php?id=1000>
+- <https://docs.holybro.com/autopilot/pixhawk-6c>
+- <https://www.gensace.de/tattu-10000mah-22-2v-30c-6s1p-lipo-battery-pack-with-xt90-anti-spark-plug.html>
+
+---
+
+[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)

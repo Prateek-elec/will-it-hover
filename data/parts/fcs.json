@@ -1,0 +1,4 @@
+[
+{"id":"sb-f405-v4","name":"SpeedyBee F405 V4","mount":"30.5x30.5","weight_g":10.5,"weight_estimated":true,"firmware":["Betaflight","INAV","ArduPilot"],"sources":["https://betaflight.com/docs/wiki/boards/current/SPEEDYBEEF405V4","https://ardupilot.org/plane/docs/common-speedybeef4-v3.html","https://oscarliang.com/speedybee-f405-v4/"]},
+{"id":"pixhawk-6c","name":"Holybro Pixhawk 6C","mount":"case","weight_g":45,"weight_estimated":true,"firmware":["PX4","ArduPilot"],"sources":["https://docs.holybro.com/autopilot/pixhawk-6c"]}
+]

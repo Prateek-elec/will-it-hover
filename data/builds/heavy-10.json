@@ -1,0 +1,100 @@
+{
+  "id": "heavy-10",
+  "order": 5,
+  "name": "10 inch Payload",
+  "tagline": "Lifts a real camera or a survey sensor",
+  "use": [
+    "Mapping camera",
+    "Cinema camera",
+    "Payload tests"
+  ],
+  "level": "Advanced",
+  "kind": "parts",
+  "proof": "calculated",
+  "firmware": "ArduPilot or Betaflight",
+  "motors": 4,
+  "min_twr": 3,
+  "avionics_w": 15,
+  "payload_g": 1000,
+  "parts": {
+    "frame": "mark4-10",
+    "motor": "tmotor-3115-900",
+    "prop": "c105x5x3",
+    "esc": "tm-cine-80",
+    "fc": "sb-f405-v4",
+    "battery": "cnhl-6s-5000"
+  },
+  "extras": [
+    {
+      "name": "Camera, video transmitter, antenna",
+      "weight_g": 60
+    },
+    {
+      "name": "GPS, receiver, telemetry, wiring, screws",
+      "weight_g": 90
+    }
+  ],
+  "why": [
+    "T-Motor tested this motor and prop together and recommends a 10.5 inch frame for it.",
+    "The motor can pull 64 A, so 55 A and 60 A stacks are out. This ESC is rated 80 A.",
+    "With 1 kg on board it hovers at about a third of full throttle, so it has power left for wind."
+  ],
+  "wiring": [
+    [
+      "Battery 6S",
+      "4-in-1 ESC",
+      "XT60 lead, capacitor across the pads"
+    ],
+    [
+      "4-in-1 ESC",
+      "4 motors",
+      "3 phase wires each"
+    ],
+    [
+      "4-in-1 ESC",
+      "Flight controller",
+      "ESC harness: battery voltage, ground, M1-M4, current"
+    ],
+    [
+      "Flight controller",
+      "Video transmitter",
+      "Regulated supply, ground, video or UART"
+    ],
+    [
+      "Flight controller",
+      "ELRS receiver",
+      "5V, ground, TX, RX"
+    ],
+    [
+      "Camera",
+      "Video transmitter",
+      "Analog via FC, digital direct"
+    ],
+    [
+      "GPS + compass",
+      "Flight controller",
+      "UART and I2C, on a mast"
+    ]
+  ],
+  "setup": [
+    "Load ArduCopter or PX4, then calibrate accelerometer, compass and radio.",
+    "Set the frame to Quad X.",
+    "In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and 6S. It sets filters and battery scaling for the size.",
+    "Remove propellers, then use Motor Test to confirm order and direction.",
+    "Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed.",
+    "First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission.",
+    "Run AutoTune in calm air, then read the log again."
+  ],
+  "mistakes": [
+    "Using a 5 inch tune. Large props need lower filter settings and lower gains.",
+    "Keeping the XT60 lead. This pack has an XT90 plug, and the full-throttle current is over 250 A.",
+    "Hanging the payload loosely. It swings and the controller fights it."
+  ],
+  "alternatives": [
+    [
+      "NewBeeDrone Hummingbird 305 80A ESC",
+      "14.5 g and easier to find. Confirm which voltage version you get"
+    ]
+  ],
+  "short": "10 inch"
+}

@@ -1,0 +1,114 @@
+<!-- Generated from data/builds/longrange-7.json. Edit that file, then run: node scripts/generate.js -->
+
+# 7 inch Long Range
+
+**Go far, come back.**
+
+| | |
+|---|---|
+| Good for | Mountain cruising, Long-range video, Searching large areas |
+| Level | Advanced |
+| Firmware | Betaflight, INAV or ArduPilot |
+| Proof | **Calculated only.** Nobody has reported flying this exact combination to us yet. |
+
+## Key numbers
+
+| Takeoff weight | Hover time | Thrust-to-weight | Hover power | Full-throttle current |
+|---|---|---|---|---|
+| 950 g | ~19 min | 11.9:1 | 168 W | 194 A |
+
+Steady hover to 20 % battery, no extra payload. 148 g of the weight is estimated. Hover is below the lowest bench-test point, so the time is extrapolated.
+
+## Parts
+
+| Part | Qty | Weight |
+|---|---:|---:|
+| GEPRC Mark4 7" frame | 1 | 121 g |
+| Hobbywing XRotor 2807 1300KV | 4 | 236 g |
+| HQProp 7x3.5x3 *(est.)* | 4 | 32 g |
+| SpeedyBee BLS 60A 4-in-1 | 1 | 24 g |
+| SpeedyBee F405 V4 *(est.)* | 1 | 11 g |
+| GNB 6S 3000 mAh 100C | 1 | 418 g |
+| Camera, video transmitter, antenna *(est.)* | 1 | 50 g |
+| GPS, receiver, buzzer, wiring, screws *(est.)* | 1 | 55 g |
+| **Takeoff weight** | | **946 g** |
+
+## Compatibility check
+
+| Result | Check | Detail |
+|---|---|---|
+| ✅ OK | Motor voltage | 6S pack, rated 4-6S |
+| ✅ OK | ESC voltage | 6S pack, rated 3-6S |
+| ✅ OK | ESC current | 48.5 A per motor at full throttle, ESC rated 60 A continuous, 80 A burst |
+| ✅ OK | Motor current | 48.5 A with this prop, motor peak rating 56.7 A |
+| ✅ OK | Battery current | 194 A at full throttle, pack rated 300 A |
+| ✅ OK | Propeller clearance | 31 mm between neighbouring prop tips (178 mm props, 209 mm spacing, assuming a regular layout) |
+| ✅ OK | Motor mounting holes | Motor 19x19; frame 16x16, 19x19 |
+| ✅ OK | Stack mounting | ESC 30.5x30.5, FC 30.5x30.5; frame 20x20, 30.5x30.5 |
+| ✅ OK | Battery connector | Both XT60 |
+| ✅ OK | Thrust-to-weight | 11.9:1, target for this class 4:1 or more |
+| ✅ OK | Hover throttle | Below 40 % (lighter than the lowest bench-test point) |
+
+### Notes on the parts
+
+- **GEPRC Mark4 7" frame:** Sellers list 121 g, 140 g and 150 g. Many clones use the Mark4 name, so weigh yours.
+- **Hobbywing XRotor 2807 1300KV:** Maker limits continuous full throttle to 14 s (HQ7x3.5x3) or 9 s (HQ7x4x3).
+- **SpeedyBee BLS 60A 4-in-1:** BLHeli_S firmware. Fit the supplied 1000 uF capacitor. XT60 lead assumed.
+
+## Why this combination
+
+- 7 inch props lift more per watt than 5 inch, so the same energy goes further.
+- 3.5 pitch props draw 48.5 A at full throttle instead of 56.7 A with 4 pitch, which leaves the ESC more room.
+- GPS gives you a rescue mode if the video or radio link drops.
+
+## Wiring
+
+```mermaid
+flowchart LR
+  n0["Battery 6S"] -->|"XT60 lead, capacitor across the pads"| n1["4-in-1 ESC"]
+  n1["4-in-1 ESC"] -->|"3 phase wires each"| n2["4 motors"]
+  n1["4-in-1 ESC"] -->|"ESC harness: battery voltage, ground, M1-M4, current"| n3["Flight controller"]
+  n3["Flight controller"] -->|"Regulated supply, ground, video or UART"| n4["Video transmitter"]
+  n3["Flight controller"] -->|"5V, ground, TX, RX"| n5["ELRS receiver"]
+  n6["Camera"] -->|"Analog via FC, digital direct"| n4["Video transmitter"]
+  n7["GPS + compass"] -->|"UART and I2C, mounted away from power wires"| n3["Flight controller"]
+```
+
+## Setup, in order
+
+1. Before the first power-up, check for a short between battery + and - with a multimeter, then use a smoke stopper.
+2. Remove the propellers for every bench step.
+3. Set the ESC protocol to DSHOT300 and the motor pole count to 14, then turn on bidirectional DSHOT if your ESC firmware supports it.
+4. Check motor order and direction in the Motors tab.
+5. Set the receiver protocol to CRSF and confirm every channel moves the right way.
+6. Set failsafe to Drop and test it: switch the radio off with props removed.
+7. Calibrate voltage against a multimeter. Set the current scale from the ESC maker (400 for the SpeedyBee BLS 60A).
+8. Hover for 30 seconds, land, and feel the motors. Too hot to hold means stop and check the tune, filters and props.
+9. Wait for a solid GPS fix before arming. Test GPS Rescue or RTL high up and close to home before you rely on it.
+
+## Mistakes to avoid
+
+- Going out until the battery is half empty. A headwind home costs more, so turn around earlier.
+- Using a Li-ion pack and full throttle together. Select the Li-ion pack in the calculator and watch the battery check.
+- Mounting the GPS beside the video transmitter. It loses satellites.
+
+## Other options
+
+- **GNB 3000 mAh Li-ion pack:** 111 g lighter for the same energy, but only 30 A continuous
+- **HQ 7x4x3 props:** More grip, more current
+
+## Sources
+
+- <https://www.hobbyrc.co.uk/geprc-mark4-7-frame-2>
+- <https://www.rotorama.com/product/geprc-mark4-7>
+- <https://www.hobbywing.com/uploads/file/20251117/0e29a65434bf2d04b0106639cf5c77c9.pdf>
+- <https://www.unmannedtechshop.co.uk/products/speedybee-bls-60a-30x30-4-in-1-esc>
+- <https://betaflight.com/docs/wiki/boards/current/SPEEDYBEEF405V4>
+- <https://ardupilot.org/plane/docs/common-speedybeef4-v3.html>
+- <https://oscarliang.com/speedybee-f405-v4/>
+- <https://myfpvstore.com/p4r6>
+- <https://www.rotorama.com/product/gnb-3000mah-6s-100c>
+
+---
+
+[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)
