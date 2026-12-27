@@ -14,16 +14,17 @@ put('docs/data.js', 'window.ATLAS_DATA=' + JSON.stringify({ db, builds, proof: P
 
 const SITE = 'https://prateek-elec.github.io/will-it-hover/', has = (n) => fs.existsSync(path.join(ROOT, 'docs/assets/renders', n + '.jpg'));
 const kinds = (b) => X.partsOf(b, b.kind === 'parts' ? A.resolve(b, db) : null);
+const span = (r) => { const a = r.hover_min_low.toFixed(0), b = r.hover_min.toFixed(0); return a === b ? `~${b} min` : `${a}–${b} min`; };
 const MARK = { pass: '✅ OK', warn: '⚠️ Caution', fail: '❌ Problem', unknown: '❔ Unknown' };
 const li = (a) => a.map((x) => `- ${x}`).join('\n'), ol = (a) => a.map((x, i) => `${i + 1}. ${x}`).join('\n');
 for (const b of builds) {
   const m = [`<!-- Generated from data/builds/${b.id}.json. Edit that file, then run: node scripts/generate.js -->`, `# ${b.name}`, `**${b.tagline}.**`,
     ...['', '-parts'].filter((s) => has(b.id + s)).map((s) => `![${b.name}${s ? ', taken apart, with every part named' : ''}](../docs/assets/renders/${b.id}${s}.jpg)`), `[Open it in 3D](${SITE}#build=${b.id})`,
     `| | |\n|---|---|\n| Good for | ${b.use.join(', ')} |\n| Level | ${b.level} |\n| Firmware | ${b.firmware} |\n| Proof | **${PROOF[b.proof][0]}.** ${PROOF[b.proof][1]} |`];
-  let src;
+  let src; const G = A.guide(b, b.kind === 'parts' ? A.analyse(b, db) : null);
   if (b.kind === 'parts') {
     const r = A.analyse(b, db), c = r.config;
-    m.push(`## Key numbers\n\n| Takeoff weight | Hover time | Thrust-to-weight | Hover power | Full-throttle current |\n|---|---|---|---|---|\n| ${kg(r.auw_g)} | ~${r.hover_min.toFixed(0)} min | ${r.twr.toFixed(1)}:1 | ${r.hover_w.toFixed(0)} W | ${r.max_total_a.toFixed(0)} A |\n\nSteady hover to 20 % battery${c.payload ? `, carrying ${kg(c.payload)}` : ', no extra payload'}. ${Math.round(r.estimated_g)} g of the weight is estimated.${r.hover.extrapolated ? ' Hover is below the lowest bench-test point, so the time is extrapolated.' : ''}`);
+    m.push(`## Key numbers\n\n| Takeoff weight | Hover time | Thrust-to-weight | Hover power | Full-throttle current |\n|---|---|---|---|---|\n| ${kg(r.auw_g)} | ${span(r)} | ${r.twr.toFixed(1)}:1 | ${r.hover_w.toFixed(0)} W | ${r.max_total_a.toFixed(0)} A |\n\nSteady hover to 20 % battery${c.payload ? `, carrying ${kg(c.payload)}` : ', no extra payload'}. ${Math.round(r.estimated_g)} g of the weight is estimated.${r.hover.extrapolated ? ' Hover is below the lowest bench-test point, so the time is extrapolated.' : ''}`);
     m.push(`## Parts\n\n| Part | Qty | Weight |\n|---|---:|---:|\n${r.lines.map((l) => `| ${l.link ? `[${l.label}](${l.link})` : l.label}${l.estimate ? ' *(est.)*' : ''} | ${l.qty} | ${l.total ? Math.round(l.total) + ' g' : 'included'} |`).join('\n')}\n| **Takeoff weight** | | **${Math.round(r.auw_g)} g** |`);
     m.push(`## Compatibility check\n\n| Result | Check | Detail |\n|---|---|---|\n${r.checks.map((k) => `| ${MARK[k.status]} | ${k.title} | ${k.detail} |`).join('\n')}`);
     const used = [c.frame, c.motor, c.esc, c.fc, c.battery].filter(Boolean);
@@ -35,19 +36,19 @@ for (const b of builds) {
     src = b.kit.sources;
   }
   m.push(`## Learn each part\n\nOpen a part to see inside it and read how it works, how to choose one and what goes wrong.\n\n${kinds(b).map((k) => `[${X[k].name}](${SITE}#build=${b.id}&part=${k})`).join(' · ')}`);
-  m.push(`## Why this combination\n\n${li(b.why)}`);
+  m.push(`## Why this combination\n\n${li(G.why)}`);
   if (b.wiring) {
     const ids = {}, id = (n) => ids[n] || (ids[n] = 'n' + Object.keys(ids).length);
-    m.push('## Wiring\n\n```mermaid\nflowchart LR\n' + b.wiring.map((w) => `  ${id(w[0])}["${w[0]}"] -->|"${w[2]}"| ${id(w[1])}["${w[1]}"]`).join('\n') + '\n```');
+    m.push('## Wiring\n\n```mermaid\nflowchart LR\n' + G.wiring.map((w) => `  ${id(w[0])}["${w[0]}"] -->|"${w[2]}"| ${id(w[1])}["${w[1]}"]`).join('\n') + '\n```');
   }
-  m.push(`## Setup, in order\n\n${ol(b.setup.map((x) => { const d = A.docs(b, x); return x + (d.length ? ` *ArduPilot docs: ${d.map((q) => `[${q.name}](${q.url})`).join(', ')}*` : ''); }))}`, `## Mistakes to avoid\n\n${li(b.mistakes)}`, `## Other options\n\n${li(b.alternatives.map((a) => `**[${a[0]}](${a[2]}):** ${a[1]}`))}`);
+  m.push(`## Setup, in order\n\n${ol(G.setup.map((x) => { const d = A.docs(b, x, G.flies); return x + (d.length ? ` *ArduPilot docs: ${d.map((q) => `[${q.name}](${q.url})`).join(', ')}*` : ''); }))}`, `The [nine tests before you fly](${SITE.replace(/#.*$/, '')}guide.html#test) are explained in the guide.`, `## Mistakes to avoid\n\n${li(G.mistakes)}`, `## Other options\n\n${li(b.alternatives.map((a) => `**[${a[0]}](${a[2]}):** ${a[1]}`))}`);
   m.push(`## Sources\n\n${li([...new Set(src)].map((s) => `<${s}>`))}`, `---\n\n[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml)`);
   put(`builds/${b.id}.md`, m.join('\n\n') + '\n');
 }
 const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').replace(/\r\n/g, '\n');
 const table = '| Build | Weight | Hover time | Thrust-to-weight | Level | Proof |\n|---|---:|---:|---:|---|---|\n' + builds.map((b) => {
   const r = b.kind === 'parts' && A.analyse(b, db);
-  return `| [**${b.name}**](builds/${b.id}.md) | ${b.weight_label || 'not recorded'} | ${r ? '~' + r.hover_min.toFixed(0) + ' min' : 'see build'} | ${r ? r.twr.toFixed(1) + ':1' : '-'} | ${b.level} | ${PROOF[b.proof][0]} |`;
+  return `| [**${b.name}**](builds/${b.id}.md) | ${b.weight_label || 'not recorded'} | ${r ? span(r) : 'see build'} | ${r ? r.twr.toFixed(1) + ':1' : '-'} | ${b.level} | ${PROOF[b.proof][0]} |`;
 }).join('\n');
 const pics = builds.filter((b) => has(b.id)).map((b) => `<a href="builds/${b.id}.md"><img src="docs/assets/renders/${b.id}.jpg" width="49%" alt="${b.name}"></a>`).join('\n');
 const slot = /(<!-- builds:start -->\n)[\s\S]*?(<!-- builds:end -->)/;

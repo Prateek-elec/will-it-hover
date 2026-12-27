@@ -21,7 +21,8 @@
     "facts": [
       [
         "Flight controller",
-        "SpeedyBee F405 Wing", "https://ardupilot.org/plane/docs/common-speedybeef405wing.html"
+        "SpeedyBee F405 Wing",
+        "https://ardupilot.org/plane/docs/common-speedybeef405wing.html"
       ],
       [
         "Motor",
@@ -37,7 +38,7 @@
       ],
       [
         "Telemetry",
-        "433 MHz"
+        "433 MHz (check that this band and power are legal in your country)"
       ],
       [
         "Flight",
@@ -70,10 +71,14 @@
     "The full parameter file and flight log are public. You can check every number."
   ],
   "setup": [
+    "Remove the propeller. Keep it off until every ground test is done.",
     "Balance the plane at the designed centre of gravity before anything else.",
-    "Load the parameter file from the linked repo as a reference, then redo every calibration on your own plane.",
+    "Load the parameter file from the linked repo as a reference, then redo every calibration on your own plane. The failsafes in that file are not tuned. Set and test your own for radio loss, GPS loss and low battery.",
     "In FBWA, tilt the plane by hand: the control surfaces must move to level it again.",
-    "Test radio-loss failsafe on the ground with the prop removed.",
+    "With the prop removed, check that the motor turns the right way, that every control surface moves the right way and far enough, and that nothing binds.",
+    "Test radio-loss failsafe on the ground with the prop removed. Then walk away with the radio in range-test mode and check that the link holds.",
+    "Before you fly, do tests 1 to 5 of \"Test before you fly\" in the guide. Skip the hover tests: they are for drones that hover.",
+    "Unplug the battery. Fit the propeller with the raised writing facing forward, and tighten it. Keep people and hands out of its path from now on.",
     "First flight in calm wind with an experienced pilot. Take off in FBWA.",
     "Run AutoTune once it flies well."
   ],

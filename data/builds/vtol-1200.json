@@ -45,7 +45,8 @@
       ],
       [
         "Flight controller",
-        "HEEWING FX-405, ArduPilot", "https://ardupilot.org/plane/docs/common-heewingf405.html"
+        "HEEWING FX-405, ArduPilot",
+        "https://ardupilot.org/plane/docs/common-heewingf405.html"
       ],
       [
         "Flight time",
@@ -64,16 +65,24 @@
     "It runs ArduPilot, so what you learn carries over to larger aircraft."
   ],
   "setup": [
+    "Remove the propellers. Keep them off until every ground test is done.",
     "Treat the supplied parameters as a starting point only. The seller says so too.",
+    "Calibrate the accelerometer, compass, radio and battery monitor.",
+    "Balance the plane at the maker's centre of gravity, with the battery in place.",
     "Check tilt servo direction and end points with props removed.",
+    "With the props still off, check the order and direction of all three motors. Then tilt the plane by hand and check that the control surfaces correct it.",
+    "Decide what happens on radio loss in hover and in forward flight. ArduPilot treats the two differently. Set it, then test it with props removed.",
+    "Stop here and do tests 1 to 5 of \"Test before you fly\" in the guide. The first flight is test 6.",
+    "Unplug the battery. Fit the propellers the way the maker shows, each on the motor that turns its way.",
     "Hover first, low and in calm air. Do not attempt a transition until hovering is solid.",
-    "Make the first transition high, into the wind, with plenty of space ahead.",
-    "Set the behaviour for a failed transition and know which switch returns you to hover."
+    "Before the first transition, set the behaviour for a failed transition (Q_TRANS_FAIL and Q_TRANS_FAIL_ACT). The time limit is off by default. Know which switch returns you to hover.",
+    "Make the first transition high, into the wind, with plenty of space ahead."
   ],
   "mistakes": [
     "Hovering for too long. Hover uses far more power than cruise.",
     "Transitioning downwind at low height.",
-    "Loading it to 3.5 kg before it flies well at 2 kg."
+    "Loading it to 3.5 kg before it flies well at 2 kg.",
+    "Flying over people, roads or animals. If one motor, ESC or propeller fails in hover, this drone falls. There is no backup."
   ],
   "alternatives": [
     [

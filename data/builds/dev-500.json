@@ -14,9 +14,11 @@
   "firmware": "PX4 or ArduPilot",
   "motors": 4,
   "min_twr": 2,
+  "max_pack_g": 900,
   "avionics_w": 8,
   "payload_g": 0,
   "published_hover_min": 18,
+  "published_name": "X500 V2, 5000 mAh, nothing extra on board",
   "parts": {
     "frame": "x500-v2",
     "motor": "air2216ii-920",
@@ -36,16 +38,42 @@
     }
   ],
   "why": [
-    "It is a kit: about 30 minutes to assemble, with no soldering.",
-    "It is the reference drone in the PX4 documentation, so most questions are already answered.",
-    "There are mounting holes for a Raspberry Pi or Jetson.",
-    "Holybro publishes a hover time, so we can test our calculator against it."
+    {
+      "text": "It is a kit: about 30 minutes to assemble, with no soldering.",
+      "of": [
+        "frame",
+        "motor",
+        "esc",
+        "fc"
+      ]
+    },
+    {
+      "text": "It is the reference drone in the PX4 documentation, so most questions are already answered.",
+      "of": [
+        "frame",
+        "fc"
+      ]
+    },
+    {
+      "text": "There are mounting holes for a Raspberry Pi or Jetson.",
+      "of": [
+        "frame"
+      ]
+    },
+    {
+      "text": "Holybro publishes a hover time, so we can test our calculator against it.",
+      "of": [
+        "frame",
+        "motor",
+        "esc"
+      ]
+    }
   ],
   "wiring": [
     [
-      "Battery 4S",
+      "Battery {cells}S",
       "Power module",
-      "XT60"
+      "XT60{plug_fix}"
     ],
     [
       "Power module",
@@ -54,53 +82,62 @@
     ],
     [
       "Power distribution board",
-      "4 ESCs",
-      "XT30 plugs"
+      "{esc_box}",
+      "{esc_feed}"
     ],
     [
       "Power module",
-      "Pixhawk 6C",
-      "POWER1: 5V and sensing"
+      "{fc}",
+      "{p_power}"
     ],
     [
-      "4 ESCs",
-      "Pixhawk 6C",
-      "Signal and ground to motor outputs"
+      "{esc_box}",
+      "{fc}",
+      "{esc_signal}"
     ],
     [
       "GPS + compass",
-      "Pixhawk 6C",
-      "GPS1 port"
+      "{fc}",
+      "{p_gps}"
     ],
     [
       "Telemetry radio",
-      "Pixhawk 6C",
-      "TELEM1"
+      "{fc}",
+      "{p_telem}"
     ],
     [
       "Receiver",
-      "Pixhawk 6C",
-      "RC input"
+      "{fc}",
+      "RC input for SBUS or PPM. For ELRS or Crossfire in ArduPilot, a free serial port: TX, RX, 5V, ground. PX4 needs a custom firmware for those two"
     ]
   ],
   "setup": [
-    "Load ArduCopter or PX4, then calibrate accelerometer, compass and radio.",
-    "Set the frame to Quad X.",
-    "In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and 4S. It sets filters and battery scaling for the size.",
-    "Remove propellers, then use Motor Test to confirm order and direction.",
+    "Build the kit with the maker's manual.{kit_note} Keep the propellers in the bag until every ground test is done.",
+    "Remove the propellers. Check that the battery plugs are the right way round, and check for a short between + and - with a multimeter before you connect the battery.",
+    "Load {ap_firmware} and bind the receiver to your radio. For ELRS or Crossfire in ArduPilot, set its serial port first: SERIALx_PROTOCOL 23. In PX4, use an SBUS or PPM receiver in the RC port: ELRS and Crossfire need a custom PX4 firmware. Then calibrate accelerometer, compass and radio. Tilt the drone by hand: the horizon on the screen must follow.",
+    "Set up the switches on your radio: Stabilize, AltHold and Loiter on one, RTL or Land on another, and Motor Emergency Stop on a third. ArduPilot starts with all six flight modes on Stabilize, so no switch brings the drone back until you do this. Motor Emergency Stop cuts the motors at once, even in the air, so the drone falls: use it only in an emergency or on the ground. Move each switch and check the result on the screen. PX4 calls them Stabilized, Altitude, Position, Return and Kill.",
+    "{kit_frame}",
+    "In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and {cells}S. It sets filters and battery scaling for the size.",
+    "With the propellers off, set the ESC protocol. DSHOT needs no calibration. With normal PWM, calibrate the ESCs first.",
+    "With the propellers still off, use Motor Test to confirm order and direction.",
+    "Check the battery voltage against a multimeter and set the current scale for your sensor. After a flight, compare the mAh used with the mAh your charger puts back, and correct it.",
     "Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed.",
+    "Stop here and do tests 1 to 5 of \"Test before you fly\" in the guide. The first flight is test 6.",
+    "Unplug the battery. Fit the propellers the way the kit manual shows, each on a motor that turns its way.",
     "First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission.",
-    "Run AutoTune in calm air, then read the log again."
+    "Set up the harmonic notch filter from your first log. When the drone flies steadily in AltHold, run AutoTune in calm air. Then read the log again."
   ],
   "mistakes": [
     "Skipping compass calibration outdoors. The drone circles, then drifts away.",
     "Powering a Jetson from the flight controller. Give it its own regulator.",
-    "Running your own code on the first flight. Fly it by hand first, then in simulation, then outdoors."
+    "Running your own code on the first flight. Fly it by hand first, then in simulation, then outdoors.",
+    "Using the same band for control and telemetry. The telemetry radio can deafen the receiver beside it. Use 2.4 GHz for one and 433, 868 or 915 MHz for the other, whichever is legal for you. Wi-Fi on a companion computer also uses 2.4 GHz.",
+    "Flying over people, roads or animals. If one motor, ESC or propeller fails in hover, this drone falls. There is no backup."
   ],
   "alternatives": [
     [
       "Holybro X650 kit",
-      "Bigger, for heavier companion computers",
+      "Bigger, for heavier companion computers. We use it for the 16 inch Endurance build",
       "https://holybro.com/products/x650-development-kit"
     ]
   ],

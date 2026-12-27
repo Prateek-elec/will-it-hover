@@ -1,12 +1,12 @@
 <div align="center">
 
-<a href="https://prateek-elec.github.io/will-it-hover/"><img src="docs/assets/demo.webp" alt="Screen recording of the website: flying a drone through gates, switching drones, taking one apart, an X-ray view, picking parts, and testing if the drone will hover" width="100%"></a>
+<a href="https://prateek-elec.github.io/will-it-hover/"><img src="docs/assets/demo.webp" alt="Screen recording of the website: taking a 10 inch drone apart, looking inside its ESC, choosing parts for a 5 inch drone, testing if it will hover, and reading the build steps" width="100%"></a>
 
 # Will It Hover?
 
 **Pick drone parts. See if it will hover before you buy.**
 
-Build a drone in 3D, check that the parts work together, then test it on a hot day, a high mountain, an old battery or the top of Mount Everest. Free, in your browser, nothing to install.
+Build a drone in 3D, check that the parts work together, then see how it does on a hot day, on a high mountain and with an old battery. Free, in your browser, nothing to install.
 
 ### [▶ Build yours](https://prateek-elec.github.io/will-it-hover/#make) · [Explore the drones](https://prateek-elec.github.io/will-it-hover/)
 
@@ -16,7 +16,7 @@ Build a drone in 3D, check that the parts work together, then test it on a hot d
 
 ## Your drone gets a straight answer
 
-<a href="https://prateek-elec.github.io/will-it-hover/#make"><img src="docs/assets/verdict.jpg" alt="Result page: a 520 g drone that hovers about 9 minutes, with separate results for a hot afternoon, a high mountain, an old battery and extra weight" width="100%"></a>
+<a href="https://prateek-elec.github.io/will-it-hover/#make"><img src="docs/assets/verdict.jpg" alt="Result page: a 610 g drone that hovers about 9 to 12 minutes, with separate results for a hot afternoon, a high mountain, an old battery and extra weight" width="100%"></a>
 
 Say what the drone is for and pick one part at a time. Parts that will not work tell you why. At the end you see how it does on a bad day, and the one swap that adds the most hover time.
 
@@ -41,9 +41,14 @@ Say what the drone is for and pick one part at a time. Parts that will not work 
 
 ## How accurate is it?
 
-Holybro publishes about 18 minutes of hover for the X500 V2 with a 5000 mAh battery. The calculator gives about 16. The motor data there is from a similar T-Motor unit, because Holybro does not publish a thrust table.
+We found two published hover times to test against:
 
-That is one comparison, not proof for every build. Known limits:
+| Aircraft | Holybro says | We calculate |
+|---|---|---|
+| X500 V2, 5000 mAh, nothing extra on board | about 18 min | 16 min (12 % low) |
+| X650, 1200 g 10000 mAh battery, no payload | about 30 min | 34 min (12 % high) |
+
+Both use bench data from a similar motor or propeller, because Holybro does not publish thrust tables. Two comparisons are not proof for every build, so expect a difference of 15 % or more. Known limits:
 
 - Small parts such as receivers, wires and screws use estimated weights. Each build page shows how much is estimated.
 - Light quads hover below the lowest throttle the maker tested, so their times are extrapolated.
@@ -58,7 +63,7 @@ That is one comparison, not proof for every build. Known limits:
 <a href="builds/longrange-7.md"><img src="docs/assets/renders/longrange-7.jpg" width="49%" alt="7 inch Long Range"></a>
 <a href="builds/heavy-10.md"><img src="docs/assets/renders/heavy-10.jpg" width="49%" alt="10 inch Payload"></a>
 <a href="builds/dev-500.md"><img src="docs/assets/renders/dev-500.jpg" width="49%" alt="500 mm Developer Drone"></a>
-<a href="builds/endurance-17.md"><img src="docs/assets/renders/endurance-17.jpg" width="49%" alt="17 inch Endurance"></a>
+<a href="builds/endurance-16.md"><img src="docs/assets/renders/endurance-16.jpg" width="49%" alt="16 inch Endurance"></a>
 <a href="builds/agri-10l.md"><img src="docs/assets/renders/agri-10l.jpg" width="49%" alt="10 L Spray Hexacopter"></a>
 <a href="builds/foam-plane.md"><img src="docs/assets/renders/foam-plane.jpg" width="49%" alt="Foam-Board Autopilot Plane"></a>
 <a href="builds/vtol-1200.md"><img src="docs/assets/renders/vtol-1200.jpg" width="49%" alt="1.2 m VTOL Plane"></a>
@@ -66,13 +71,13 @@ That is one comparison, not proof for every build. Known limits:
 | Build | Weight | Hover time | Thrust-to-weight | Level | Proof |
 |---|---:|---:|---:|---|---|
 | [**75 mm Whoop**](builds/whoop-75.md) | 45 g | see build | - | Beginner | Sold as a kit |
-| [**3.5 inch Cinewhoop**](builds/cine-35.md) | 550 g | ~8 min | 7.4:1 | Intermediate | Calculated only |
-| [**5 inch Freestyle**](builds/freestyle-5.md) | 610 g | ~12 min | 10.1:1 | Intermediate | Calculated only |
-| [**7 inch Long Range**](builds/longrange-7.md) | 950 g | ~19 min | 11.9:1 | Advanced | Calculated only |
-| [**10 inch Payload**](builds/heavy-10.md) | 2.8 kg | ~12 min | 5.0:1 | Advanced | Calculated only |
-| [**500 mm Developer Drone**](builds/dev-500.md) | 1.7 kg | ~16 min | 3.2:1 | Beginner to intermediate | Sold as a kit |
-| [**17 inch Endurance**](builds/endurance-17.md) | 3.2 kg | ~35 min | 4.4:1 | Advanced | Calculated only |
-| [**10 L Spray Hexacopter**](builds/agri-10l.md) | 27.0 kg | ~10 min | 2.6:1 | Professional | Calculated only |
+| [**3.5 inch Cinewhoop**](builds/cine-35.md) | 550 g | 7–8 min | 6.4:1 | Intermediate | Calculated only |
+| [**5 inch Freestyle**](builds/freestyle-5.md) | 610 g | 9–12 min | 9.9:1 | Intermediate | Calculated only |
+| [**7 inch Long Range**](builds/longrange-7.md) | 950 g | 16–19 min | 10.2:1 | Advanced | Calculated only |
+| [**10 inch Payload**](builds/heavy-10.md) | 2.9 kg | ~12 min | 4.9:1 | Advanced | Calculated only |
+| [**500 mm Developer Drone**](builds/dev-500.md) | 1.7 kg | ~16 min | 2.7:1 | Beginner to intermediate | Sold as a kit |
+| [**16 inch Endurance**](builds/endurance-16.md) | 3.9 kg | ~26 min | 2.5:1 | Advanced | Calculated only |
+| [**10 L Spray Hexacopter**](builds/agri-10l.md) | 24.0 kg | ~12 min | 1.9:1 | Professional | Calculated only |
 | [**Foam-Board Autopilot Plane**](builds/foam-plane.md) | not recorded | see build | - | Intermediate | Flown |
 | [**1.2 m VTOL Plane**](builds/vtol-1200.md) | 2-3.5 kg | see build | - | Advanced | Sold as a kit |
 <!-- builds:end -->

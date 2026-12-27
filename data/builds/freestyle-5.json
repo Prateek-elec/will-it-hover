@@ -2,7 +2,7 @@
   "id": "freestyle-5",
   "order": 3,
   "name": "5 inch Freestyle",
-  "tagline": "The one everyone builds first, for good reason",
+  "tagline": "A popular size, with cheap parts and many guides",
   "use": [
     "Freestyle",
     "Racing practice",
@@ -14,6 +14,7 @@
   "firmware": "Betaflight",
   "motors": 4,
   "min_twr": 5,
+  "max_pack_g": 300,
   "avionics_w": 12,
   "payload_g": 0,
   "parts": {
@@ -36,24 +37,37 @@
   ],
   "why": [
     "Parts for this size are the cheapest and easiest to find, so repairs are quick.",
-    "The frame is open source: you can cut your own replacement arms.",
-    "The 60 A ESC runs well below its limit, which helps it survive crashes."
+    {
+      "text": "The maker's V5 frame drawings are public, in an older version of its GitHub page, so you can check every size. Spare arms are cheap and easy to find.",
+      "of": [
+        "frame"
+      ]
+    },
+    {
+      "text": "The 60 A ESC runs well below its limit, which helps it survive crashes.",
+      "of": [
+        "esc",
+        "motor",
+        "prop",
+        "battery"
+      ]
+    }
   ],
   "wiring": [
     [
-      "Battery 6S",
-      "4-in-1 ESC",
-      "XT60 lead, capacitor across the pads"
+      "Battery {cells}S",
+      "{esc_box}",
+      "{plug} lead{lead_fix}{esc_pdb}, capacitor across the pads"
     ],
     [
-      "4-in-1 ESC",
+      "{esc_box}",
       "4 motors",
       "3 phase wires each"
     ],
     [
-      "4-in-1 ESC",
+      "{esc_box}",
       "Flight controller",
-      "ESC harness: battery voltage, ground, M1-M4, current"
+      "{esc_harness}"
     ],
     [
       "Flight controller",
@@ -72,19 +86,32 @@
     ]
   ],
   "setup": [
+    "Build the arms and the bottom plate with the maker's drawing or manual. Put every screw in loosely first, then tighten them all. Leave the top plate off.",
+    "Screw on the motors. Check the screw length first: no screw may touch the copper windings.",
+    "{esc_fit}",
+    "{esc_power}",
+    "{fc_mount}",
+    "{esc_cable}",
+    "Connect the receiver, the camera and the video transmitter. Fit the video antenna before you power it: without one the transmitter can burn out.",
+    "Close the frame with the top plate. Leave the propellers off.",
     "Before the first power-up, check for a short between battery + and - with a multimeter, then use a smoke stopper.",
     "Remove the propellers for every bench step.",
-    "Set the ESC protocol to DSHOT300 and the motor pole count to 14, then turn on bidirectional DSHOT if your ESC firmware supports it.",
+    "Set the ESC protocol to DSHOT300 and {poles}. {esc_firmware}",
+    "Put the drone on a level surface and calibrate the accelerometer in the Setup tab. Then tilt the drone by hand: the 3D model must tilt the same way. If it does not, correct the board alignment before you go on.",
     "Check motor order and direction in the Motors tab.",
-    "Set the receiver protocol to CRSF and confirm every channel moves the right way.",
-    "Set failsafe to Drop and test it: switch the radio off with props removed.",
-    "Calibrate voltage against a multimeter. Set the current scale from the ESC maker (400 for the SpeedyBee BLS 60A).",
+    "Choose the receiver's serial port: in the Receiver tab in Betaflight 2026.12 or newer, or with Serial RX in the Ports tab in older Betaflight and in INAV. Bind the receiver to your radio; both need the same major ELRS version. Set the receiver protocol to CRSF and confirm every channel moves the right way.",
+    "In the Modes tab, set one switch to Arm and one to Angle. Angle mode levels the drone when you let go of the stick, so make your first hover in it. Practise Acro, the mode for flips, in a simulator for 5 to 10 hours first.",
+    "Set failsafe to Drop and test it with the propellers off: arm, raise the throttle a little, then switch the radio off. The motors must stop.",
+    "Calibrate voltage against a multimeter. {current_scale}",
+    "Stop here and do tests 1 to 5 of \"Test before you fly\" in the guide. The first flight is test 6.",
+    "Unplug the battery. Fit each propeller on a motor that turns its way, with the raised writing facing up. Tighten the nut or the screws.",
     "Hover for 30 seconds, land, and feel the motors. Too hot to hold means stop and check the tune, filters and props."
   ],
   "mistakes": [
     "Motor screws that are too long. They touch the windings and burn the motor.",
     "Leaving out the capacitor. Voltage spikes kill flight controllers and add video noise.",
-    "Fitting props upside down or on the wrong corner. It flips on takeoff."
+    "Fitting propellers on the wrong corner: it flips on takeoff. Fitting them upside down: the lift is weak and it may tip over.",
+    "Buying goggles last. Camera, video transmitter and goggles must be the same system, so choose the goggles first. Set a video power and channel that are legal where you live."
   ],
   "alternatives": [
     [

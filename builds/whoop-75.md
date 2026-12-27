@@ -39,7 +39,7 @@ Open a part to see inside it and read how it works, how to choose one and what g
 ## Why this combination
 
 - At this size, buying ready-built is cheaper than buying parts, and the soldering is too fine for a first project.
-- Ducts protect the props, the walls and your fingers.
+- Ducts protect the propellers and the walls. Keep your fingers away while they spin.
 - One board holds the flight controller, ESC, receiver and video transmitter, so little can come loose.
 
 ## Setup, in order
@@ -47,10 +47,14 @@ Open a part to see inside it and read how it works, how to choose one and what g
 1. Practise 5 to 10 hours in a simulator first with the same radio.
 2. Bind the ELRS receiver. The radio module and the drone must run the same major ELRS version.
 3. Set a video power that is legal where you live. Indoors, 25 mW is plenty.
-4. Set a low-voltage alarm and land when it sounds.
+4. Test the failsafe on the floor: arm, keep the throttle at zero and your hands away, then switch the radio off. The motors must stop. See test 5 in the guide.
+5. Set a low-voltage alarm and land when it sounds.
+
+The [nine tests before you fly](https://prateek-elec.github.io/will-it-hover/guide.html#test) are explained in the guide.
 
 ## Mistakes to avoid
 
+- Forgetting the rest. You also need analog 5.8 GHz goggles, an ELRS radio and a 1S charger.
 - Buying one battery. Flights last about 5 minutes, so get at least four.
 - Leaving it powered on the bench with no airflow. The video transmitter overheats.
 - Flying outdoors in wind. It weighs less than an egg.

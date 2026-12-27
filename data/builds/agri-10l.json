@@ -13,14 +13,14 @@
   "motors": 6,
   "min_twr": 2,
   "avionics_w": 80,
-  "payload_g": 10000,
-  "payload_max_g": 12000,
+  "payload_g": 7000,
+  "payload_max_g": 10000,
   "parts": {
     "frame": "eft-g610",
     "motor": "hw-x6-plus",
     "prop": "mfp24x8",
     "esc": "x6p-esc",
-    "battery": "tattu-12s-16000"
+    "battery": "tattu-12s-16000-hv"
   },
   "extras": [
     {
@@ -30,14 +30,15 @@
   ],
   "why": [
     "Motor, ESC and prop come as one sealed (IPX6) unit, which matters around chemicals.",
-    "The load per motor stays inside Hobbywing's recommended 3.5 to 5.5 kg with a full tank.",
+    { "of": ["payload", "battery", "motor", "frame"], "text": "With 7 litres on board it stays under 24.9 kg (55 lb, the US limit) and under 25 kg, the limit of the similar EFT E610P frame. The tank holds 10 litres, but filling it goes past both." },
+    { "of": ["payload", "battery", "motor", "frame"], "text": "The load per motor stays inside Hobbywing's recommended 3.5 to 5.5 kg." },
     "Six motors give more margin than four, but do not count on a safe landing after a motor failure with a full tank."
   ],
   "wiring": [
     [
-      "Battery 12S",
+      "Battery {cells}S",
       "Power distribution",
-      "AS150U anti-spark, fused"
+      "AS150U anti-spark plug. A main fuse must be rated 60 V DC or more and carry {full_a} A for at least a minute (check its time chart). If it opens in flight, all motors stop"
     ],
     [
       "Power distribution",
@@ -47,17 +48,32 @@
     [
       "Power distribution",
       "Flight controller",
-      "Isolated power module"
+      "Isolated power module rated above {full_v} V, the full voltage of this pack"
     ],
     [
       "Flight controller",
       "6 X6 Plus units",
-      "PWM plus CAN"
+      "PWM plus CAN (order the CAN version)"
     ],
     [
       "Flight controller",
       "Pump and flow meter",
       "PWM out, pulse in"
+    ],
+    [
+      "Power distribution",
+      "Pump and flow meter",
+      "Fused supply at the pump's rated voltage"
+    ],
+    [
+      "Receiver",
+      "Flight controller",
+      "Serial"
+    ],
+    [
+      "Telemetry radio",
+      "Flight controller",
+      "{p_telem}"
     ],
     [
       "GPS or RTK",
@@ -71,18 +87,34 @@
     ]
   ],
   "setup": [
-    "Get the frame's maximum takeoff weight in writing. We could not find one for the G610.",
-    "Confirm that the arm diameter fits the 30 mm motor clamp.",
-    "Set the frame to Hexa X and follow ArduPilot's Hobbywing DroneCAN ESC guide.",
-    "Remove propellers, then use Motor Test to confirm order and direction.",
-    "First flights: empty tank, then a quarter, a half and full, all with plain water.",
+    "Get the frame's maximum takeoff weight from EFT in writing. We could not find one for the G610. Until you have it, stay under 24.9 kg on a real scale, with everything on board. {load_limit} Some liquids are heavier than water, so go by weight, not litres.",
+    "The seller lists 30 mm arms, which match the motor clamp. Measure yours. Order the CAN version of the X6 Plus.",
+    "Build the frame with EFT's manual. Clamp the motors on, and point every arm lock and spray line the way the manual shows.",
+    "Remove the propellers. Check polarity, and check for a short between + and - with a multimeter. Your pack is {full_v} V when full, so check that every part on the 12S side accepts that. For the first power-up use a current-limited supply rated above that. Many small smoke stoppers are not made for 12S.",
+    "Fix the autopilot flat, near the middle, with its arrow pointing to the front. Load ArduCopter for your autopilot and bind the receiver. For ELRS or Crossfire, set its serial port first: SERIALx_PROTOCOL 23. Calibrate accelerometer, compass and radio. Tilt the drone by hand: the horizon on the screen must follow.",
+    "Set up the switches on your radio: Stabilize, AltHold and Loiter on one, RTL or Land on another, and Motor Emergency Stop on a third. ArduPilot starts with all six flight modes on Stabilize, so no switch brings the drone back until you do this. Motor Emergency Stop cuts the motors at once, even in the air, so the drone falls: use it only in an emergency or on the ground. Move each switch and check the result on the screen.",
+    "Set the frame to Hexa X and follow ArduPilot's Hobbywing DroneCAN ESC guide. Its example value of 15 is for four motors: for six, set CAN_D1_UC_ESC_BM to 63.",
+    "Open Mission Planner's Initial Parameter Setup and enter 24 inch and {cells}S. It sets filters and battery scaling for the size. Check that MOT_BAT_VOLT_MAX is {full_v}, the full voltage of your pack. Then set MOT_BAT_CURR_MAX to {pulse_a}. This only stops extreme peaks: above {cont_a} A, climb for a few seconds only.",
+    "With the propellers still off, use Motor Test to confirm order and direction.",
+    "With the propellers off, switch the radio off and check that the failsafe starts. Check that the pump stops when the drone stops or lands.",
+    "Check the battery voltage against a multimeter and set the current scale for your sensor. After a flight, compare the mAh used with the mAh your charger puts back, and correct it.",
     "Set the battery failsafe with the full-tank current in mind. Voltage sags much more when loaded.",
-    "Check every arm lock and prop bolt before each flight."
+    "Set return-to-home so that it stops the pump and avoids houses and roads.",
+    "Check every arm lock and prop bolt before each flight.",
+    "Stop here and do tests 1 to 5 of \"Test before you fly\" in the guide. The first flight is test 6.",
+    "Unplug the battery. Fit the propellers the way the motor manual shows. Clockwise and counter-clockwise blades are different, so match each one to its motor.",
+    "First flights with an empty tank: Stabilize, then AltHold, then Loiter. Check vibration in the log and set up the harmonic notch filter. Then run AutoTune in calm air with plenty of room, and read the log again.",
+    "{load_steps}",
+    "Mix and fill with the battery unplugged. Wear the gloves, mask and eye protection on the product label. Rinse over the treated field, never near a well, drain or stream."
   ],
   "mistakes": [
-    "Climbing at full throttle with a full tank. All six motors at maximum exceed this battery's current rating.",
+    "Climbing at full throttle with a loaded tank. All six motors at maximum ask for about {full_a} A. The maker allows {cont_a} A from this pack, or {pulse_a} A in short bursts, and an AS150-size plug is rated about 75 A continuous. {hover_says}. Check the plug for heat after every flight.",
+    "Trusting six motors to save a loaded drone. If one motor stops, a hexacopter can lose control of heading or height. Never fly over people.",
     "Flying a half-full tank fast. The liquid sloshes, so use a baffled tank.",
-    "Ignoring the law. Spraying usually needs its own licence, on top of a drone licence."
+    "Treating spraying as hobby flying. It is not, at any weight. EU: you need permission from your aviation authority, and most aerial spraying is banned unless your country allows it. US: under 55 lb you need a Part 107 certificate, an FAA exemption and a Part 137 certificate. India: you need a type-certified drone, a remote pilot certificate and a pesticide approved for drones. Get all of this before you buy.",
+    "Spraying in wind above the limit on the label, or near homes, water, bees or animals. Use only products whose label allows it, and keep people out of the field.",
+    "Rushing to a crashed sprayer. Stay upwind, wait until the propellers stop, unplug the battery if it is safe, and contain the leak.",
+    "Using the same band for control and telemetry. The telemetry radio can deafen the receiver beside it. Use 2.4 GHz for one and 433, 868 or 915 MHz for the other, whichever is legal for you. Wi-Fi on a companion computer also uses 2.4 GHz."
   ],
   "alternatives": [
     [

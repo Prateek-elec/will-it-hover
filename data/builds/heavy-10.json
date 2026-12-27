@@ -14,6 +14,7 @@
   "firmware": "ArduPilot or Betaflight",
   "motors": 4,
   "min_twr": 3,
+  "max_pack_g": 1400,
   "avionics_w": 15,
   "payload_g": 1000,
   "parts": {
@@ -32,28 +33,54 @@
     {
       "name": "GPS, receiver, telemetry, wiring, screws",
       "weight_g": 90
+    },
+    {
+      "name": "Landing legs",
+      "weight_g": 80
     }
   ],
   "why": [
-    "T-Motor tested this motor and prop together and recommends a 10.5 inch frame for it.",
-    "The motor can pull 64 A, so 55 A and 60 A stacks are out. This ESC is rated 80 A.",
-    "With 1 kg on board it hovers at about a third of full throttle, so it has power left for wind."
+    {
+      "text": "T-Motor tested this motor and prop together and recommends a 10.5 inch frame for it.",
+      "of": [
+        "motor",
+        "prop"
+      ]
+    },
+    {
+      "text": "The motor can pull 64 A, so 55 A and 60 A stacks are out. This ESC is rated 80 A.",
+      "of": [
+        "motor",
+        "prop",
+        "esc",
+        "battery"
+      ]
+    },
+    {
+      "text": "With 1 kg on board it hovers at about a third of full throttle, so it has power left for wind.",
+      "of": [
+        "motor",
+        "prop",
+        "battery",
+        "payload"
+      ]
+    }
   ],
   "wiring": [
     [
-      "Battery 6S",
-      "4-in-1 ESC",
-      "XT60 lead, capacitor across the pads"
+      "Battery {cells}S",
+      "{esc_box}",
+      "{plug} lead{lead_fix}{esc_pdb}, 10 AWG or thicker, capacitor across the pads"
     ],
     [
-      "4-in-1 ESC",
+      "{esc_box}",
       "4 motors",
       "3 phase wires each"
     ],
     [
-      "4-in-1 ESC",
+      "{esc_box}",
       "Flight controller",
-      "ESC harness: battery voltage, ground, M1-M4, current"
+      "{esc_harness}"
     ],
     [
       "Flight controller",
@@ -74,21 +101,62 @@
       "GPS + compass",
       "Flight controller",
       "UART and I2C, on a mast"
+    ],
+    [
+      "Telemetry radio",
+      "Flight controller",
+      "Free UART: 5V, ground, TX, RX"
     ]
   ],
   "setup": [
-    "Load ArduCopter or PX4, then calibrate accelerometer, compass and radio.",
-    "Set the frame to Quad X.",
-    "In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and 6S. It sets filters and battery scaling for the size.",
-    "Remove propellers, then use Motor Test to confirm order and direction.",
-    "Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed.",
-    "First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission.",
-    "Run AutoTune in calm air, then read the log again."
+    "Build the arms and the bottom plate with the maker's drawing or manual. Put every screw in loosely first, then tighten them all. Leave the top plate off.",
+    "Screw on the motors. Check the screw length first: no screw may touch the copper windings.",
+    "{esc_fit}",
+    "{esc_power}",
+    "{fc_mount}",
+    "{esc_cable}",
+    "Connect the receiver, the GPS, the telemetry radio, the camera and the video transmitter. Fit every antenna before you power them: a transmitter without one can burn out.",
+    "Fit the landing legs. Leave the payload off until the empty drone flies well.",
+    "Close the frame with the top plate. Leave the propellers off.",
+    "Remove the propellers. Before the first power-up, check for a short between battery + and - with a multimeter. Then power up through a smoke stopper or a current-limited supply rated for {full_v} V.",
+    {"fw": "ArduPilot", "text": "Load ArduCopter ({ap_board}) and bind the receiver to your radio. For ELRS or Crossfire, set its serial port first: SERIALx_PROTOCOL 23. Then calibrate accelerometer, compass and radio. Tilt the drone by hand: the horizon on the screen must follow."},
+    {"fw": "ArduPilot", "text": "Set up the switches on your radio: Stabilize, AltHold and Loiter on one, RTL or Land on another, and Motor Emergency Stop on a third. ArduPilot starts with all six flight modes on Stabilize, so no switch brings the drone back until you do this. Motor Emergency Stop cuts the motors at once, even in the air, so the drone falls: use it only in an emergency or on the ground. Move each switch and check the result on the screen."},
+    {"fw": "Betaflight", "text": "The {fc} runs Betaflight, not ArduPilot, so these are Betaflight steps. Set the ESC protocol to DSHOT300 and {poles}. {esc_firmware}"},
+    {"fw": "Betaflight", "text": "Put the drone on a level surface and calibrate the accelerometer in the Setup tab. Then tilt the drone by hand: the 3D model must tilt the same way. If it does not, correct the board alignment before you go on."},
+    {"fw": "Betaflight", "text": "Check motor order and direction in the Motors tab."},
+    {"fw": "Betaflight", "text": "Choose the receiver's serial port: in the Receiver tab in Betaflight 2026.12 or newer, or with Serial RX in the Ports tab in older Betaflight and in INAV. Bind the receiver to your radio; both need the same major ELRS version. Set the receiver protocol to CRSF and confirm every channel moves the right way."},
+    {"fw": "Betaflight", "text": "Turn on the GPS and choose its serial port, then check outdoors that it finds satellites."},
+    {"fw": "Betaflight", "text": "In the Modes tab, set one switch to Arm and one to Angle. Angle mode levels the drone when you let go of the stick, so make your first hover in it. Practise Acro, the mode for flips, in a simulator for 5 to 10 hours first."},
+    {"fw": "Betaflight", "text": "With the propellers off, set failsafe to Drop. Arm, raise the throttle a little, then switch the radio off: the motors must stop. This is only a bench test. If you leave it on Drop, the drone falls when the radio link is lost."},
+    {"fw": "ArduPilot", "text": "{frame_type}"},
+    {"fw": "ArduPilot", "text": "In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and {cells}S. It sets filters and battery scaling for the size."},
+    {"fw": "ArduPilot", "text": "With the propellers off, set the ESC protocol. DSHOT needs no calibration. With normal PWM, calibrate the ESCs first."},
+    "Set a video power and channel that are legal where you live.",
+    {"fw": "ArduPilot", "text": "With the propellers still off, use Motor Test to confirm order and direction."},
+    "Check the battery voltage against a multimeter and set the current scale for your sensor. After a flight, compare the mAh used with the mAh your charger puts back, and correct it.",
+    {"fw": "ArduPilot", "text": "Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed."},
+    "Stop here and do tests 1 to 5 of \"Test before you fly\" in the guide. The first flight is test 6.",
+    "Unplug the battery. Fit each propeller on a motor that turns its way, with the raised writing facing up. Tighten the nut or the screws.",
+    {"fw": "ArduPilot", "text": "First flight in Stabilize with no payload, then AltHold, then Loiter. Check vibration in the log before any automatic mission."},
+    {"fw": "Betaflight", "text": "First flight in Angle with no payload: hover for 30 seconds, land, and feel the motors. Too hot to hold means stop and check the tune, filters and props."},
+    {"fw": "Betaflight", "text": "Wait for a solid GPS fix before arming. Put GPS Rescue or RTL on a switch. In Betaflight, set the GPS Rescue hover throttle first. Test it high up and close to home, and flip the switch back if anything looks wrong. Never test it by turning the radio off in flight: when the link returns, the drone can disarm and fall. When it works every time, set the radio failsafe to use it: Stage 2 GPS Rescue in Betaflight, RTH in INAV or RTL in ArduPilot. In Betaflight, also set the Stage 1 throttle to about hover, not zero, or the drone can fall before the rescue starts."},
+    {"fw": "ArduPilot", "text": "Set up the harmonic notch filter from your first log. When the drone flies steadily in AltHold, run AutoTune in calm air. Then read the log again."},
+    "{payload_step}"
   ],
   "mistakes": [
-    "Using a 5 inch tune. Large props need lower filter settings and lower gains.",
-    "Keeping the XT60 lead. This pack has an XT90 plug, and the full-throttle current is over 250 A.",
-    "Hanging the payload loosely. It swings and the controller fights it."
+    "Using a 5 inch tune. Large props need lower filter settings and their own gains.",
+    {
+      "text": "Keeping the XT60 lead. This pack has an XT90 plug. Full throttle asks for about {full_a} A, far above even the 90 A one-minute rating of an XT90. {hover_says}. Use full throttle for a second or two, never for a long climb.",
+      "of": [
+        "battery",
+        "motor",
+        "prop"
+      ]
+    },
+    {"of": ["frame"], "text": "Flying without landing legs. This frame comes with thin foam pads only, and the payload hangs below it. Add legs that reach at least 20 mm below the payload."},
+    "Hanging the payload loosely. It swings and the controller fights it.",
+    "Using the same band for control and telemetry. The telemetry radio can deafen the receiver beside it. Use 2.4 GHz for one and 433, 868 or 915 MHz for the other, whichever is legal for you. Wi-Fi on a companion computer also uses 2.4 GHz.",
+    "Flying over people, roads or animals. If one motor, ESC or propeller fails in hover, this drone falls. There is no backup."
   ],
   "alternatives": [
     [

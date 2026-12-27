@@ -9,7 +9,7 @@ const send=(cv,n,t='image/jpeg',q=.9)=>new Promise(r=>cv.toBlob(b=>fetch('/'+n,{
 function setup(W,H,opt){c.style.width=W+'px';c.style.height=H+'px';const s=createStage(c,{builds,db,onPick(){},...opt});s.state.spin=false;return s}
 function out(W,H){const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');return[o,x]}
 function title(x,t,X,Y,s,maxW){x.fillStyle=K;x.font=`900 ${s}px Archivo`;x.letterSpacing=(-s*.045)+'px';const L=[''];t.split(' ').forEach(w=>{const q=(L.at(-1)+' '+w).trim();if(x.measureText(q).width>maxW&&L.at(-1))L.push(w);else L[L.length-1]=q});L.forEach((l,i)=>x.fillText(l,X,Y+i*s*.88));x.letterSpacing='0px';return Y+(L.length-1)*s*.88}
-function stats(b){if(b.kind!=='parts')return b.headline;const r=Atlas.analyse(b,db);return[[kg(r.auw_g),'ready to fly'],['~'+Math.round(r.hover_min)+' min','hover'],[r.twr.toFixed(1)+':1','thrust-to-weight']]}
+function stats(b){if(b.kind!=='parts')return b.headline;const r=Atlas.analyse(b,db);return[[kg(r.auw_g),'ready to fly'],[(Math.round(r.hover_min_low)<Math.round(r.hover_min)?Math.round(r.hover_min_low)+'–':'~')+Math.round(r.hover_min)+' min','hover'],[r.twr.toFixed(1)+':1','thrust-to-weight']]}
 function overlay(x,b,W,H,k){const y=title(x,b.name,48*k,112*k,82*k,500*k);x.font=`560 ${23*k}px Archivo`;x.fillText(b.tagline+'.',50*k,y+44*k);stats(b).forEach((s,i)=>{x.font=`850 ${36*k}px Archivo`;x.fillText(s[0],50*k+i*165*k,H-74*k);x.font=`560 ${17*k}px Archivo`;x.fillText(s[1],50*k+i*165*k,H-48*k)})}
 window.job=async(name)=>{
  if(name==='still'){const W=1400,H=700,s=setup(W,H,{still:true});for(const b of builds){

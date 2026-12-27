@@ -21,6 +21,6 @@ const r = A.analyse(b, db, over);
 if (over.parts.prop && r.config.prop.id !== over.parts.prop) die(`No thrust data for prop "${over.parts.prop}" on ${r.config.motor.name}. Options: ${r.config.motor.props.map((p) => p.id).join(', ')}`);
 console.log(`${b.name} (${PROOF[b.proof][0]})\n`);
 r.lines.forEach((l) => console.log(`  ${String(l.qty).padStart(2)} x ${l.label.padEnd(46)} ${l.total.toFixed(0).padStart(6)} g${l.estimate ? '  (estimate)' : ''}`));
-console.log(`\n  Takeoff weight ${kg(r.auw_g)}   Thrust-to-weight ${r.twr.toFixed(1)}:1   Hover time ${r.hover_min ? '~' + r.hover_min.toFixed(0) + ' min' : 'cannot hover'}\n`);
+console.log(`\n  Takeoff weight ${kg(r.auw_g)}   Thrust-to-weight ${r.twr.toFixed(1)}:1   Hover time ${!r.hover_min ? 'cannot hover' : Math.round(r.hover_min) > Math.round(r.hover_min_low) ? `${r.hover_min_low.toFixed(0)}-${r.hover_min.toFixed(0)} min` : '~' + r.hover_min.toFixed(0) + ' min'}\n`);
 r.checks.forEach((c) => console.log(`  ${c.status.toUpperCase().padEnd(8)} ${c.title}: ${c.detail}`));
 process.exit(r.verdict === 'fail' ? 1 : 0);

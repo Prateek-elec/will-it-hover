@@ -25,7 +25,7 @@
 | Motor | 1000KV brushless, 2-blade prop |
 | Battery | 4S |
 | GPS | Ready To Sky, with compass |
-| Telemetry | 433 MHz |
+| Telemetry | 433 MHz (check that this band and power are legal in your country) |
 | Flight | About 6 minutes, 3.9 km |
 | Cruise speed | 11-12 m/s, peak 15.6 m/s |
 | Average current | About 6 A, 603 mAh used |
@@ -49,12 +49,18 @@ Open a part to see inside it and read how it works, how to choose one and what g
 
 ## Setup, in order
 
-1. Balance the plane at the designed centre of gravity before anything else.
-2. Load the parameter file from the linked repo as a reference, then redo every calibration on your own plane. *ArduPilot docs: [First-time setup](https://ardupilot.org/plane/docs/arduplane-setup.html)*
-3. In FBWA, tilt the plane by hand: the control surfaces must move to level it again. *ArduPilot docs: [FBWA mode](https://ardupilot.org/plane/docs/fbwa-mode.html)*
-4. Test radio-loss failsafe on the ground with the prop removed. *ArduPilot docs: [Failsafe](https://ardupilot.org/plane/docs/apms-failsafe-function.html)*
-5. First flight in calm wind with an experienced pilot. Take off in FBWA. *ArduPilot docs: [FBWA mode](https://ardupilot.org/plane/docs/fbwa-mode.html)*
-6. Run AutoTune once it flies well. *ArduPilot docs: [AutoTune](https://ardupilot.org/plane/docs/automatic-tuning-with-autotune.html)*
+1. Remove the propeller. Keep it off until every ground test is done.
+2. Balance the plane at the designed centre of gravity before anything else.
+3. Load the parameter file from the linked repo as a reference, then redo every calibration on your own plane. The failsafes in that file are not tuned. Set and test your own for radio loss, GPS loss and low battery. *ArduPilot docs: [Failsafe](https://ardupilot.org/plane/docs/apms-failsafe-function.html), [First-time setup](https://ardupilot.org/plane/docs/arduplane-setup.html)*
+4. In FBWA, tilt the plane by hand: the control surfaces must move to level it again. *ArduPilot docs: [FBWA mode](https://ardupilot.org/plane/docs/fbwa-mode.html)*
+5. With the prop removed, check that the motor turns the right way, that every control surface moves the right way and far enough, and that nothing binds.
+6. Test radio-loss failsafe on the ground with the prop removed. Then walk away with the radio in range-test mode and check that the link holds. *ArduPilot docs: [Failsafe](https://ardupilot.org/plane/docs/apms-failsafe-function.html)*
+7. Before you fly, do tests 1 to 5 of "Test before you fly" in the guide. Skip the hover tests: they are for drones that hover.
+8. Unplug the battery. Fit the propeller with the raised writing facing forward, and tighten it. Keep people and hands out of its path from now on.
+9. First flight in calm wind with an experienced pilot. Take off in FBWA. *ArduPilot docs: [FBWA mode](https://ardupilot.org/plane/docs/fbwa-mode.html)*
+10. Run AutoTune once it flies well. *ArduPilot docs: [AutoTune](https://ardupilot.org/plane/docs/automatic-tuning-with-autotune.html)*
+
+The [nine tests before you fly](https://prateek-elec.github.io/will-it-hover/guide.html#test) are explained in the guide.
 
 ## Mistakes to avoid
 

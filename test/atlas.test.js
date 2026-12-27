@@ -47,8 +47,9 @@ test('low-throttle scaling predicts held-out bench points within 30 %', () => {
   }
   assert.ok(n >= 8);
 });
-test('X500 hover time is within 15 % of the figure Holybro publishes', () => {
-  const b = get('dev-500'), r = A.analyse(b, db); assert.ok(Math.abs(r.hover_min / b.published_hover_min - 1) < 0.15, r.hover_min.toFixed(1));
+test('hover time is within 15 % of the figures Holybro publishes', () => {
+  const L = builds.filter((b) => b.published_hover_min); assert.equal(L.length, 2);
+  for (const b of L) { const m = A.published(b, db).hover_min; assert.ok(Math.abs(m / b.published_hover_min - 1) < 0.15, `${b.id} ${m.toFixed(1)}`); }
 });
 test('bad combinations are caught', () => {
   const lr = get('longrange-7');
@@ -60,7 +61,7 @@ test('bad combinations are caught', () => {
   assert.equal(st(A.analyse(lr, db, { payload_g: 50000 }), 'hover'), 'fail');
 });
 test('an unknown spec is never reported as a pass', () => {
-  assert.equal(st(A.analyse(get('endurance-17'), db), 'motor-mount'), 'unknown');
+  assert.equal(st(A.analyse(get('longrange-7'), db, { parts: { motor: 'mn5008-340' } }), 'motor-mount'), 'unknown');
   assert.equal(st(A.analyse(get('agri-10l'), db), 'mtow'), 'unknown');
   assert.notEqual(A.analyse(get('agri-10l'), db).verdict, 'pass');
 });
@@ -81,7 +82,7 @@ test('every recommended part has a product link, and ArduPilot links only appear
   let n = 0;
   for (const b of builds) {
     for (const a of b.alternatives) assert.ok(url(a[2]), `${b.id}: ${a[0]}`);
-    const d = b.setup.flatMap((x) => A.docs(b, x)); n += d.length;
+    const d = b.setup.flatMap((x) => A.docs(b, x.text || x)); n += d.length;
     if (!/ardupilot/i.test(b.firmware)) assert.equal(d.length, 0, b.id); else assert.ok(d.length > 0, b.id);
     for (const q of d) assert.ok(q.url.startsWith(`https://ardupilot.org/${b.plane ? 'plane' : 'copter'}/docs/`), q.url);
   }

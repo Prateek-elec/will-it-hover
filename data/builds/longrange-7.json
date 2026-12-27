@@ -14,6 +14,7 @@
   "firmware": "Betaflight, INAV or ArduPilot",
   "motors": 4,
   "min_twr": 4,
+  "max_pack_g": 650,
   "avionics_w": 14,
   "payload_g": 0,
   "parts": {
@@ -35,25 +36,38 @@
     }
   ],
   "why": [
-    "7 inch props lift more per watt than 5 inch, so the same energy goes further.",
-    "3.5 pitch props draw 48.5 A at full throttle instead of 56.7 A with 4 pitch, which leaves the ESC more room.",
+    {
+      "text": "7 inch props lift more per watt than 5 inch, so the same energy goes further.",
+      "of": [
+        "motor",
+        "prop"
+      ]
+    },
+    {
+      "text": "3.5 pitch props draw 48.5 A at full throttle instead of 56.7 A with 4 pitch, which leaves the ESC more room.",
+      "of": [
+        "motor",
+        "prop",
+        "battery"
+      ]
+    },
     "GPS gives you a rescue mode if the video or radio link drops."
   ],
   "wiring": [
     [
-      "Battery 6S",
-      "4-in-1 ESC",
-      "XT60 lead, capacitor across the pads"
+      "Battery {cells}S",
+      "{esc_box}",
+      "{plug} lead{lead_fix}{esc_pdb}, capacitor across the pads"
     ],
     [
-      "4-in-1 ESC",
+      "{esc_box}",
       "4 motors",
       "3 phase wires each"
     ],
     [
-      "4-in-1 ESC",
+      "{esc_box}",
       "Flight controller",
-      "ESC harness: battery voltage, ground, M1-M4, current"
+      "{esc_harness}"
     ],
     [
       "Flight controller",
@@ -77,20 +91,45 @@
     ]
   ],
   "setup": [
+    "Build the arms and the bottom plate with the maker's drawing or manual. Put every screw in loosely first, then tighten them all. Leave the top plate off.",
+    "Screw on the motors. Check the screw length first: no screw may touch the copper windings.",
+    "{esc_fit}",
+    "{esc_power}",
+    "{fc_mount}",
+    "{esc_cable}",
+    "Connect the receiver, the GPS, the camera and the video transmitter. Fit the video antenna before you power it: without one the transmitter can burn out.",
+    "Close the frame with the top plate. Leave the propellers off.",
     "Before the first power-up, check for a short between battery + and - with a multimeter, then use a smoke stopper.",
-    "Remove the propellers for every bench step.",
-    "Set the ESC protocol to DSHOT300 and the motor pole count to 14, then turn on bidirectional DSHOT if your ESC firmware supports it.",
-    "Check motor order and direction in the Motors tab.",
-    "Set the receiver protocol to CRSF and confirm every channel moves the right way.",
-    "Set failsafe to Drop and test it: switch the radio off with props removed.",
-    "Calibrate voltage against a multimeter. Set the current scale from the ESC maker (400 for the SpeedyBee BLS 60A).",
-    "Hover for 30 seconds, land, and feel the motors. Too hot to hold means stop and check the tune, filters and props.",
-    "Wait for a solid GPS fix before arming. Test GPS Rescue or RTL high up and close to home before you rely on it."
+    {"fw": "Betaflight", "text": "Remove the propellers for every bench step. The next steps are for Betaflight. If you use ArduPilot, follow the setup steps of the 10 inch build from here on."},
+    {"fw": "ArduPilot", "text": "Remove the propellers for every bench step."},
+    {"fw": "ArduPilot", "text": "Load ArduCopter ({ap_board}) and bind the receiver to your radio. For ELRS or Crossfire, set its serial port first: SERIALx_PROTOCOL 23. Then calibrate accelerometer, compass and radio. Tilt the drone by hand: the horizon on the screen must follow."},
+    {"fw": "ArduPilot", "text": "Set up the switches on your radio: Stabilize, AltHold and Loiter on one, RTL or Land on another, and Motor Emergency Stop on a third. ArduPilot starts with all six flight modes on Stabilize, so no switch brings the drone back until you do this. Motor Emergency Stop cuts the motors at once, even in the air, so the drone falls: use it only in an emergency or on the ground. Move each switch and check the result on the screen."},
+    {"fw": "ArduPilot", "text": "{frame_type}"},
+    {"fw": "ArduPilot", "text": "In ArduPilot, open Mission Planner's Initial Parameter Setup and enter your prop size and {cells}S. It sets filters and battery scaling for the size."},
+    {"fw": "ArduPilot", "text": "With the propellers off, set the ESC protocol. DSHOT needs no calibration. With normal PWM, calibrate the ESCs first."},
+    {"fw": "ArduPilot", "text": "With the propellers still off, use Motor Test to confirm order and direction."},
+    {"fw": "ArduPilot", "text": "Set battery failsafes: warn first, then RTL or land. Test radio-loss failsafe with props removed."},
+    {"fw": "Betaflight", "text": "Set the ESC protocol to DSHOT300 and {poles}. {esc_firmware}"},
+    {"fw": "Betaflight", "text": "Put the drone on a level surface and calibrate the accelerometer in the Setup tab. Then tilt the drone by hand: the 3D model must tilt the same way. If it does not, correct the board alignment before you go on."},
+    {"fw": "Betaflight", "text": "Check motor order and direction in the Motors tab."},
+    {"fw": "Betaflight", "text": "Choose the receiver's serial port: in the Receiver tab in Betaflight 2026.12 or newer, or with Serial RX in the Ports tab in older Betaflight and in INAV. Bind the receiver to your radio; both need the same major ELRS version. Set the receiver protocol to CRSF and confirm every channel moves the right way."},
+    {"fw": "Betaflight", "text": "Turn on the GPS and choose its serial port, then check outdoors that it finds satellites."},
+    {"fw": "Betaflight", "text": "In the Modes tab, set one switch to Arm and one to Angle. Angle mode levels the drone when you let go of the stick, so make your first hover in it. Practise Acro, the mode for flips, in a simulator for 5 to 10 hours first."},
+    {"fw": "Betaflight", "text": "With the propellers off, set failsafe to Drop. Arm, raise the throttle a little, then switch the radio off: the motors must stop. This is only a bench test. If you leave it on Drop, the drone falls when the radio link is lost."},
+    "Calibrate voltage against a multimeter. {current_scale}",
+    "Stop here and do tests 1 to 5 of \"Test before you fly\" in the guide. The first flight is test 6.",
+    "Unplug the battery. Fit each propeller on a motor that turns its way, with the raised writing facing up. Tighten the nut or the screws.",
+    {"fw": "Betaflight", "text": "Hover for 30 seconds, land, and feel the motors. Too hot to hold means stop and check the tune, filters and props."},
+    {"fw": "ArduPilot", "text": "First flight in Stabilize, then AltHold, then Loiter. Check vibration in the log before any automatic mission."},
+    {"fw": "ArduPilot", "text": "Set up the harmonic notch filter from your first log. When the drone flies steadily in AltHold, run AutoTune in calm air. Then read the log again."},
+    {"fw": "Betaflight", "text": "Wait for a solid GPS fix before arming. Put GPS Rescue or RTL on a switch. In Betaflight, set the GPS Rescue hover throttle first. Test it high up and close to home, and flip the switch back if anything looks wrong. Never test it by turning the radio off in flight: when the link returns, the drone can disarm and fall. When it works every time, set the radio failsafe to use it: Stage 2 GPS Rescue in Betaflight, RTH in INAV or RTL in ArduPilot. In Betaflight, also set the Stage 1 throttle to about hover, not zero, or the drone can fall before the rescue starts."}
   ],
   "mistakes": [
     "Going out until the battery is half empty. A headwind home costs more, so turn around earlier.",
     "Using a Li-ion pack and full throttle together. Select the Li-ion pack in the calculator and watch the battery check.",
-    "Mounting the GPS beside the video transmitter. It loses satellites."
+    "Mounting the GPS beside the video transmitter. It loses satellites.",
+    "Buying goggles last. Camera, video transmitter and goggles must be the same system, so choose the goggles first. Set a video power and channel that are legal where you live.",
+    "Flying where you cannot see the drone. In many countries this needs special permission, even with GPS and a strong radio. With goggles on, you usually need a helper beside you who watches the drone. Check your local rule first."
   ],
   "alternatives": [
     [
