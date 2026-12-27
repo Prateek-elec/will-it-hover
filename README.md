@@ -62,6 +62,7 @@ The insides show a typical layout for each kind of part, not a teardown of the e
 - **You can open every part.** Click a motor, ESC, battery or GPS. It flies out, opens up, and the site explains what it is, how it works, why this build uses it and how it fails. It can read the explanation aloud.
 - **You can fly it.** Press Fly and race any aircraft around eight gates, in chase view or pilot view.
 - **It helps you choose.** The [guide](https://prateek-elec.github.io/drone-build-atlas/guide.html) covers motor size, KV, battery types, C rating, ESCs and flight controllers, with live tools. [What's new](https://prateek-elec.github.io/drone-build-atlas/news.html) lists firmware, battery and rule changes, each with a date and a source.
+- **You can ask.** Stuck on a motor or battery? Post it in the [forum](https://github.com/Prateek-elec/drone-build-atlas/discussions).
 - **You can take it apart.** Every aircraft opens up in 3D with its real part names. Fly it, spin it, or line up all ten at true scale.
 - **You can swap parts.** Change the battery, motor or payload in the builder and see what breaks. Then share the link.
 - **It's open data.** Parts and builds are plain JSON. No affiliate links or paid placements.
