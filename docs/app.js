@@ -19,7 +19,7 @@
   $('#rail').innerHTML = builds.map((b) => `<button data-id="${b.id}" style="--k:${HUE[b.id]}">${mini(b)}<span>${esc(b.short)}</span></button>`).join('');
   const pick = (id) => { cur = builds.find((b) => b.id === id) || cur; const had = Object.keys(over.parts).length; if (had && stage) stage.rebuild(cur, {}); over = { parts: {} }; setFleet(false, true); save(); render(); };
   $('#rail').onclick = (e) => { const t = e.target.closest('button'); if (t) go(t.dataset.id); };
-  function go(id) { closePart(true); setFly(false); if (stage && Object.keys(over.parts).length) stage.rebuild(cur, {}); pick(id); if (stage) stage.select(cur.id); }
+  function go(id) { if (id !== cur.id && !shot) wipe(HUE[id]); closePart(true); setFly(false); if (stage && Object.keys(over.parts).length) stage.rebuild(cur, {}); pick(id); if (stage) stage.select(cur.id); }
   function setFleet(on, quiet) { fleet = on; $('#stage').classList.toggle('fleet', on); press('#t-fleet', on); if (stage && !quiet) stage.fleet(on); }
   const press = (s, on) => $(s).setAttribute('aria-pressed', on);
   const setExplode = (on) => { exploded = on; press('#t-explode', on); $('#t-explode').textContent = on ? 'Put together' : 'Take it apart'; if (stage) { stage.explode(on); shift(); } };
@@ -165,10 +165,21 @@
     svg.onpointermove = (e) => { const r = svg.getBoundingClientRect(), x = Math.max(44, Math.min(524, (e.clientX - r.left) / r.width * 540)), g = (x - 44) / 480 * svg.dataset.max, m = A.analyse(cur, db, { parts: over.parts, payload_g: g }).hover_min, l = svg.querySelector('.cross'), t = svg.querySelector('.tip'); l.setAttribute('x1', x); l.setAttribute('x2', x); t.setAttribute('x', x > 380 ? x - 8 : x + 8); t.setAttribute('text-anchor', x > 380 ? 'end' : 'start'); t.textContent = `${kg(g)}: ${m ? m.toFixed(1) + ' min' : 'cannot hover'}`; };
   }
 
+  // The build crosses the page as you scroll, with its parts list moving behind it.
+  let flyKey = '';
+  function flyby(r) {
+    const c = r && r.config, names = c ? [c.motor, c.prop, c.battery, c.esc, c.fc, c.frame].filter(Boolean).map((p) => p.name) : [cur.kit.name, ...(cur.headline || []).map((n) => n[0] + ' ' + n[1])], key = cur.id + names.join(); if (key === flyKey) return; flyKey = key;
+    const d = D.dims(cur, db) || { w: 1000, h: 1110, plane: true }, s = Math.max(d.w, d.h) * 1.04, blades = (d.pts || []).map((p) => { const q = d.prop / 2, w = q * .17; return `<g transform="translate(${p[0].toFixed(1)} ${p[1].toFixed(1)})"><path class="bl" d="M0 0Q${w} ${-q * .5} ${w * .3} ${-q}L${-w * .5} ${-q}Q${-w} ${-q * .4} 0 0Q${-w} ${q * .5} ${-w * .3} ${q}L${w * .5} ${q}Q${w} ${q * .4} 0 0Z"/></g>`; }).join('');
+    $('#flyby').innerHTML = `<p>${names.map((n) => `<span>${esc(n)}</span>`).join('')}</p><div class="jet"><svg viewBox="${-s / 2} ${-s / 2} ${s} ${s}">${D.shape(d)}${blades}</svg></div>`;
+  }
+  function wipe(hue) { const w = $('#wipe'); w.style.setProperty('--w', hue); w.classList.remove('go'); void w.offsetWidth; w.classList.add('go'); }
+  // Every part as a block, sized by its share of the takeoff weight.
+  const blocks = (r) => `<div class="blocks" role="img" aria-label="Share of takeoff weight. The table below has the same numbers.">${r.lines.filter((l) => l.total).sort((a, b) => b.total - a.total).map((l) => { const p = l.total / r.auw_g * 100; return `<div style="flex-grow:${l.total.toFixed(1)}" title="${esc(l.label)}: ${Math.round(l.total)} g">${p >= 8 ? `<b>${Math.round(p)}%</b><span>${esc(l.label)}</span>` : ''}</div>`; }).join('')}</div>`;
+
   function render(focus) {
     document.querySelectorAll('#rail button').forEach((c) => { const on = c.dataset.id === cur.id; c.setAttribute('aria-pressed', on); if (on && !focus) { const R = $('#rail'); R.scrollTo({ left: c.offsetLeft - R.clientWidth / 2 + c.offsetWidth / 2, behavior: 'smooth' }); } });
     const b = cur, changed = Object.keys(over.parts).length > 0, R0 = b.kind === 'parts' && A.analyse(b, db, over);
-    document.documentElement.style.setProperty('--c', HUE[b.id]); $('meta[name=theme-color]').content = HUE[b.id]; if (!stage && !$('#flat').hidden) flat();
+    document.documentElement.style.setProperty('--c', HUE[b.id]); document.documentElement.style.setProperty('--hue', HUE[b.id]); flyby(R0); $('meta[name=theme-color]').content = HUE[b.id]; if (!stage && !$('#flat').hidden) flat();
     const pf = changed ? ['Your version', 'You changed parts, so this exact combination is calculated only.'] : proof[b.proof];
     const nums = R0 ? [[kg(R0.auw_g), 'ready to fly'], [mins(R0.hover_min), 'hover'], [R0.twr.toFixed(1) + ':1', 'thrust-to-weight']] : (b.headline || []);
     const T = $('#title'), html = `<h1>${esc(b.name)}</h1><p>${esc(b.tagline)}.</p><ul class="big">${nums.map((n) => `<li><b>${esc(n[0])}</b><span>${esc(n[1])}</span></li>`).join('')}</ul><div class="proof">${esc(pf[0])}</div>`;
@@ -189,7 +200,7 @@
         <div class="field"><label for="pay">Payload</label><div><input type="range" id="pay" min="0" max="${maxPay(b)}" step="${maxPay(b) / 100}" value="${c.payload}"><output for="pay">${kg(c.payload)}</output></div></div>
         <h3 style="margin-top:36px">Hover minutes against payload</h3>${chart(r)}</div>
       <div><h3>Will it work together?</h3><ul class="checks">${r.checks.map((k) => `<li>${icon(k.status)}<span class="st ${k.status}">${WORD[k.status]}</span><span>${esc(k.title)}<small>${esc(k.detail)}</small></span></li>`).join('')}</ul></div></div>
-      <div class="block"><h2>Where the weight goes</h2><div class="scroll"><table><thead><tr><th>Part</th><th class="n">Qty</th><th>Weight</th></tr></thead><tbody>${r.lines.map((l) => `<tr><td>${link(l.label, l.link)}${l.estimate ? ' <small>(estimated)</small>' : ''}</td><td class="n">${l.qty}</td><td><div class="bar"><i style="width:${(l.total / heavy * 62).toFixed(1)}%"></i><span>${l.total ? Math.round(l.total) + ' g' : 'included'}</span></div></td></tr>`).join('')}</tbody><tfoot><tr><td>Takeoff weight</td><td></td><td>${Math.round(r.auw_g)} g</td></tr></tfoot></table></div></div>
+      <div class="block band"><h2>Where the weight goes</h2>${blocks(r)}<div class="scroll"><table><thead><tr><th>Part</th><th class="n">Qty</th><th>Weight</th></tr></thead><tbody>${r.lines.map((l) => `<tr><td>${link(l.label, l.link)}${l.estimate ? ' <small>(estimated)</small>' : ''}</td><td class="n">${l.qty}</td><td><div class="bar"><i style="width:${(l.total / heavy * 62).toFixed(1)}%"></i><span>${l.total ? Math.round(l.total) + ' g' : 'included'}</span></div></td></tr>`).join('')}</tbody><tfoot><tr><td>Takeoff weight</td><td></td><td>${Math.round(r.auw_g)} g</td></tr></tfoot></table></div></div>
       <div class="block"><h2>How it connects</h2><p class="key"><span><i class="p"></i>Main power</span><span><i></i>Signal and low power</span></p><div class="scroll">${D.wiring(b.wiring)}</div><details><summary>Every connection as a list</summary><ul>${b.wiring.map((w) => `<li><b>${esc(w[0])}</b> to <b>${esc(w[1])}</b>: ${esc(w[2])}</li>`).join('')}</ul></details></div>`;
       const used = [c.frame, c.motor, c.esc, c.fc, c.battery].filter(Boolean);
       sources = used.flatMap((p) => p.sources);
@@ -239,9 +250,11 @@
   }
 
   const best = Math.max(...builds.map((b) => b.kind === 'parts' ? A.analyse(b, db).hover_min : 0));
+  $('#wall').innerHTML = builds.map((b) => `<a href="#build=${b.id}" data-id="${b.id}" style="background:${HUE[b.id]}"><img src="assets/renders/${b.id}-art.jpg" width="1100" height="550" loading="lazy" alt=""><b>${esc(b.name)}</b><span>${esc(b.weight_label || 'Really flown')}</span></a>`).join('');
+  $('#wall').onclick = (e) => { const t = e.target.closest('a'); if (t) { e.preventDefault(); go(t.dataset.id); scrollTo({ top: 0 }); } };
   $('#cmp').innerHTML = '<thead><tr><th>Build</th><th>Hover time</th><th class="n">Weight</th><th class="n">Thrust-to-weight</th><th>Level</th><th>Proof</th></tr></thead><tbody>' + builds.map((b) => {
     const r = b.kind === 'parts' && A.analyse(b, db);
-    return `<tr data-id="${b.id}"><td><a href="#build=${b.id}">${esc(b.name)}</a></td><td>${r ? `<div class="bar" style="--k:#c9d0d6"><i style="width:${(r.hover_min / best * 70).toFixed(1)}%"></i><span>${Math.round(r.hover_min)} min</span></div>` : 'See build'}</td><td class="n">${esc(b.weight_label || 'Not recorded')}</td><td class="n">${r ? r.twr.toFixed(1) + ':1' : '-'}</td><td>${esc(b.level)}</td><td>${esc(proof[b.proof][0])}</td></tr>`;
+    return `<tr data-id="${b.id}"><td><a href="#build=${b.id}">${esc(b.name)}</a></td><td>${r ? `<div class="bar" style="--k:${HUE[b.id]}"><i style="width:${(r.hover_min / best * 70).toFixed(1)}%"></i><span>${Math.round(r.hover_min)} min</span></div>` : 'See build'}</td><td class="n">${esc(b.weight_label || 'Not recorded')}</td><td class="n">${r ? r.twr.toFixed(1) + ':1' : '-'}</td><td>${esc(b.level)}</td><td>${esc(proof[b.proof][0])}</td></tr>`;
   }).join('') + '</tbody>';
   $('#cmp').onclick = (e) => { const t = e.target.closest('tr[data-id]'); if (t) { e.preventDefault(); go(t.dataset.id); scrollTo({ top: 0 }); } };
   const v = builds.find((b) => b.published_hover_min), vr = A.analyse(v, db);

@@ -5,7 +5,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   const f = (n) => Math.round(n * 10) / 10;
   function dims(b, db) {
-    if (b.plane) return b.size_mm ? { w: b.size_mm, h: 1110, plane: true } : null;
+    if (b.plane) return b.size_mm ? { w: b.size_mm, h: 1110, plane: true, vtol: !!b.vtol } : null;
     let wb = b.size_mm, prop = b.prop_mm;
     if (b.parts) {
       const fr = db.frames.find((x) => x.id === b.parts.frame), m = db.motors.find((x) => x.id === b.parts.motor);
@@ -20,7 +20,7 @@
     if (d.plane) {
       const w = d.w / 2, h = d.h / 2;
       return `<path class="body" d="M${-w} ${-h * .22} L${-60} ${-h * .3} L-60 ${-h * .75} Q0 ${-h * 1.15} 60 ${-h * .75} L60 ${-h * .3} L${w} ${-h * .22} L${w} ${h * .02} L60 ${h * .08} L30 ${h * .72} L210 ${h * .8} L210 ${h} L-210 ${h} L-210 ${h * .8} L-30 ${h * .72} L-60 ${h * .08} L${-w} ${h * .02}Z"/>` +
-        [[-300, -h * .36], [300, -h * .36], [0, h * .42]].map((p) => `<circle class="prop" cx="${p[0]}" cy="${f(p[1])}" r="127"/>`).join('');
+        (d.vtol ? [[-300, -h * .36], [300, -h * .36], [0, h * .42]] : [[0, -h * .93]]).map((p) => `<circle class="prop" cx="${p[0]}" cy="${f(p[1])}" r="127"/>`).join('');
     }
     const arm = Math.max(5, d.r * .07), hub = d.r * .28;
     return d.pts.map((p) => `<line class="arm" x1="0" y1="0" x2="${f(p[0])}" y2="${f(p[1])}" stroke-width="${f(arm)}"/>`).join('') +

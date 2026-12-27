@@ -19,6 +19,7 @@
   <div class="pins" id="pins"></div><div class="tip" id="tip" aria-hidden="true"></div>
   <p class="hint" id="hint">Drag to turn it. Click any part to learn it.</p>
   <div class="zoom"><button id="z-in" aria-label="Zoom in">+</button><button id="z-out" aria-label="Zoom out">−</button></div>
+  <div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="hud" id="hud" aria-label="Flight display" hidden></div>
   <div class="strip" id="strip" role="group" aria-label="Choose a part to learn about"></div>
   <div class="ptools"><button id="p-back">Back to the drone</button><button id="p-open" aria-pressed="true">Close it up</button></div>
@@ -26,10 +27,11 @@
   <div class="tools"><button id="t-explode" aria-pressed="false">Take it apart</button><button id="t-fly" aria-pressed="false">Fly</button><button id="t-fleet" aria-pressed="false">Show all</button></div>
   <div class="rail" id="rail" role="group" aria-label="Choose a build"></div>
 </section>
+<div class="flyby" id="flyby" aria-hidden="true"></div>
 <nav class="route" id="route" aria-label="Sections"></nav>
 <main>
 <section id="build"></section>
-<section id="compare"><h2>All ten, side by side</h2><div class="scroll"><table id="cmp"></table></div></section>
+<section id="compare"><h2>Pick your machine</h2><div class="wall" id="wall"></div><h3 class="race-h">Who hovers longest?</h3><div class="scroll"><table id="cmp"></table></div></section>
 <section id="method"><h2>How the numbers are made</h2>
   <div class="cols">
   <div><h3>Thrust and power</h3><p>Taken from the motor maker's or seller's bench-test table for that exact motor and propeller, then interpolated. If hover needs less thrust than the lowest test point, we scale down with an exponent of 1.3 and say so.</p></div>
@@ -41,6 +43,7 @@
   </div>
   <p class="safety"><strong>Before you build:</strong> these are planning figures, not a safety approval. LiPo packs can burn and propellers cut. Remove propellers for bench work, check every spec with the seller, and follow the drone law where you live.</p>
 </section>
+<section class="end"><h2>Built one? Stuck on one?</h2><p>Show your build, ask about a part, or post your real flight time.</p><p class="acts"><a class="act" href="https://github.com/Prateek-elec/drone-build-atlas/discussions">Open the forum</a><a class="act alt" href="guide.html">How to choose parts</a></p></section>
 </main>
 <footer><span>MIT licensed. No affiliate links or paid placements.</span> <a href="https://github.com/Prateek-elec/drone-build-atlas/issues/new/choose">Report a wrong spec or add your build</a></footer>
 <script src="core.js"></script><script src="draw.js"></script><script src="data.js"></script><script src="explain.js"></script><script src="graphics.js"></script><script src="flight.js"></script><script src="app.js"></script>

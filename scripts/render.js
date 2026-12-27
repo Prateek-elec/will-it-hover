@@ -14,4 +14,4 @@ http.createServer((q, s) => {
   const file = name === '/' ? path.join(__dirname, 'render.html') : path.join(DOCS, path.normalize(name));
   if (name !== '/' && !file.startsWith(DOCS + path.sep) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'content-type': TYPE[path.extname(file)] || 'application/octet-stream' }); fs.createReadStream(file).pipe(s);
-}).listen(PORT, '127.0.0.1', () => console.log(`Open http://127.0.0.1:${PORT}/?still, then ?parts and ?social, and wait each time for "Done". Stop with Ctrl+C.`));
+}).listen(PORT, '127.0.0.1', () => console.log(`Open http://127.0.0.1:${PORT}/?still, then ?wall, ?parts and ?social, and wait each time for "Done". Stop with Ctrl+C.`));
