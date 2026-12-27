@@ -21,3 +21,26 @@ test('shopping totals count missing prices and the CSV is safe', () => {
   const L = [{ label: 'Motor', qty: 4 }, { label: '=HACK("x")', qty: 1, link: 'https://a.b' }]; assert.deepEqual(P.total(L, { Motor: 10.5 }), { sum: 42, priced: 1, of: 2 });
   const c = P.csv(L, { Motor: 10.5 }, '$'); assert.match(c, /"Motor","4","10.5","42",""/); assert.match(c, /"'=HACK\(""x""\)"/);
 });
+
+test('the builder always reaches a working aircraft by taking the top suggestion', () => {
+  for (const j of P.JOBS) {
+    const b = builds.find((x) => x.id === j.base), goal = { payload_g: j.payload || 0, minutes: j.minutes, want: j.want }; let picks = {};
+    for (const s of P.STEPS) {
+      if (s === 'fc' && !P.needsFc(b, db.escs.find((e) => e.id === picks.esc))) continue;
+      const L = P.suggest(A, b, db, builds, picks, goal, s); assert.ok(L.length && !L[0].blocked, `${j.id} ${s}`); for (const q of L.filter((x) => x.blocked)) assert.ok(q.blocked.length > 10); picks = P.put(picks, s, L[0].id);
+    }
+    const r = A.analyse(b, db, { parts: { fc: null, ...picks }, payload_g: goal.payload_g }); assert.notEqual(r.verdict, 'fail', j.id); assert.ok(r.hover_min >= j.minutes * .8, `${j.id} hovers ${r.hover_min}`);
+  }
+});
+test('what the visitor puts first changes the result the right way', () => {
+  const b = builds.find((x) => x.id === 'longrange-7'), run = (want) => P.complete(A, b, db, builds, {}, { payload_g: 0, minutes: 5, want }).r, t = run('time'), p = run('thrust'), l = run('light');
+  assert.ok(t.hover_min >= p.hover_min && t.hover_min >= l.hover_min); assert.ok(p.twr >= t.twr); assert.ok(l.auw_g <= t.auw_g);
+});
+test('another cell count scales thrust and current, and says so', () => {
+  for (const b of parts) { const r = A.analyse(b, db); assert.equal(r.bench_cells, r.config.battery.cells, b.id); assert.ok(!r.checks.some((c) => c.id === 'bench'), b.id); }
+  const b = builds.find((x) => x.id === 'longrange-7'), six = A.analyse(b, db), four = A.analyse(b, db, { parts: { battery: 'hrb-4s-5000' } }); near(four.max_motor_a / six.max_motor_a, 4 / 9, 1e-6); near(four.twr * four.auw_g / (six.twr * six.auw_g), 4 / 9, 1e-6);
+  assert.equal(four.checks.find((c) => c.id === 'bench').status, 'warn'); assert.ok(Math.abs(four.hover.current * 4 / (four.hover.power / 3.9) - 1) < .1);
+});
+test('a 4-in-1 ESC without a controller on it needs one', () => {
+  const b = builds.find((x) => x.id === 'cine-35'), id = db.escs.find((e) => e.type === '4in1' && !e.includes_fc).id; assert.equal(A.analyse(b, db, { parts: { esc: id } }).checks.find((c) => c.id === 'fc').status, 'fail'); assert.ok(!A.analyse(b, db).checks.some((c) => c.id === 'fc'));
+});

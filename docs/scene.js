@@ -80,7 +80,9 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = std(0xffffff, 0.05, 0.45, { map: t }), u = t.clone(); u.center.set(.5, .5); u.rotation = Math.PI; m.userData.top = std(0xffffff, 0.05, 0.45, { map: u }); return m;
   }
   const P = kit({ M, mesh, box, cyl, tube, std, plate, prop, label });
-  const packDims = (b) => (PACK[b.id] || (b.cells > 1 ? [105, 36, 34] : [60, 14, 12])).map((v) => v * MM);
+  // Sizes not in the tables above are worked out: a motor from its stator size, a pack from its weight.
+  const canOf = (m) => { if (CAN[m.id]) return CAN[m.id]; const q = /(?:^|\D)([1-8]\d)(\d\d)(\.5)?(?!\d)/.exec(m.name); return q ? [+q[1] + 6, +q[2] + 12] : [28, 20]; };
+  const packDims = (b) => (PACK[b.id] || (b.weight_g && b.cells > 1 ? ((s) => [s * 2.6, s * 1.05, s * .95])(Math.cbrt(b.weight_g / 2.1 / 2.6) * 10) : b.cells > 1 ? [105, 36, 34] : [60, 14, 12])).map((v) => v * MM);
   const packLabel = (b, accent) => label(b.mah ? `${b.cells}S ${b.mah}` : `${b.cells}S LiPo`, b.mah ? 'mAh' + (b.c > 0 ? '  ' + b.c + 'C' : '') : `${(b.cells * 3.7).toFixed(1)} V`, accent);
   function battery(b, accent) { const [l, w, h] = packDims(b), g = P.battery(l, w, h, b.cells, packLabel(b, accent), b.id !== 'tattu-12s-16000'); g.userData.h = h; g.userData.l = l; return g; }
 
@@ -91,7 +93,7 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
   // One part, enlarged and ready to open. Scaled so its closed radius is 1.
   function closeUp(b, parts, kind) {
     const c = b.kind === 'parts' ? window.Atlas.resolve(b, db, { parts }) : null, C = new THREE.Color(COLORS[b.id]).multiplyScalar(.9), n = b.motors || 4;
-    if (c) c.can = CAN[c.motor.id] || [28, 20];
+    if (c) c.can = canOf(c.motor);
     const bat = c ? c.battery : { cells: b.cells || 1, mah: b.plane ? 0 : 580, c: 0 }, dims = packDims(bat), m = Math.max(...dims) / 3;
     const ctx = { c, C, n, half: halfWing, vtol: !!b.vtol, info: b.plane ? { d: 10, blades: 2, pitch: 6, carbon: true } : propInfo(c), cells: bat.cells, dims: dims.map((v) => v / m), side: packLabel(bat, COLORS[b.id]), boxed: b.plane || !c || !c.fc || c.fc.id === 'pixhawk-6c', tubes: c && c.esc.type !== '4in1', whoop: !c, ducted: !c || c.frame.ducted, PRr: c ? c.prop.diameter_in * 25.4 / c.frame.wheelbase_mm : .5575 };
     const L = P.LAB[kind === 'esc' && c && c.esc.type !== '4in1' ? 'escSingle' : kind](ctx), g = new THREE.Group(), inner = new THREE.Group(), box3 = new THREE.Box3(), size = new THREE.Vector3();
@@ -110,7 +112,7 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
     if (b.plane) { plane(b, G, add, props, C); return finish(); }
     const A = window.Atlas, c = b.kind === 'parts' ? A.resolve(b, db, { parts }) : null, n = b.motors;
     const wb = (c ? c.frame.wheelbase_mm : b.size_mm) * MM, R = wb / 2, PR = (c ? c.prop.diameter_in * 25.4 : b.prop_mm) * MM / 2;
-    const can = c ? (CAN[c.motor.id] || [28, 20]) : [14, 12], md = can[0] * MM, mh = can[1] * MM, tubeFrame = c && c.esc.type !== '4in1', agri = n === 6, ducted = !c || c.frame.ducted;
+    const can = c ? canOf(c.motor) : [14, 12], md = can[0] * MM, mh = can[1] * MM, tubeFrame = c && c.esc.type !== '4in1', agri = n === 6, ducted = !c || c.frame.ducted;
     const big = tubeFrame, arm = agri ? .16 : big ? .08 : Math.max(.045, R * .062), th = big ? .02 : c ? .055 : .022;
     const ang = (i) => i * 2 * Math.PI / n + (n === 4 ? Math.PI / 4 : Math.PI / 6);
     const base = new THREE.Group(), hub = agri ? 2.1 : big ? .75 : c ? Math.max(.22, R * .24) : .15;
@@ -187,7 +189,10 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
   builds.forEach((b) => { const g = make(b), r = g.userData.r; X += r; g.position.x = g.userData.home = X; g.userData.label = `${b.name}   ${b.plane ? 'about ' + (b.vtol ? 1200 : 1000) + ' mm wingspan' : g.userData.size + ' mm motor to motor'}`; X += r + Math.max(.7, r * .55); place(g); scene.add(g); items[b.id] = g; });
   const total = X;
   function place(g) { g.userData.y0 = -g.userData.min; g.position.y = g.userData.y0; g.traverse((o) => { o.userData.id = g.userData.id; }); g.userData.pieces.forEach((p) => p.o.traverse((o) => { o.userData.kind = p.kind; })); g.userData.props.forEach((p) => p.traverse((o) => { o.userData.kind = 'prop'; })); }
-  function rebuild(b, parts) { parts0[b.id] = parts; const old = items[b.id], g = make(b, parts); g.position.x = g.userData.home = old.userData.home; g.userData.label = old.userData.label; place(g); scene.remove(old); old.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); scene.add(g); items[b.id] = g; }
+  function rebuild(b, parts) { parts0[b.id] = parts; const old = items[b.id], g = make(b, parts); g.position.x = g.userData.home = old.userData.home; g.userData.label = old.userData.label; place(g); scene.remove(old); old.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); scene.add(g); items[b.id] = g; if (todo && todo.it === old) todo = null; if (S.ghost && b.id === S.id) paint(); }
+  // Builder: parts not chosen yet are drawn as a glowing blueprint. Their solid meshes move to a layer the camera does not see.
+  function paint() { const it = items[S.id]; it.userData.pieces.forEach((p) => { const on = !S.ghost || S.ghost.has(p.kind); p.o.traverse((o) => { if (o.isMesh) o.layers.set(on ? 0 : 1); else if (o.isLineSegments) o.visible = !on; }); }); if (S.ghost) wires(S.id); }
+  function ghost(set, pop) { const was = S.ghost; S.ghost = set ? new Set(set) : null; S.cool = !!set; if (!set && !was) return; paint(); if (pop && !calm) items[S.id].userData.pieces.forEach((p, i) => { if (pop === true || pop.includes(p.kind)) { p.k = 1.1 + (i % 4) * .12; p.v = 0; } }); }
 
   // Downwash particles for fly mode.
   const NP = 420, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3), seed = Array.from({ length: NP }, () => [Math.random(), Math.random(), Math.random()]); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
@@ -203,10 +208,10 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
     }` })); beam.rotation.x = -Math.PI / 2; beam.visible = false; beam.frustumCulled = false; scene.add(beam);
   // Edge lines are worked out a few parts per frame, ahead of time, so scrolling never stutters.
   let todo = null;
-  function wires(id) { const it = items[id]; if (!it || it.userData.wires || todo && todo.it === it) return; const list = []; it.traverse((o) => { if (o.isMesh && o.geometry.type !== 'RingGeometry') list.push(o); }); todo = { it, list, out: [] }; }
+  function wires(id) { const it = items[id]; if (!it || it.userData.wires || todo && todo.it === it) return; const list = []; it.userData.pieces.forEach((p) => p.o.traverse((o) => { o.userData.kind = o.userData.kind || p.kind; })); it.traverse((o) => { if (o.isMesh && o.geometry.type !== 'RingGeometry') list.push(o); }); todo = { it, list, out: [] }; }
   function wireStep() {
-    if (!todo) return; const end = performance.now() + 4;
-    while (todo.list.length && performance.now() < end) { const o = todo.list.pop(), w = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 34), wireMat); w.raycast = () => {}; w.visible = false; o.add(w); todo.out.push(w); }
+    if (!todo) return; const end = performance.now() + (S.ghost ? 9 : 4);
+    while (todo.list.length && performance.now() < end) { const o = todo.list.pop(), w = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 34), wireMat); w.raycast = () => {}; w.visible = !!S.ghost && todo.it === items[S.id] && !S.ghost.has(o.userData.kind); o.add(w); todo.out.push(w); }
     if (!todo.list.length) { todo.it.userData.wires = todo.out; todo.it.userData.wireOn = false; todo = null; }
   }
 
@@ -277,7 +282,7 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
       g3.rotation.set(f * (.04 * Math.sin(clock * 1.3) + (pl ? pilot.pitch : 0)) - ld * .3 - (me ? S.rise * .35 : 0), S.face * 2.75 + (pl ? wrap(pilot.yaw) * f : 0) + ld * .7, f * (.05 * Math.sin(clock * .9 + 1) + (pl ? pilot.roll : 0)) + ld * .22);
       u.props.forEach((p) => { const q = p.userData; const da = dt * q.dir * (me ? .5 + Math.max(f, Math.min(1, S.land * 1.6), Math.min(1, S.rise * 5)) * 46 : .5); q.spin.rotation.y += da; if (q.bell) q.bell.rotation.y += da; const bl = me ? Math.max(f, Math.min(1, S.land * 1.6), Math.min(1, S.rise * 5)) : 0; q.blur.material.opacity = bl * .3; q.blade.transparent = true; q.blade.opacity = lerp(q.base, .3, bl); });
     }
-    { const it = items[S.id], u = it.userData, on = S.scan > .002 && S.mode === 'build' && !S.part, y = lerp(u.h * 1.12 + .02 * u.r, .001 * u.r, S.scan); if (on) wires(S.id); wireStep(); cut.constant = on ? y : 1e6; wireMat.uniforms.y.value = y; wireMat.uniforms.r.value = u.r; if (u.wires && u.wireOn !== on) { u.wireOn = on; u.wires.forEach((w) => { w.visible = on; }); } beam.visible = on && S.scan < .985; beam.position.set(it.position.x, y, 0); beam.scale.setScalar(u.r * 1.25); }
+    { const it = items[S.id], u = it.userData, on = S.scan > .002 && S.mode === 'build' && !S.part, y = lerp(u.h * 1.12 + .02 * u.r, .001 * u.r, S.scan); if (on) wires(S.id); wireStep(); cut.constant = on ? y : 1e6; wireMat.uniforms.y.value = S.ghost ? -1e6 : y; wireMat.uniforms.r.value = u.r; if (u.wires && u.wireOn !== on) { u.wireOn = on; u.wires.forEach((w) => { w.visible = on; }); } beam.visible = on && S.scan < .985; beam.position.set(it.position.x, y, 0); beam.scale.setScalar(u.r * 1.25); }
     for (const q of labs) {
       spring(q, 'k', 'v', q.kT, dt, 48, 11.5); const k = Math.max(0, q.k), here = q === labs.at(-1), o = here ? Math.max(0, S.open) : 0; q.g.visible = k > .01;
       q.g.position.lerpVectors(q.kT ? q.from : V.copy(q.to).setX(q.to.x - q.R * 2.6), q.to, Math.min(1.2, k)); q.g.scale.setScalar(Math.max(.001, k * q.R)); q.g.rotation.y = calm ? 0 : (1 - k) * 2.4;
@@ -315,6 +320,6 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
   let after = null;
   function loop() { if (running || !visible || still || manual) return; running = true; last = performance.now(); const tick = (n) => { if (!visible || document.hidden) { running = false; return; } if (hoverDue && !drag) { hoverAt(hoverDue); hoverDue = null; } pace(n - last); frame(n); if (after) after(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
-  return { wires, intro: () => { if (calm) return; S.explode = 1; S.night = 1; S.land = 0; items[S.id].userData.pieces.forEach((p, i) => { p.k = 1.5 + (i % 5) * .25; p.v = 0; }); }, select, rebuild, callouts, part, anchors, zoom, kinds: (id) => [...new Set(items[id].userData.pieces.map((p) => p.kind))], open: (on) => { S.openT = on ? 1 : 0; }, sub: (i) => { S.sub = i; }, resize, frame, state: S, start: (cb) => { after = cb; loop(); }, fleet: (on) => { if (!on && quality < 1) { quality = 1; seen = slow = 0; resize(); } S.mode = on ? 'fleet' : 'build'; fly(); }, explode: (on) => { S.explodeT = on ? 1 : 0; }, flight: (on, o) => { if (on) { if (S.fly < .05) { flyReset(o); S.cy = 0; } } else { S.fpvT = 0; stick.t = stick.y = stick.p = stick.r = 0; } S.flyT = on ? 1 : 0; }, pilot, stick, calm, fpv: () => (S.fpvT = S.fpvT ? 0 : 1),
+  return { ghost, wires, intro: () => { if (calm) return; S.explode = 1; S.night = 1; S.land = 0; items[S.id].userData.pieces.forEach((p, i) => { p.k = 1.5 + (i % 5) * .25; p.v = 0; }); }, select, rebuild, callouts, part, anchors, zoom, kinds: (id) => [...new Set(items[id].userData.pieces.map((p) => p.kind))], open: (on) => { S.openT = on ? 1 : 0; }, sub: (i) => { S.sub = i; }, resize, frame, state: S, start: (cb) => { after = cb; loop(); }, fleet: (on) => { if (!on && quality < 1) { quality = 1; seen = slow = 0; resize(); } S.mode = on ? 'fleet' : 'build'; fly(); }, explode: (on) => { S.explodeT = on ? 1 : 0; }, flight: (on, o) => { if (on) { if (S.fly < .05) { flyReset(o); S.cy = 0; } } else { S.fpvT = 0; stick.t = stick.y = stick.p = stick.r = 0; } S.flyT = on ? 1 : 0; }, pilot, stick, calm, fpv: () => (S.fpvT = S.fpvT ? 0 : 1),
     passed: () => { const p = passed; passed = -1; return p; }, marker: () => { const u = items[S.id].userData, q = gateAt(pilot.next); V.set(u.home + q.x * u.r, q.y * u.r, q.z * u.r).applyMatrix4(cam.matrixWorldInverse); const behind = V.z > 0; V.applyMatrix4(cam.projectionMatrix); return { x: behind ? -V.x : V.x, y: behind ? -V.y : V.y, behind }; }, metres: () => items[S.id].userData.r * .1, project: (id) => { const u = items[id]; V.set(u.position.x, u.userData.h * 1.05 + .4, 0).project(cam); return [(V.x + 1) / 2 * S.w, (1 - V.y) / 2 * S.h]; } };
 }

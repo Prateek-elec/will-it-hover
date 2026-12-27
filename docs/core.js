@@ -49,7 +49,7 @@
       frame: byId(db.frames, p.frame), motor: motor, kitFit: !!build.kit_fit && !(over && over.parts && (over.parts.motor || over.parts.frame)),
       prop: motor && (byId(motor.props, p.prop) || motor.props[0]),
       esc: byId(db.escs, p.esc), battery: byId(db.batteries, p.battery),
-      fc: p.fc ? byId(db.fcs, p.fc) : null,
+      fc: p.fc && !(byId(db.escs, p.esc) || {}).includes_fc ? byId(db.fcs, p.fc) : null, // some ESC stacks already carry one
     };
   }
 
@@ -68,6 +68,9 @@
     return lines;
   }
 
+  // Cell count a bench table was measured at, from its own watts and amps.
+  function benchCells(table) { const v = table.map((r) => r[3] / r[2]).sort((a, b) => a - b); return Math.round(v[v.length >> 1] / 3.9); }
+
   function analyse(build, db, over) {
     const c = resolve(build, db, over);
     const lines = weightLines(c);
@@ -80,13 +83,17 @@
     const air = airRatio(over && over.air), hover = atThrust(t, auw / c.n / air), std = air === 1 ? null : atThrust(t, auw / c.n);
     // Rotor theory says power rises with 1/sqrt(density) at least, so take whichever answer is higher.
     if (hover) { const f = std ? Math.max(air, std.power / hover.power / Math.sqrt(air)) : air; hover.current *= f; hover.power *= f; }
+    // On another cell count, top rpm follows voltage: full-throttle thrust and current go with its square.
+    // For the same thrust the power is about the same, so the current goes the other way.
+    const bench = benchCells(t), vs = c.battery.cells / bench, top = maxThrust * vs * vs, canHover = hover && auw / c.n / air <= top;
+    if (hover && vs !== 1) { hover.current /= vs; if (hover.throttle != null) hover.throttle /= vs; else hover.below = Math.round(hover.below / vs); }
     const wh = c.battery.cells * CELL_V * c.battery.mah / 1000;
-    const hoverW = hover ? hover.power * c.n + c.avionicsW : null;
+    const hoverW = canHover ? hover.power * c.n + c.avionicsW : null;
     const r = {
       config: c, lines, auw_g: auw, estimated_g: estimated,
-      air, twr: maxThrust * air * c.n / auw, max_total_a: maxCurrent * Math.max(1, air) * c.n, max_motor_a: maxCurrent * Math.max(1, air), // thin air never relaxes a current check
+      air, bench_cells: bench, twr: top * air * c.n / auw, max_total_a: maxCurrent * vs * vs * Math.max(1, air) * c.n, max_motor_a: maxCurrent * vs * vs * Math.max(1, air), // thin air never relaxes a current check
       battery_a: c.battery.c * c.battery.mah / 1000, energy_wh: wh,
-      hover: hover, hover_w: hoverW, hover_min: hoverW ? wh * USABLE / hoverW * 60 : null,
+      hover: canHover ? hover : null, hover_w: hoverW, hover_min: hoverW ? wh * USABLE / hoverW * 60 : null,
       spacing_mm: neighbourSpacing(c.frame.wheelbase_mm, c.n), prop_mm: c.prop.diameter_in * IN,
     };
     r.checks = check(r);
@@ -101,6 +108,8 @@
       `${S}S pack, rated ${lim[0] === lim[1] ? lim[0] : lim[0] + '-' + lim[1]}S`);
     range('motor-volts', 'Motor voltage', c.motor.cells);
     range('esc-volts', 'ESC voltage', c.esc.cells);
+
+    if (S !== r.bench_cells) add('bench', 'Thrust data', 'warn', `Measured on ${r.bench_cells}S and scaled to ${S}S, so treat thrust and flight time as rough`);
 
     const a = r.max_motor_a, e = c.esc;
     add('esc-amps', 'ESC current', a <= e.cont_a ? 'pass' : e.burst_a && a <= e.burst_a ? 'warn' : 'fail',
@@ -126,6 +135,7 @@
       else add('stack', 'Stack mounting', fs.includes(e.mount) && (!c.fc || c.fc.mount === e.mount) ? 'pass' : 'fail',
         `ESC ${e.mount}${c.fc ? ', FC ' + c.fc.mount : ''}; frame ${fs.join(', ')}`);
     }
+    if (e.type === '4in1' && !e.includes_fc && !c.fc) add('fc', 'Flight controller', 'fail', 'This ESC has no flight controller on it, and none is chosen');
     if (e.connector && c.battery.connector) add('connector', 'Battery connector', e.connector === c.battery.connector ? 'pass' : 'warn',
       e.connector === c.battery.connector ? `Both ${e.connector}` : `Pack has ${c.battery.connector}, ESC lead is ${e.connector}. Re-solder one to match, sized for the current`);
 
@@ -152,5 +162,5 @@
   const vehicle = (b) => !/ardupilot/i.test(b.firmware) ? null : b.plane ? 'plane' : 'copter', wiki = (v, p) => `https://ardupilot.org/${v}/docs/${p}.html`;
   const docs = (b, text) => { const v = vehicle(b); return v ? WIKI.filter((w) => w[0].test(text) && (!w[3] || w[3] === v)).map((w) => ({ name: w[2], url: wiki(v, w[1]) })) : []; };
   const partDoc = (b, kind, part) => { const v = vehicle(b); if (!v) return null; if (part && part.ardupilot) return { name: part.name, url: part.ardupilot }; const w = WIKI_PART[kind]; return w && (!w[2] || w[2] === v) ? { name: w[1], url: wiki(v, w[0]) } : null; };
-  return { docs, partDoc, airRatio, atThrust, neighbourSpacing, resolve, analyse, weightLines, CELL_V, USABLE };
+  return { docs, partDoc, benchCells, airRatio, atThrust, neighbourSpacing, resolve, analyse, weightLines, CELL_V, USABLE };
 });

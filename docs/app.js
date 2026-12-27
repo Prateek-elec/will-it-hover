@@ -11,7 +11,7 @@
 
   const Q = new URLSearchParams(location.search), shot = Q.get('shot');
   const X = window.AtlasExplain, GR = window.AtlasGraphic;
-  let stage = null, exploded = false, flying = false, fleet = false, part = null, isOpen = false, aloud = false, back = null;
+  let stage = null, exploded = false, flying = false, fleet = false, part = null, isOpen = false, aloud = false, back = null, making = false;
   const HUE = { 'whoop-75': '#ffd21f', 'cine-35': '#2fd3c0', 'freestyle-5': '#ff5b22', 'longrange-7': '#68b4ff', 'heavy-10': '#ff86ad', 'dev-500': '#b4e33d', 'endurance-17': '#bda0ff', 'agri-10l': '#4fd06a', 'foam-plane': '#ffb347', 'vtol-1200': '#ff7466' };
   const ICON = { pass: '<path d="M4 12l5 6L20 5"/>', warn: '<path d="M12 3L22 20H2zM12 9v5M12 17v.5"/>', fail: '<path d="M5 5l14 14M19 5L5 19"/>', unknown: '<path d="M8 9a4 4 0 118 0c0 3-4 3-4 6M12 19v.5"/>' };
   const icon = (k) => `<svg class="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -19,20 +19,20 @@
   $('#rail').innerHTML = builds.map((b) => `<button data-id="${b.id}" style="--k:${HUE[b.id]}">${mini(b)}<span>${esc(b.short)}</span></button>`).join('');
   const pick = (id) => { cur = builds.find((b) => b.id === id) || cur; const had = Object.keys(over.parts).length; if (had && stage) stage.rebuild(cur, {}); over = { parts: {}, air: over.air }; setFleet(false, true); save(); render(); };
   $('#rail').onclick = (e) => { const t = e.target.closest('button'); if (t) go(t.dataset.id); };
-  function go(id) { if (id !== cur.id && !shot) wipe(HUE[id]); closePart(true); setFly(false); if (stage && Object.keys(over.parts).length) stage.rebuild(cur, {}); pick(id); if (stage) stage.select(cur.id); }
+  function go(id) { if (making) maker.close(true); if (id !== cur.id && !shot) wipe(HUE[id]); closePart(true); setFly(false); if (stage && Object.keys(over.parts).length) stage.rebuild(cur, {}); pick(id); if (stage) stage.select(cur.id); }
   function setFleet(on, quiet) { fleet = on; $('#stage').classList.toggle('fleet', on); press('#t-fleet', on); if (stage && !quiet) stage.fleet(on); }
   const press = (s, on) => $(s).setAttribute('aria-pressed', on);
   const setExplode = (on) => { exploded = on; press('#t-explode', on); $('#t-explode').textContent = on ? 'Put together' : 'Take it apart'; if (stage) { stage.explode(on); shift(); } };
   let hud = null; const setFly = (on) => {
-    if (on === flying) return; flying = on; press('#t-fly', on); $('#t-fly').textContent = on ? 'Land' : 'Fly'; if (!stage) return;
+    if (on === flying) return; if (on && making) maker.close(true); flying = on; press('#t-fly', on); $('#t-fly').textContent = on ? 'Land' : 'Fly'; if (!stage) return;
     const t = cur.kind === 'parts' ? A.analyse(cur, db, over).twr || 2 : cur.vtol ? 2.5 : 3; stage.flight(on, { max: Math.min(17, 9.5 + t * .7), grip: Math.min(3.2, 1.3 + t * .17), plane: !!cur.plane && !cur.vtol });
     if (shot || stage.calm) return; if (!hud) hud = window.AtlasFlight.flight(stage, () => { setFly(false); $('#t-fly').focus({ preventScroll: true }); });
     $('#hud').hidden = false; void $('#hud').offsetWidth; $('#stage').classList.toggle('flying', on); hud.set(on, matchMedia('(pointer:coarse)').matches); if (on) { scrollTo({ top: 0, behavior: 'smooth' }); document.activeElement.blur(); } else setTimeout(() => { if (!flying) $('#hud').hidden = true; }, 500);
   };
   $('#t-explode').onclick = () => { if (fleet) setFleet(false); if (!exploded) setFly(false); setExplode(!exploded); };
   $('#t-fly').onclick = () => { if (fleet) setFleet(false); if (!flying) setExplode(false); setFly(!flying); };
-  $('#t-fleet').onclick = () => { setExplode(false); setFly(false); setFleet(!fleet); };
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && part) return closePart(); if (flying || /SELECT|INPUT/.test(e.target.tagName) || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; if (part) { const L = kindsOf(cur); return openPart(L[(L.indexOf(part) + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length]); } const i = builds.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1); if (builds[i]) go(builds[i].id); });
+  $('#t-fleet').onclick = () => { if (making) maker.close(true); setExplode(false); setFly(false); setFleet(!fleet); };
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && part) return closePart(); if (e.key === 'Escape' && making) return maker.close(); if (making || flying || /SELECT|INPUT/.test(e.target.tagName) || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; if (part) { const L = kindsOf(cur); return openPart(L[(L.indexOf(part) + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length]); } const i = builds.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1); if (builds[i]) go(builds[i].id); });
 
   // Callouts: labels in a column on the right, ordered by height so lines never cross.
   let tagKey = '';
@@ -62,7 +62,7 @@
   }
   let insideKeys = [];
   function openPart(k, from) {
-    const E = X[k]; if (!E) return; hush(); if (!part) back = from || document.activeElement; const first = !part; part = k; if (fleet) setFleet(false); if (flying) setFly(false);
+    const E = X[k]; if (!E) return; if (making) maker.close(true); hush(); if (!part) back = from || document.activeElement; const first = !part; part = k; if (fleet) setFleet(false); if (flying) setFly(false);
     const r = cur.kind === 'parts' ? A.analyse(cur, db, over) : null, it = own(k), single = k === 'esc' && r && r.config.esc.type !== '4in1', boxed = !r || !r.config.fc || r.config.fc.mount === 'case';
     const skip = { esc: single ? [ 'capacitor' ] : ['sleeve'], fc: boxed ? ['grommets'] : ['case'], frame: [...(r && !r.config.frame.ducted ? ['ducts'] : []), ...(!r ? ['standoffs', 'top', 'screws'] : [])] }[k] || [];
     insideKeys = Object.keys(E.inside).filter((q) => !skip.includes(q));
@@ -134,21 +134,21 @@
   }
   $('#story').onclick = (e) => { const t = e.target.closest('[data-kind]'); if (t) openPart(t.dataset.kind, t); else if (e.target.closest('.skip')) { e.preventDefault(); $('#build').scrollIntoView(); } };
   function story() {
-    if (!stage || stage.calm) return; const S = stage.state, free = !part && !flying && !fleet && !exploded, u = free ? scrollY / S.h : 0, seg = (a, b) => { const t = Math.max(0, Math.min(1, (u - a) / (b - a))); return t * t * (3 - 2 * t); };
+    if (!stage || stage.calm) return; const S = stage.state, free = !part && !flying && !fleet && !exploded && !making, u = free ? scrollY / S.h : 0, seg = (a, b) => { const t = Math.max(0, Math.min(1, (u - a) / (b - a))); return t * t * (3 - 2 * t); };
     const was = chapter; chapter = u < .4 ? 0 : u < 1.75 ? 1 : u < 2.85 ? 2 : u < 3.85 ? 3 : u < 4.85 ? 4 : 5;
     if (wired !== cur.id && (u > .1 || S.t >= 1 && S.explode < .01)) { wired = cur.id; stage.wires(cur.id); }
-    S.nightT = u > .3 && u < 4.9 ? 1 : 0; S.scanT = chapter === 1 ? seg(.65, 1.35) : chapter === 2 ? 1 - seg(1.75, 2.05) : 0; S.riseT = seg(5.05, 5.9);
+    S.nightT = making || u > .3 && u < 4.9 ? 1 : 0; S.scanT = chapter === 1 ? seg(.65, 1.35) : chapter === 2 ? 1 - seg(1.75, 2.05) : 0; S.riseT = seg(5.05, 5.9);
     if (free && (chapter || was)) { S.explodeT = chapter === 2 ? seg(1.95, 2.45) : 0; S.yaw += (u - seenU) * .8; const P = [.19, .42, .16, .3, .3, .1][chapter]; S.pitch += (P - S.pitch) * .05; S.zoomT = chapter === 1 ? 1.12 : chapter === 2 ? 1.15 : 1; }
     seenU = u; const want = chapter === 3 || chapter === 4 ? pairOf(cur)[chapter - 3] : null;
     if (want !== told || want && S.part !== want && free) { if (free) stage.part(want); told = want; } if (told) S.openT = seg(chapter + .12, chapter + .55);
-    if (chapter !== shown) { shown = chapter; $('#stage').classList.toggle('riding', chapter > 0); $('#stage').classList.toggle('dark', chapter > 0 && chapter < 5); document.querySelectorAll('#story .ch').forEach((c) => c.classList.toggle('live', +c.dataset.c === chapter)); shift(); }
+    if (chapter !== shown) { shown = chapter; $('#stage').classList.toggle('riding', chapter > 0); $('#stage').classList.toggle('dark', making || chapter > 0 && chapter < 5); document.querySelectorAll('#story .ch').forEach((c) => c.classList.toggle('live', +c.dataset.c === chapter)); shift(); }
   }
-  function shift() { if (stage && !shot) stage.state.shift = chapter ? innerWidth > 860 ? [chapter === 2 ? .05 : .17, chapter === 2 ? .02 : 0] : [chapter === 2 ? -.18 : 0, chapter > 2 && chapter < 5 ? .12 : .08] : part ? innerWidth > 860 ? [-Math.min(460, innerWidth * .4) / 2 / innerWidth, innerHeight < 780 ? -.055 : -.03] : [0, -.255] : innerWidth > 860 ? [.17, innerWidth < 1181 ? -.05 : .02] : [exploded ? -.2 : 0, exploded ? .03 : -.08]; }
+  function shift() { if (stage && !shot) stage.state.shift = chapter ? innerWidth > 860 ? [chapter === 2 ? .05 : .17, chapter === 2 ? .02 : 0] : [chapter === 2 ? -.18 : 0, chapter > 2 && chapter < 5 ? .12 : .08] : making ? innerWidth > 860 ? [-Math.min(460, innerWidth * .4) / 2 / innerWidth, .1] : [0, -.19] : part ? innerWidth > 860 ? [-Math.min(460, innerWidth * .4) / 2 / innerWidth, innerHeight < 780 ? -.055 : -.03] : [0, -.255] : innerWidth > 860 ? [.17, innerWidth < 1181 ? -.05 : .02] : [exploded ? -.2 : 0, exploded ? .03 : -.08]; }
   function flat() { $('#flat').hidden = false; $('#t-explode').hidden = $('#t-fly').hidden = $('#t-fleet').hidden = true; const d = D.dims(cur, db) || { w: 1000, h: 1110, plane: true }, s = Math.max(d.w, d.h) * 1.05; $('#flat').innerHTML = `<svg viewBox="${-s / 2} ${-s / 2} ${s} ${s}">${D.shape(d)}</svg>`; }
 
   function save() {
     const q = new URLSearchParams({ build: cur.id });
-    Object.entries(over.parts).forEach(([k, v]) => q.set(k, v));
+    Object.entries(over.parts).forEach(([k, v]) => { if (v) q.set(k, v); });
     if (over.payload_g != null) q.set('payload', over.payload_g);
     if (over.air) { q.set('alt', over.air.alt_m); q.set('temp', over.air.temp_c); }
     if (part) q.set('part', part);
@@ -162,7 +162,7 @@
     if (b.kind !== 'parts') return true;
     for (const k of Object.keys(LISTS)) {
       const v = q.get(k); if (!v || k === 'prop') continue;
-      if (b.parts[k] && db[LISTS[k]].some((p) => p.id === v)) over.parts[k] = v;
+      if ((b.parts[k] || k === 'fc') && db[LISTS[k]].some((p) => p.id === v)) over.parts[k] = v;
     }
     const m = db.motors.find((x) => x.id === (over.parts.motor || b.parts.motor)), pr = q.get('prop');
     if (pr && m.props.some((p) => p.id === pr)) over.parts.prop = pr;
@@ -215,7 +215,7 @@
     if (b.kind === 'parts') {
       const r = A.analyse(b, db, over), c = r.config;
       const sel = (k) => {
-        if (k === 'fc' && !c.fc) return '';
+        if (k === 'fc' && !c.fc) return c.esc.type === '4in1' && !c.esc.includes_fc ? `<div class="field"><label for="s-fc">${NAMES.fc}</label><select id="s-fc" data-k="fc"><option value="">Choose one</option>${db.fcs.map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div>` : '';
         const opts = k === 'prop' ? c.motor.props : db[LISTS[k]], id = k === 'prop' ? c.prop.id : c[k].id;
         return `<div class="field"><label for="s-${k}">${NAMES[k]}</label><select id="s-${k}" data-k="${k}">${opts.map((o) => `<option value="${o.id}"${o.id === id ? ' selected' : ''}>${esc(o.name)}</option>`).join('')}</select></div>`;
       };
@@ -301,6 +301,15 @@
   $('#ask').oninput = search;
   $('#found').onclick = (e) => { const t = e.target.closest('[data-i]'); if (!t) return; const h = found[t.dataset.i], load = LOADS[$('#f-load').value]; go(h.build.id); over.parts = { ...h.parts }; over.payload_g = load; if (stage) { stage.rebuild(cur, over.parts); stage.select(cur.id, true); } save(); render(); $('#build').scrollIntoView(); };
 
+  const maker = window.AtlasMaker({
+    A, P: PL, X, db, builds, HUE, esc, kg, mins, icon, mini, air: () => over.air, stage: () => stage,
+    on(v) { making = v; if (v) { if (part) closePart(true); setFly(false); setExplode(false); if (fleet) setFleet(false); scrollTo({ top: 0, behavior: 'smooth' }); } $('#stage').classList.toggle('making', v); shown = -1; if (stage && stage.calm) { stage.state.nightT = v ? 1 : 0; $('#stage').classList.toggle('dark', v); } if (!v && stage) stage.ghost(null); shift(); },
+    base(id) { if (cur.id !== id) { wipe(HUE[id]); pick(id); if (stage) stage.select(id); } else { over = { parts: {}, air: over.air }; if (stage) stage.rebuild(cur, {}); } },
+    use(parts, payload, solid, pop) { over.parts = {}; Object.keys(parts).forEach((k) => { if (parts[k] !== (cur.parts[k] || null)) over.parts[k] = parts[k]; }); over.payload_g = payload; if (stage) { stage.ghost(solid); stage.rebuild(cur, over.parts); stage.ghost(solid, pop); } save(); render(); },
+    fly() { setFly(true); },
+  });
+  document.querySelectorAll('[data-make]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); maker.open(); }; });
+
   function card() {
     const W = 1200, H = 630, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
     const x = cv.getContext('2d'), b = cur, F = 'system-ui,"Segoe UI",sans-serif';
@@ -334,5 +343,5 @@
   $('#valid').textContent = `Holybro publishes about ${v.published_hover_min} minutes of hover for the X500 V2 with a 5000 mAh pack. We calculate ${vr.hover_min.toFixed(0)}. That is one check, using a similar motor's test data, so send us your measured times.`;
   window.addEventListener('hashchange', () => { if (restore()) { render(); if (stage) { stage.rebuild(cur, over.parts); stage.select(cur.id); } const k = part; part = null; if (k) openPart(k); else closePart(true); scrollTo({ top: 0 }); } });
   if (Q.get('id')) cur = builds.find((b) => b.id === Q.get('id')) || cur;
-  restore(); search(); const way = window.AtlasFlight.route(() => mini(cur)); render(); way.build(); new MutationObserver(way.build).observe($('#build'), { childList: true }); boot();
+  const wantMaker = location.hash === '#make'; restore(); search(); const way = window.AtlasFlight.route(() => mini(cur)); render(); way.build(); new MutationObserver(way.build).observe($('#build'), { childList: true }); boot().then(() => { if (wantMaker) maker.open(); });
 })();
