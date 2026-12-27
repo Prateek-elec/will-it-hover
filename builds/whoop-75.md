@@ -4,6 +4,12 @@
 
 **Learn indoors without breaking anything.**
 
+![75 mm Whoop](../docs/assets/renders/whoop-75.jpg)
+
+![75 mm Whoop, taken apart, with every part named](../docs/assets/renders/whoop-75-parts.jpg)
+
+[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75)
+
 | | |
 |---|---|
 | Good for | First FPV drone, Indoor flying, Winter practice |

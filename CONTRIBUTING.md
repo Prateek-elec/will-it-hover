@@ -27,4 +27,6 @@ node --test
 
 Don't edit `builds/*.md` or `docs/data.js` by hand. They are generated.
 
+The pictures in `docs/assets/renders` are drawn from the 3D models. To redraw them, run `node scripts/render.js`, open the link it prints, and run `node scripts/generate.js` afterwards.
+
 If you sell or make a part you are adding, say so in the pull request.

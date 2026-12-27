@@ -80,5 +80,19 @@
     ]
   ],
   "short": "75 mm",
-  "weight_label": "45 g"
+  "weight_label": "45 g",
+  "headline": [
+    [
+      "45 g",
+      "ready to fly"
+    ],
+    [
+      "~5 min",
+      "flight, tested"
+    ],
+    [
+      "1S",
+      "battery"
+    ]
+  ]
 }

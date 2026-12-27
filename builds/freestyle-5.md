@@ -4,6 +4,12 @@
 
 **The one everyone builds first, for good reason.**
 
+![5 inch Freestyle](../docs/assets/renders/freestyle-5.jpg)
+
+![5 inch Freestyle, taken apart, with every part named](../docs/assets/renders/freestyle-5-parts.jpg)
+
+[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5)
+
 | | |
 |---|---|
 | Good for | Freestyle, Racing practice, Action camera |

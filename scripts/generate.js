@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-// Builds docs/data.js, builds/*.md, the README table and the hero image from data/.
+// Builds docs/data.js, builds/*.md, and the README gallery and table from data/.
 // `--check` changes nothing and fails if any generated file is out of date.
 const fs = require('fs'), path = require('path');
 const { A, ROOT, load, kg, PROOF } = require('./lib.js');
-const D = require('../docs/draw.js');
 const { db, builds } = load(), checkOnly = process.argv.includes('--check'), stale = [];
 function put(rel, text) {
   const p = path.join(ROOT, rel), old = fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : null;
@@ -12,13 +11,12 @@ function put(rel, text) {
 }
 put('docs/data.js', 'window.ATLAS_DATA=' + JSON.stringify({ db, builds, proof: PROOF }) + ';\n');
 
-const L = D.lineup(builds, db);
-put('docs/assets/lineup.svg', `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${L.w} ${L.h}" role="img" aria-label="Drones from 75 mm to a spray hexacopter, drawn to the same scale"><style>.arm{stroke:#10273a}.body,.motor{fill:#10273a}.prop{fill:#c43d00;fill-opacity:.17;stroke:#c43d00;stroke-width:7}.hit{fill:none}.lbl{font:650 78px system-ui,sans-serif;fill:#10273a;text-anchor:middle}.sub{font:62px system-ui,sans-serif;fill:#4c6475;text-anchor:middle}.ruler line{stroke:#4c6475;stroke-width:6}.ruler text{font:60px system-ui,sans-serif;fill:#4c6475}</style><rect width="${L.w}" height="${L.h}" fill="#eaf0f3"/>${L.svg}</svg>\n`);
-
+const SITE = 'https://prateek-elec.github.io/drone-build-atlas/', has = (n) => fs.existsSync(path.join(ROOT, 'docs/assets/renders', n + '.jpg'));
 const MARK = { pass: '✅ OK', warn: '⚠️ Caution', fail: '❌ Problem', unknown: '❔ Unknown' };
 const li = (a) => a.map((x) => `- ${x}`).join('\n'), ol = (a) => a.map((x, i) => `${i + 1}. ${x}`).join('\n');
 for (const b of builds) {
   const m = [`<!-- Generated from data/builds/${b.id}.json. Edit that file, then run: node scripts/generate.js -->`, `# ${b.name}`, `**${b.tagline}.**`,
+    ...['', '-parts'].filter((s) => has(b.id + s)).map((s) => `![${b.name}${s ? ', taken apart, with every part named' : ''}](../docs/assets/renders/${b.id}${s}.jpg)`), `[Open it in 3D](${SITE}#build=${b.id})`,
     `| | |\n|---|---|\n| Good for | ${b.use.join(', ')} |\n| Level | ${b.level} |\n| Firmware | ${b.firmware} |\n| Proof | **${PROOF[b.proof][0]}.** ${PROOF[b.proof][1]} |`];
   let src;
   if (b.kind === 'parts') {
@@ -48,6 +46,9 @@ const table = '| Build | Weight | Hover time | Thrust-to-weight | Level | Proof 
   const r = b.kind === 'parts' && A.analyse(b, db);
   return `| [**${b.name}**](builds/${b.id}.md) | ${b.weight_label || 'not recorded'} | ${r ? '~' + r.hover_min.toFixed(0) + ' min' : 'see build'} | ${r ? r.twr.toFixed(1) + ':1' : '-'} | ${b.level} | ${PROOF[b.proof][0]} |`;
 }).join('\n');
-put('README.md', readme.replace(/(<!-- builds:start -->\n)[\s\S]*?(\n<!-- builds:end -->)/, (_, a, z) => a + table + z));
+const pics = builds.filter((b) => has(b.id)).map((b) => `<a href="builds/${b.id}.md"><img src="docs/assets/renders/${b.id}.jpg" width="49%" alt="${b.name}"></a>`).join('\n');
+const slot = /(<!-- builds:start -->\n)[\s\S]*?(<!-- builds:end -->)/;
+if (!slot.test(readme)) throw new Error('README.md has lost its builds:start and builds:end markers');
+put('README.md', readme.replace(slot, (_, a, z) => `${a}${pics}\n\n${table}\n${z}`));
 if (stale.length) { console.error('Out of date, run "node scripts/generate.js":\n  ' + stale.join('\n  ')); process.exit(1); }
 console.log(checkOnly ? 'Generated files are up to date.' : `Generated ${builds.length} build pages.`);

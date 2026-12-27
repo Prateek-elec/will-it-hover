@@ -4,6 +4,12 @@
 
 **Smooth video close to people and walls.**
 
+![3.5 inch Cinewhoop](../docs/assets/renders/cine-35.jpg)
+
+![3.5 inch Cinewhoop, taken apart, with every part named](../docs/assets/renders/cine-35-parts.jpg)
+
+[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35)
+
 | | |
 |---|---|
 | Good for | Real estate video, Indoor fly-throughs, Travel |

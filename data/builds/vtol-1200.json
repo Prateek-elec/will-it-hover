@@ -82,5 +82,19 @@
     ]
   ],
   "short": "VTOL",
-  "weight_label": "2-3.5 kg"
+  "weight_label": "2-3.5 kg",
+  "headline": [
+    [
+      "1.2 m",
+      "wingspan"
+    ],
+    [
+      "2-3.5 kg",
+      "takeoff weight"
+    ],
+    [
+      "6S",
+      "battery"
+    ]
+  ]
 }

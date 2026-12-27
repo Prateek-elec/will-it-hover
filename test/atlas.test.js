@@ -72,4 +72,5 @@ test('command line and generated files', async () => {
   const node = (...a) => run(process.execPath, a, { cwd: ROOT }), cli = path.join(ROOT, 'scripts/atlas.js');
   const [ok, bad, gen] = await Promise.all([node(cli, 'freestyle-5'), node(cli, 'freestyle-5', '--battery', 'nope').catch((e) => e), node(path.join(ROOT, 'scripts/generate.js'), '--check')]);
   assert.match(ok.stdout, /Hover time/); assert.equal(bad.code, 2); assert.match(gen.stdout, /up to date/);
+  const readme = require('fs').readFileSync(path.join(ROOT, 'README.md'), 'utf8'); for (const b of builds) assert.ok(readme.includes(`[**${b.name}**](builds/${b.id}.md)`), `${b.id} is missing from the README table`);
 });

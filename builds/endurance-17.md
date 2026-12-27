@@ -4,6 +4,12 @@
 
 **Slow props, long flights.**
 
+![17 inch Endurance](../docs/assets/renders/endurance-17.jpg)
+
+![17 inch Endurance, taken apart, with every part named](../docs/assets/renders/endurance-17-parts.jpg)
+
+[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17)
+
 | | |
 |---|---|
 | Good for | Mapping, Inspection, Search |

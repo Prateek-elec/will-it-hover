@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<!-- Draws docs/assets/renders. Start it with: node scripts/render.js --><meta charset=utf-8><link rel=stylesheet href="style.css"><canvas id=c style="position:fixed;left:0;top:0"></canvas><script src=core.js></script><script src=draw.js></script><script src=data.js></script>
+<script type=module>
+import {createStage,COLORS} from './scene.js';
+await document.fonts.load('900 80px Archivo');await document.fonts.load('600 20px Archivo');
+const {db,builds}=ATLAS_DATA,K='#101215',c=document.getElementById('c');
+const kg=g=>g<1000?Math.round(g/10)*10+' g':(g/1000).toFixed(1)+' kg';
+const send=(cv,n,t='image/jpeg',q=.9)=>new Promise(r=>cv.toBlob(b=>fetch('/'+n,{method:'POST',body:b}).then(r),t,q));
+function setup(W,H,opt){c.style.width=W+'px';c.style.height=H+'px';const s=createStage(c,{builds,db,onPick(){},...opt});s.state.spin=false;return s}
+function out(W,H){const o=document.createElement('canvas');o.width=W;o.height=H;const x=o.getContext('2d');return[o,x]}
+function title(x,t,X,Y,s,maxW){x.fillStyle=K;x.font=`900 ${s}px Archivo`;x.letterSpacing=(-s*.045)+'px';const L=[''];t.split(' ').forEach(w=>{const q=(L.at(-1)+' '+w).trim();if(x.measureText(q).width>maxW&&L.at(-1))L.push(w);else L[L.length-1]=q});L.forEach((l,i)=>x.fillText(l,X,Y+i*s*.88));x.letterSpacing='0px';return Y+(L.length-1)*s*.88}
+function stats(b){if(b.kind!=='parts')return b.headline;const r=Atlas.analyse(b,db);return[[kg(r.auw_g),'ready to fly'],['~'+Math.round(r.hover_min)+' min','hover'],[r.twr.toFixed(1)+':1','thrust-to-weight']]}
+function overlay(x,b,W,H,k){const y=title(x,b.name,48*k,112*k,82*k,500*k);x.font=`560 ${23*k}px Archivo`;x.fillText(b.tagline+'.',50*k,y+44*k);stats(b).forEach((s,i)=>{x.font=`850 ${36*k}px Archivo`;x.fillText(s[0],50*k+i*165*k,H-74*k);x.font=`560 ${17*k}px Archivo`;x.fillText(s[1],50*k+i*165*k,H-48*k)})}
+window.job=async(name)=>{
+ if(name==='still'){const W=1400,H=700,s=setup(W,H,{still:true});for(const b of builds){
+  s.explode(false);s.state.yaw=b.plane?.75+Math.PI:.62;s.state.pitch=.42;s.state.shift=[.2,.03];s.select(b.id,true);for(let i=0;i<3;i++)s.frame(0,.5);let [o,x]=out(W,H);x.drawImage(c,0,0);overlay(x,b,W,H,1.1);await send(o,b.id+'.jpg');
+  s.explode(true);s.state.fit=1.42;s.state.pitch=.3;s.state.shift=[-.12,.0];for(let i=0;i<4;i++)s.frame(0,.5);[o,x]=out(W,H);x.drawImage(c,0,0);
+  const L=s.callouts().sort((a,b)=>a.y-b.y),h=52,g=Math.min(60,(H-60)/L.length),X=1050,ys=[];L.forEach((l,i)=>ys[i]=Math.max(l.y,i?ys[i-1]+g:34));for(let i=L.length-1,m=H-34;i>=0;i--){ys[i]=Math.min(ys[i],m);m=ys[i]-g}
+  L.forEach((l,i)=>{x.strokeStyle=K;x.lineWidth=2;x.beginPath();x.moveTo(X,ys[i]);x.lineTo(X-34,ys[i]);x.lineTo(l.x,l.y);x.stroke();x.fillStyle=K;x.beginPath();x.arc(l.x,l.y,5,0,7);x.fill();x.fillRect(X,ys[i]-h/2,322,h-4);x.fillStyle='#fff';x.font='680 18px Archivo';x.fillText(l.name,X+14,ys[i]-4,296);x.fillStyle='#b9c0c7';x.font='450 15px Archivo';x.fillText(l.info||'',X+14,ys[i]+16,296)});await send(o,b.id+'-parts.jpg')}
+  s.explode(false);s.state.shift=[0,0];s.fleet(true);for(let i=0;i<4;i++)s.frame(0,.5);{const[o,x]=out(W,440);x.drawImage(c,0,-190);await send(o,'fleet.jpg')}return 'ok'}
+ if(name==='social'){const W=1200,H=630,s=setup(W,H,{still:true}),b=builds[2];s.explode(true);s.state.fit=1.5;s.state.yaw=.62;s.state.pitch=.3;s.state.shift=[.22,.02];s.select(b.id,true);for(let i=0;i<4;i++)s.frame(0,.5);const[o,x]=out(W,H);x.drawImage(c,0,0);title(x,'Every drone. Taken apart.',52,132,88,640);x.font='600 27px Archivo';x.fillText('Drone Build Atlas',56,506);x.font='520 23px Archivo';x.fillText('Ten builds in 3D, from 45 g to 27 kg',56,544);await send(o,'social.png','image/png');return 'ok'}
+};
+for(const n of (location.search.slice(1)||'still').split(','))await job(n);
+document.title='done';document.body.append('Done. Now run: node scripts/generate.js');
+</script>

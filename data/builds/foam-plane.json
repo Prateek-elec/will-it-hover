@@ -99,5 +99,19 @@
     ]
   ],
   "short": "Foam plane",
-  "weight_label": ""
+  "weight_label": "",
+  "headline": [
+    [
+      "6 min",
+      "flown"
+    ],
+    [
+      "3.9 km",
+      "covered"
+    ],
+    [
+      "12 m/s",
+      "cruise"
+    ]
+  ]
 }

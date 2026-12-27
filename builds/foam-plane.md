@@ -4,6 +4,12 @@
 
 **Scratch-built and really flown, log included.**
 
+![Foam-Board Autopilot Plane](../docs/assets/renders/foam-plane.jpg)
+
+![Foam-Board Autopilot Plane, taken apart, with every part named](../docs/assets/renders/foam-plane-parts.jpg)
+
+[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane)
+
 | | |
 |---|---|
 | Good for | Learning ArduPlane, Low-cost autonomy, Student projects |

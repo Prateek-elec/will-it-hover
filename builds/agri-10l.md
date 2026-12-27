@@ -4,6 +4,12 @@
 
 **Farm work, serious machine.**
 
+![10 L Spray Hexacopter](../docs/assets/renders/agri-10l.jpg)
+
+![10 L Spray Hexacopter, taken apart, with every part named](../docs/assets/renders/agri-10l-parts.jpg)
+
+[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l)
+
 | | |
 |---|---|
 | Good for | Crop spraying |

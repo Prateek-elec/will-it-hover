@@ -4,6 +4,12 @@
 
 **Lifts a real camera or a survey sensor.**
 
+![10 inch Payload](../docs/assets/renders/heavy-10.jpg)
+
+![10 inch Payload, taken apart, with every part named](../docs/assets/renders/heavy-10-parts.jpg)
+
+[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10)
+
 | | |
 |---|---|
 | Good for | Mapping camera, Cinema camera, Payload tests |

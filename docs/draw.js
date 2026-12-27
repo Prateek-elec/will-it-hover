@@ -27,22 +27,22 @@
       `<rect class="body" x="${f(-hub)}" y="${f(-hub * 1.25)}" width="${f(hub * 2)}" height="${f(hub * 2.5)}" rx="${f(hub * .3)}"/>` +
       d.pts.map((p) => `<circle class="prop" cx="${f(p[0])}" cy="${f(p[1])}" r="${f(d.prop / 2)}"/><circle class="motor" cx="${f(p[0])}" cy="${f(p[1])}" r="${f(arm * .9)}"/>`).join('');
   }
-  function lineup(builds, db, opt) {
-    opt = opt || {};
-    const items = builds.map((b) => ({ b, d: dims(b, db) })).filter((x) => x.d);
-    const gap = 175, H = Math.max(...items.map((i) => i.d.h)), base = H + 60;
-    let x = 60, out = '';
-    items.forEach(({ b, d }) => {
-      const slot = Math.max(d.w, 330), cx = x + slot / 2;
-      out += `<g class="craft" data-id="${b.id}"${opt.interactive ? ` tabindex="0" role="button" aria-label="Show ${b.name}"` : ''}>` +
-        `<rect class="hit" x="${f(x - gap / 2)}" y="0" width="${f(slot + gap)}" height="${f(base + 260)}"/>` +
-        `<g transform="translate(${f(cx)} ${f(base - d.h / 2)})">${shape(d)}</g>` +
-        `<text x="${f(cx)}" y="${f(base + 120)}" class="lbl">${b.short}</text><text x="${f(cx)}" y="${f(base + 205)}" class="sub">${b.weight_label}</text></g>`;
-      x += slot + gap;
-    });
-    const W = x - gap + 60;
-    out += `<g class="ruler"><line x1="60" y1="120" x2="1060" y2="120"/><line x1="60" y1="90" x2="60" y2="150"/><line x1="1060" y1="90" x2="1060" y2="150"/><text x="60" y="230">1 metre</text></g>`;
-    return { svg: out, w: Math.round(W), h: Math.round(base + 260) };
+  // Wiring as a left-to-right graph. Power runs are marked by the parts they pass through.
+  const X = (t) => String(t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  function wiring(edges) {
+    const nodes = {}, inc = {}; edges.forEach(([a, b, t]) => { nodes[a] = nodes[a] || 0; nodes[b] = nodes[b] || 0; (inc[b] = inc[b] || []).push([a, t]); });
+    for (let k = 0; k < 12; k++) edges.forEach(([a, b]) => { nodes[b] = Math.max(nodes[b], nodes[a] + 1); });
+    const names = Object.keys(nodes), out = {}; edges.forEach(([a, b]) => { out[a] = Math.min(out[a] || 99, nodes[b]); });
+    names.forEach((n) => { if (!inc[n] && !/^Battery/.test(n)) nodes[n] = Math.max(0, out[n] - 1); });
+    const cols = []; names.forEach((n) => (cols[nodes[n]] = cols[nodes[n]] || []).push(n));
+    const W = 1240, bw = Math.min(236, (W - 70 * (cols.length - 1)) / cols.length), step = (W - bw) / Math.max(1, cols.length - 1), tall = Math.max(...cols.map((c) => c.length)), bh = 68, gap = 24, H = tall * (bh + gap) + 10, pos = {};
+    cols.forEach((c, i) => c.forEach((n, j) => { pos[n] = [i * step, (H - (c.length * (bh + gap) - gap)) / 2 + j * (bh + gap)]; }));
+    const power = (a, b) => /^(Battery|Power)/.test(a) && !/Pixhawk|controller/i.test(b) || /motors$/.test(b) && /ESC/.test(a);
+    const wrap = (t, n) => { const w = t.split(' '), l = ['']; w.forEach((q) => { if ((l[l.length - 1] + ' ' + q).trim().length > n) l.push(q); else l[l.length - 1] = (l[l.length - 1] + ' ' + q).trim(); }); return l.length > 2 ? [l[0], l.slice(1).join(' ').slice(0, n - 1).replace(/[ ,]+$/, '') + '…'] : l; };
+    let g = '';
+    edges.forEach(([a, b]) => { const p = pos[a], q = pos[b], x1 = p[0] + bw, y1 = p[1] + bh / 2, x2 = q[0], y2 = q[1] + bh / 2, same = x2 <= x1, m = (x1 + x2) / 2; g += `<path${power(a, b) ? ' class="pw"' : ''} d="${same ? `M${f(p[0] + bw / 2)} ${f(p[1] < q[1] ? p[1] + bh : p[1])}V${f(p[1] < q[1] ? q[1] : q[1] + bh)}` : nodes[b] - nodes[a] > 1 ? `M${f(x1)} ${f(y1)}C${f(x1 + 90)} ${f(H * 1.28)} ${f(x2 - 90)} ${f(H * 1.28)} ${f(x2)} ${f(y2)}` : `M${f(x1)} ${f(y1)}C${f(m)} ${f(y1)} ${f(m)} ${f(y2)} ${f(x2)} ${f(y2)}`}"/>`; });
+    names.forEach((n) => { const p = pos[n], sub = (inc[n] || []).length === 1 ? wrap(inc[n][0][1], Math.floor(bw / 6.4)) : inc[n] ? [inc[n].length + ' connections, listed below'] : []; g += `<g><rect${/^Battery/.test(n) ? ' class="src"' : ''} x="${f(p[0])}" y="${f(p[1])}" width="${f(bw)}" height="${bh}"/><text x="${f(p[0] + 14)}" y="${f(p[1] + (sub.length === 2 ? 23 : sub.length ? 30 : 40))}">${X(n)}</text>${sub.map((s, i) => `<text class="s" x="${f(p[0] + 14)}" y="${f(p[1] + (sub.length === 2 ? 41 : 49) + i * 15)}">${X(s)}</text>`).join('')}</g>`; });
+    return `<svg class="wire" viewBox="-2 0 ${W + 4} ${f(H)}" role="img" aria-label="Wiring diagram. The same connections are listed below.">${g}</svg>`;
   }
-  return { dims, shape, lineup };
+  return { dims, shape, wiring };
 });

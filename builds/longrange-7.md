@@ -4,6 +4,12 @@
 
 **Go far, come back.**
 
+![7 inch Long Range](../docs/assets/renders/longrange-7.jpg)
+
+![7 inch Long Range, taken apart, with every part named](../docs/assets/renders/longrange-7-parts.jpg)
+
+[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=longrange-7)
+
 | | |
 |---|---|
 | Good for | Mountain cruising, Long-range video, Searching large areas |
