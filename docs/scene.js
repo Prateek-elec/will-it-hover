@@ -296,8 +296,16 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
     renderer.shadowMap.autoUpdate = !(S.mode === 'fleet' && S.t >= 1 && !calm); if (!renderer.shadowMap.autoUpdate && ++beat % 6 === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, cam);
   }
-  let quality = 1, slow = 0, seen = 0;
-  const pace = (ms) => { if (ms > 100) return; seen++; if (ms > 21) slow++; if (seen < 90) return; if (slow > 50 && quality > .55) { quality *= .8; resize(); } seen = slow = 0; };
+  // Slow frames lower the drawing size a little. When the computer has time again the sharpness comes back.
+  // If that turns out to be too much, wait longer before the next try, so the picture does not keep changing.
+  let quality = 1, slow = 0, seen = 0, good = 0, hold = 3, raised = false;
+  const pace = (ms) => {
+    if (ms > 100) return; seen++; if (ms > 21) slow++; if (seen < 90) return;
+    if (slow > 50) { good = 0; if (raised) { hold = Math.min(40, hold * 2); raised = false; } if (quality > .7) { quality = Math.max(.64, quality * .8); resize(); } }
+    else if (slow < 9 && quality < 1) { if (++good >= hold) { good = 0; quality = Math.min(1, quality * 1.25); raised = true; resize(); } }
+    else { good = 0; if (quality === 1) raised = false; }
+    seen = slow = 0;
+  };
   function resize() { const r = canvas.getBoundingClientRect(); S.w = r.width; S.h = r.height; renderer.setPixelRatio(still || manual ? 1 : Math.min(devicePixelRatio, S.w < 860 ? 1.5 : 2) * quality); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; }
 
   let drag = null, moved = 0, pinch = 0; const ray = new THREE.Raycaster(), touches = new Map(), zoom = (f) => { S.zoomT = Math.max(.6, Math.min(3.2, S.zoomT * f)); };
