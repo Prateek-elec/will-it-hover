@@ -1,6 +1,6 @@
 <div align="center">
 
-<a href="https://prateek-elec.github.io/will-it-hover/"><img src="docs/assets/hero.webp" alt="Animation: six drones and planes in 3D, coming apart and going back together" width="100%"></a>
+<a href="https://prateek-elec.github.io/will-it-hover/"><img src="docs/assets/demo.webp" alt="Screen recording of the website: flying a drone through gates, switching drones, taking one apart, an X-ray view, picking parts, and testing if the drone will hover" width="100%"></a>
 
 # Will It Hover?
 
