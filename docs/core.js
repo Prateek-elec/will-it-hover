@@ -109,6 +109,7 @@
     range('motor-volts', 'Motor voltage', c.motor.cells);
     range('esc-volts', 'ESC voltage', c.esc.cells);
 
+    const share = c.battery.weight_g / r.auw_g; if (share > .55) add('pack-size', 'Battery size', 'warn', `The battery is ${Math.round(share * 100)}% of the total weight. Check that it fits the frame, and expect slow handling`);
     if (S !== r.bench_cells) add('bench', 'Thrust data', 'warn', `Measured on ${r.bench_cells}S and scaled to ${S}S, so treat thrust and flight time as rough`);
 
     const a = r.max_motor_a, e = c.esc;

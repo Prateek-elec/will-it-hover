@@ -32,7 +32,7 @@ Ten drones and UAVs, from a 45 g whoop to a 27 kg crop sprayer. Every build has 
 |---|---:|---:|---:|---|---|
 | [**75 mm Whoop**](builds/whoop-75.md) | 45 g | see build | - | Beginner | Sold as a kit |
 | [**3.5 inch Cinewhoop**](builds/cine-35.md) | 550 g | ~8 min | 7.4:1 | Intermediate | Calculated only |
-| [**5 inch Freestyle**](builds/freestyle-5.md) | 620 g | ~11 min | 10.0:1 | Intermediate | Calculated only |
+| [**5 inch Freestyle**](builds/freestyle-5.md) | 620 g | ~11 min | 9.9:1 | Intermediate | Calculated only |
 | [**7 inch Long Range**](builds/longrange-7.md) | 950 g | ~19 min | 11.9:1 | Advanced | Calculated only |
 | [**10 inch Payload**](builds/heavy-10.md) | 2.8 kg | ~12 min | 5.0:1 | Advanced | Calculated only |
 | [**500 mm Developer Drone**](builds/dev-500.md) | 1.7 kg | ~16 min | 3.2:1 | Beginner to intermediate | Sold as a kit |
@@ -97,7 +97,7 @@ That is one comparison, not proof for every build. Known limits:
 
 Ideas, not promises. Help with any of them is welcome.
 
-- **More parts.** The goal finder can only suggest what is in the data: 8 motors and 7 batteries today. This would improve it most.
+- **More parts.** The site can only suggest what is in the data: 17 motors and 7 batteries today. This would improve it most.
 - **Measured flight times.** One comparison is not enough. Real reports would show how far off the calculator is.
 - **Range and wind.** This needs measured cruise power, which bench tables do not give.
 - **Works offline.** Useful at a field with no signal.

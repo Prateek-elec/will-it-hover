@@ -21,9 +21,9 @@
 
 | Takeoff weight | Hover time | Thrust-to-weight | Hover power | Full-throttle current |
 |---|---|---|---|---|
-| 620 g | ~11 min | 10.0:1 | 129 W | 141 A |
+| 620 g | ~11 min | 9.9:1 | 129 W | 141 A |
 
-Steady hover to 20 % battery, no extra payload. 109 g of the weight is estimated. Hover is below the lowest bench-test point, so the time is extrapolated.
+Steady hover to 20 % battery, no extra payload. 91 g of the weight is estimated. Hover is below the lowest bench-test point, so the time is extrapolated.
 
 ## Parts
 
@@ -31,13 +31,13 @@ Steady hover to 20 % battery, no extra payload. 109 g of the weight is estimated
 |---|---:|---:|
 | [TBS Source One V5 5" frame](https://www.racedayquads.com/products/tbs-source-one-v5-5-freestyle-long-range-frame) | 1 | 124 g |
 | [T-Motor P2207 V2 1950KV](https://www.ligpower.com/product/p2207-v2-kv1950-fpv-motor.html) | 4 | 135 g |
-| [T-Motor T5146 3-blade](https://pyrodrone.com/collections/t-motor-products/products/t-motor-t5146-propeller-set-of-4) *(est.)* | 4 | 18 g |
+| [T-Motor T5146 3-blade](https://pyrodrone.com/collections/t-motor-products/products/t-motor-t5146-propeller-set-of-4) | 4 | 20 g |
 | [SpeedyBee BLS 60A 4-in-1](https://www.unmannedtechshop.co.uk/products/speedybee-bls-60a-30x30-4-in-1-esc) | 1 | 24 g |
 | [SpeedyBee F405 V4](https://www.speedybee.com/speedybee-f405-v4-bls-60a-30x30-fc-esc-stack/) *(est.)* | 1 | 11 g |
 | [CNHL Black 6S 1300 mAh 100C](https://www.myfpvstore.com/batteries/mini-quad-batteries/cnhl-black-series-1300mah-22-2v-6s-100c-lipo-battery) | 1 | 230 g |
 | Camera, video transmitter, antenna *(est.)* | 1 | 45 g |
 | Receiver, wiring, screws, straps *(est.)* | 1 | 35 g |
-| **Takeoff weight** | | **620 g** |
+| **Takeoff weight** | | **622 g** |
 
 ## Compatibility check
 
@@ -52,7 +52,7 @@ Steady hover to 20 % battery, no extra payload. 109 g of the weight is estimated
 | ❔ Unknown | Motor mounting holes | Hole pattern not confirmed for both parts. Check before buying |
 | ✅ OK | Stack mounting | ESC 30.5x30.5, FC 30.5x30.5; frame 20x20, 30.5x30.5 |
 | ✅ OK | Battery connector | Both XT60 |
-| ✅ OK | Thrust-to-weight | 10.0:1, target for this class 5:1 or more |
+| ✅ OK | Thrust-to-weight | 9.9:1, target for this class 5:1 or more |
 | ✅ OK | Hover throttle | Below 50 % (lighter than the lowest bench-test point) |
 
 ### Notes on the parts

@@ -35,9 +35,11 @@
   const by = (l, id) => l.find((x) => x.id === id), inside = (n, r) => n >= r[0] && n <= r[1];
   // A frame belongs to the layout nearest in size, with the same kind of propeller guard.
   function layout(f, builds, db) { let best = null, d = Infinity; for (const b of builds) { if (b.kind !== 'parts') continue; const g = by(db.frames, b.parts.frame), q = Math.abs(Math.log(f.wheelbase_mm / g.wheelbase_mm)) + (!!f.ducted !== !!g.ducted ? 1 : 0); if (q < d) { d = q; best = b; } } return best; }
+  // Propellers much smaller than the layout was drawn for would fly, but badly, so they are not offered.
+  const propOf = (b, db) => by(by(db.motors, b.parts.motor).props, b.parts.prop).diameter_in;
   const pool = {
     frame: (b, db, builds) => db.frames.filter((f) => layout(f, builds, db) === b),
-    motor: (b, db) => { const own = by(db.escs, b.parts.esc).type === 'integrated'; return db.motors.filter((m) => own ? m.id === b.parts.motor : !db.escs.some((e) => e.type === 'integrated' && e.cells[0] >= m.cells[1] - 2 && m.cells[0] > 8)).flatMap((m) => m.props.map((p) => ({ id: m.id + '|' + p.id, motor: m, prop: p }))); },
+    motor: (b, db) => { const own = by(db.escs, b.parts.esc).type === 'integrated'; return db.motors.filter((m) => own ? m.id === b.parts.motor : !db.escs.some((e) => e.type === 'integrated' && e.cells[0] >= m.cells[1] - 2 && m.cells[0] > 8)).flatMap((m) => m.props.filter((p) => p.diameter_in >= propOf(b, db) * .8).map((p) => ({ id: m.id + '|' + p.id, motor: m, prop: p }))); },
     battery: (b, db) => db.batteries,
     esc: (b, db) => { const t = by(db.escs, b.parts.esc).type; return db.escs.filter((e) => e.type === t); },
     fc: (b, db) => db.fcs,
@@ -45,9 +47,10 @@
   const needsFc = (b, e) => e.type === '4in1' ? !e.includes_fc : !!b.parts.fc;
   const put = (parts, k, id) => k === 'motor' ? { ...parts, motor: id.split('|')[0], prop: id.split('|')[1] } : { ...parts, [k]: id };
   function cost(b, r, goal) {
-    let c = 0; for (const k of r.checks) c += k.status === 'fail' ? 100 : k.status === 'warn' ? 1.5 : k.status === 'unknown' ? .5 : 0;
+    let c = 0; for (const k of r.checks) c += k.status === 'fail' ? 100 : k.status === 'warn' ? k.id === 'connector' ? .6 : 1.5 : k.status === 'unknown' ? .5 : 0;
     const t = r.hover_min || .1, w = r.twr / (b.min_twr || 2); if (t < goal.minutes) c += 1 + 8 * (goal.minutes - t) / goal.minutes;
-    const lt = Math.log(t), lw = Math.log(w), lm = Math.log(r.auw_g / 1000);
+    // Thrust past 1.8 times the target only counts for people who asked for power.
+    const lt = Math.log(t), lw = Math.log(goal.want === 'thrust' ? w : Math.min(w, 1.8)), lm = Math.log(r.auw_g / 1000);
     return c + ({ time: -4 * lt - .3 * lw, thrust: -4 * lw - .4 * lt, light: 4 * lm - .4 * lt - .2 * lw }[goal.want] || -1.6 * lt - 1.2 * lw);
   }
   const judge = (A, b, db, parts, goal) => { const r = A.analyse(b, db, { parts, payload_g: goal.payload_g, air: goal.air }); return { parts, r, cost: cost(b, r, goal) }; };

@@ -29,6 +29,7 @@ test('the builder always reaches a working aircraft by taking the top suggestion
       if (s === 'fc' && !P.needsFc(b, db.escs.find((e) => e.id === picks.esc))) continue;
       const L = P.suggest(A, b, db, builds, picks, goal, s); assert.ok(L.length && !L[0].blocked, `${j.id} ${s}`); for (const q of L.filter((x) => x.blocked)) assert.ok(q.blocked.length > 10); picks = P.put(picks, s, L[0].id);
     }
+    const prop = (id, m) => db.motors.find((x) => x.id === m).props.find((x) => x.id === id).diameter_in; assert.ok(prop(picks.prop, picks.motor) >= prop(b.parts.prop, b.parts.motor) * .8, `${j.id} propeller suits the size`);
     const r = A.analyse(b, db, { parts: { fc: null, ...picks }, payload_g: goal.payload_g }); assert.notEqual(r.verdict, 'fail', j.id); assert.ok(r.hover_min >= j.minutes * .8, `${j.id} hovers ${r.hover_min}`);
   }
 });
@@ -43,4 +44,8 @@ test('another cell count scales thrust and current, and says so', () => {
 });
 test('a 4-in-1 ESC without a controller on it needs one', () => {
   const b = builds.find((x) => x.id === 'cine-35'), id = db.escs.find((e) => e.type === '4in1' && !e.includes_fc).id; assert.equal(A.analyse(b, db, { parts: { esc: id } }).checks.find((c) => c.id === 'fc').status, 'fail'); assert.ok(!A.analyse(b, db).checks.some((c) => c.id === 'fc'));
+});
+
+test('no thrust table is better than physics allows', () => {
+  for (const m of db.motors) for (const p of m.props) for (const [, g, , w] of p.table) { const T = g * .00981, area = Math.PI * (p.diameter_in * .0254) ** 2 / 4, ideal = Math.sqrt(T ** 3 / (2 * 1.225 * area)); assert.ok(ideal / w < (p.diameter_in < 8 ? .62 : .85), `${m.id} ${p.id} at ${g} g: ${(ideal / w).toFixed(2)}`); }
 });

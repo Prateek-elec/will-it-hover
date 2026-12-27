@@ -6,7 +6,7 @@ import { createWorld, createPilot, gateAt } from './world.js';
 
 const MM = 0.01, INK = 0x14171b;
 // Outer motor diameter and body height in mm, battery L x W x H in mm (maker or shop listings).
-const CAN = { 'oddity-2006-2150': [25.6, 15], 'tmotor-p2207v2-1950': [28.1, 19], 'thobby-bf-2207-1950': [28.1, 19], 'hw-2807-1300': [34, 20.5], 'tmotor-3115-900': [37.5, 29], 'air2216ii-920': [28, 26], 'mn5008-340': [55.6, 28], 'hw-x6-plus': [82, 46] };
+const CAN = { 'axisflying-c206-2100': [26, 18], 'oddity-2006-2150': [25.6, 15], 'tmotor-p2207v2-1950': [28.1, 19], 'thobby-bf-2207-1950': [28.1, 19], 'hw-2807-1300': [34, 20.5], 'tmotor-3115-900': [37.5, 29], 'air2216ii-920': [28, 26], 'mn5008-340': [55.6, 28], 'hw-x6-plus': [82, 46] };
 const PACK = { 'cnhl-6s-1300': [76, 47, 35], 'gnb-6s-3000': [138, 44, 32], 'gnb-6s-3000-liion': [138, 44, 38], 'cnhl-6s-5000': [146, 56, 51], 'tattu-6s-10000': [182, 72, 52], 'hrb-4s-5000': [155, 48, 32], 'tattu-12s-16000': [224, 163, 90] };
 export const COLORS = { 'whoop-75': '#ffd21f', 'cine-35': '#2fd3c0', 'freestyle-5': '#ff5b22', 'longrange-7': '#68b4ff', 'heavy-10': '#ff86ad', 'dev-500': '#b4e33d', 'endurance-17': '#bda0ff', 'agri-10l': '#4fd06a', 'foam-plane': '#ffb347', 'vtol-1200': '#ff7466' };
 
