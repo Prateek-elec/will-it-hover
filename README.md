@@ -62,6 +62,7 @@ The insides show a typical layout for each kind of part, not a teardown of the e
 - **You can open every part.** Click a motor, ESC, battery or GPS. It flies out, opens up, and the site explains what it is, how it works, why this build uses it and how it fails. It can read the explanation aloud.
 - **You can fly it.** Press Fly and race any aircraft around eight gates, in chase view or pilot view.
 - **You can build your own.** [Start here](https://prateek-elec.github.io/drone-build-atlas/#make). Say what the drone is for, then pick one part at a time. The best match is on top with its flight time and thrust, parts that will not work say why, and the drone comes together in 3D.
+- **Will it hover?** The builder tests your finished drone on a hot afternoon, a high mountain, an old battery and 20% extra weight, then names the one part to swap for the most extra flight time.
 - **It finds a build for your job.** Say how much to carry and how long to hover. It tries every motor, propeller, ESC and battery in the data and shows what works.
 - **It knows thin air.** Set the altitude and temperature to see what they cost in flight time and thrust.
 - **It helps you finish.** A shopping list adds up your own local prices, and you can tick off build steps. Both are saved only in your browser.
@@ -93,11 +94,17 @@ That is one comparison, not proof for every build. Known limits:
 - Light quads hover below the lowest throttle the maker tested, so their times are extrapolated.
 - Prices are left out because they change weekly and differ by country.
 
+## Is this the right tool for you?
+
+For FPV shopping with live prices from many stores, try [FPVBuilder](https://fpvbuilder.io/en/drone-builder), which tracks far more parts than we do. For motor heat and deep tuning of the numbers, try [eCalc](https://www.ecalc.ch/xcoptercalc.php).
+
+Use this one to understand each part, to see how a drone holds up on a bad day, or to build something bigger than FPV: mapping, payload and crop spraying. Every thrust table links to its source, and unknown values are shown as unknown.
+
 ## What could come next
 
 Ideas, not promises. Help with any of them is welcome.
 
-- **More parts.** The site can only suggest what is in the data: 17 motors and 7 batteries today. This would improve it most.
+- **More parts.** The site can only suggest what is in the data: 17 motors and 17 batteries today. This would improve it most.
 - **Measured flight times.** One comparison is not enough. Real reports would show how far off the calculator is.
 - **Range and wind.** This needs measured cruise power, which bench tables do not give.
 - **Works offline.** Useful at a field with no signal.

@@ -49,3 +49,18 @@ test('a 4-in-1 ESC without a controller on it needs one', () => {
 test('no thrust table is better than physics allows', () => {
   for (const m of db.motors) for (const p of m.props) for (const [, g, , w] of p.table) { const T = g * .00981, area = Math.PI * (p.diameter_in * .0254) ** 2 / 4, ideal = Math.sqrt(T ** 3 / (2 * 1.225 * area)); assert.ok(ideal / w < (p.diameter_in < 8 ? .62 : .85), `${m.id} ${p.id} at ${g} g: ${(ideal / w).toFixed(2)}`); }
 });
+
+test("the maker's pack limit is used instead of the C rating", () => {
+  const b = builds.find((x) => x.id === 'endurance-17'), r = A.analyse(b, db), k = r.checks.find((c) => c.id === 'battery-amps'); assert.equal(r.battery_a, 70); assert.equal(k.status, 'warn'); assert.match(k.detail, /200 A pulses/);
+});
+test('autopilot jobs only offer controllers that run an autopilot', () => {
+  const j = P.JOBS.find((x) => x.id === 'learn'), b = builds.find((x) => x.id === j.base), L = P.suggest(A, b, db, builds, {}, { payload_g: 0, minutes: 12, want: 'balanced' }, 'fc'); assert.ok(L.length > 1); assert.ok(L.every((q) => q.item.firmware.some((w) => w === 'ArduPilot' || w === 'PX4')));
+});
+
+test('will it hover: hard days are never easier than a normal one, and a hopeless load says no', () => {
+  for (const b of parts) { const D = P.days(A, b, db, {}, { payload_g: b.payload_g || 0 }), n = D[0]; for (const d of D) { assert.ok(d.min <= n.min + 1e-9 && d.twr <= n.twr + 1e-9, `${b.id} ${d.id}`); } assert.ok(D.at(-1).min <= Math.min(...D.map((d) => d.min)) + 1e-9, b.id); }
+  const b = builds.find((x) => x.id === 'cine-35'); assert.equal(P.days(A, b, db, {}, { payload_g: 6000 })[0].status, 'fail');
+});
+test('the suggested swap really adds time and no new problem', () => {
+  let n = 0; for (const b of parts) { const base = A.analyse(b, db), s = P.swap(A, b, db, builds, { ...b.parts }, { payload_g: b.payload_g || 0 }); if (!s) continue; n++; assert.ok(s.to.hover_min >= base.hover_min + 1 || b.payload_g); assert.ok(s.to.checks.filter((k) => k.status === 'fail').length <= s.from.checks.filter((k) => k.status === 'fail').length); } assert.ok(n > 2);
+});

@@ -38,11 +38,12 @@
   // Propellers much smaller than the layout was drawn for would fly, but badly, so they are not offered.
   const propOf = (b, db) => by(by(db.motors, b.parts.motor).props, b.parts.prop).diameter_in;
   const pool = {
-    frame: (b, db, builds) => db.frames.filter((f) => layout(f, builds, db) === b),
+    frame: (b, db, builds) => db.frames.filter((f) => layout(f, builds, db) === b && !(f.max_prop_in && f.max_prop_in < propOf(b, db) * .8)),
     motor: (b, db) => { const own = by(db.escs, b.parts.esc).type === 'integrated'; return db.motors.filter((m) => own ? m.id === b.parts.motor : !db.escs.some((e) => e.type === 'integrated' && e.cells[0] >= m.cells[1] - 2 && m.cells[0] > 8)).flatMap((m) => m.props.filter((p) => p.diameter_in >= propOf(b, db) * .8).map((p) => ({ id: m.id + '|' + p.id, motor: m, prop: p }))); },
     battery: (b, db) => db.batteries,
     esc: (b, db) => { const t = by(db.escs, b.parts.esc).type; return db.escs.filter((e) => e.type === t); },
-    fc: (b, db) => db.fcs,
+    // Autopilot jobs need a controller that runs ArduPilot or PX4.
+    fc: (b, db) => { const own = by(db.fcs, b.parts.fc), auto = own && !own.firmware.includes('Betaflight'); return db.fcs.filter((f) => !auto || f.firmware.some((w) => w === 'ArduPilot' || w === 'PX4')); },
   };
   const needsFc = (b, e) => e.type === '4in1' ? !e.includes_fc : !!b.parts.fc;
   const put = (parts, k, id) => k === 'motor' ? { ...parts, motor: id.split('|')[0], prop: id.split('|')[1] } : { ...parts, [k]: id };
@@ -73,6 +74,28 @@
     tag('Longest flight', (o) => Math.round(o.r.hover_min)); tag('Most thrust for its weight', (o) => o.r.twr); tag('Lightest', (o) => -o.r.auw_g); return all;
   }
 
+  // "Will it hover?": the same drone on days that are harder than the bench test.
+  const DAYS = [
+    { id: 'normal', name: 'Normal day', text: 'Your settings' },
+    { id: 'hot', name: 'Hot afternoon', text: '45 °C', air: (a) => ({ alt_m: a.alt_m, temp_c: 45 }) },
+    { id: 'high', name: 'High mountain', text: '3500 m, 5 °C', air: () => ({ alt_m: 3500, temp_c: 5 }) },
+    { id: 'old', name: 'Old battery', text: '80% of its capacity left', cap: .8 },
+    { id: 'heavy', name: 'Heavier than planned', text: '20% more weight', load: .2 },
+    { id: 'worst', name: 'All of it at once', text: '3500 m, 25 °C, old battery, 20% more weight', air: () => ({ alt_m: 3500, temp_c: 25 }), cap: .8, load: .2 }];
+  function days(A, b, db, parts, goal) {
+    const air = goal.air || { alt_m: 0, temp_c: 15 }, load = goal.payload_g || 0, run = (d, extra) => A.analyse(b, db, { parts, payload_g: load + extra, air: d.air ? d.air(air) : air }), base = run({}, 0);
+    return DAYS.map((d) => { const r = run(d, d.load ? base.auw_g * d.load : 0), min = r.hover_min ? r.hover_min * (d.cap || 1) : 0, twr = r.twr; return { ...d, min, twr, status: !min || twr < 1.3 ? 'fail' : twr < Math.min(2, b.min_twr || 2) || min < 3 ? 'warn' : 'pass' }; });
+  }
+  // The one part to change for the most extra hover time, without adding a new problem.
+  function swap(A, b, db, builds, parts, goal) {
+    const go = (p) => A.analyse(b, db, { parts: p, payload_g: goal.payload_g, air: goal.air }), bad = (r) => r.checks.reduce((n, k) => n + ({ fail: 100, warn: 1, unknown: .01 }[k.status] || 0), 0), now = go(parts), limit = Math.min(now.twr, (b.min_twr || 2) * 1.1); let best = null;
+    for (const k of ['motor', 'battery', 'esc', 'frame']) for (const o of pool[k](b, db, builds)) {
+      const p = put(parts, k, o.id); if (k === 'esc' && needsFc(b, o) !== !!parts.fc) continue; if (p[k] === parts[k] && (k !== 'motor' || p.prop === parts.prop)) continue; const r = go(p), gain = (r.hover_min || 0) - (now.hover_min || 0);
+      if (gain >= 1 && r.twr >= limit && bad(r) <= bad(now) + .02 && (!best || gain > best.gain)) best = { kind: k, id: o.id, name: k === 'motor' ? `${o.motor.name} with ${o.prop.name}` : o.name, gain, from: now, to: r };
+    }
+    return best;
+  }
+
   // Unit prices are the visitor's own. Lines without a price are counted, never guessed.
   function total(lines, price) { let sum = 0, priced = 0; for (const l of lines) { const p = price[l.label]; if (p > 0) { sum += p * l.qty; priced++; } } return { sum, priced, of: lines.length }; }
   const shop = (r) => r.lines.filter((l) => l.label !== 'Payload');
@@ -82,5 +105,5 @@
   }
   // Storage can be blocked or full. The page must still work then.
   const store = { get(k, d) { try { return JSON.parse(localStorage.getItem('atlas:' + k)) || d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('atlas:' + k, JSON.stringify(v)); return true; } catch (e) { return false; } } };
-  return { JOBS, STEPS, layout, needsFc, put, complete, suggest, find, total, shop, csv, store, maxPayload };
+  return { days, swap, JOBS, STEPS, layout, needsFc, put, complete, suggest, find, total, shop, csv, store, maxPayload };
 });

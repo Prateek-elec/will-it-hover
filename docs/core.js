@@ -92,7 +92,8 @@
     const r = {
       config: c, lines, auw_g: auw, estimated_g: estimated,
       air, bench_cells: bench, twr: top * air * c.n / auw, max_total_a: maxCurrent * vs * vs * Math.max(1, air) * c.n, max_motor_a: maxCurrent * vs * vs * Math.max(1, air), // thin air never relaxes a current check
-      battery_a: c.battery.c * c.battery.mah / 1000, energy_wh: wh,
+      // The maker's pack limit wins over the C rating.
+      battery_a: c.battery.cont_a || c.battery.c * c.battery.mah / 1000, energy_wh: wh,
       hover: canHover ? hover : null, hover_w: hoverW, hover_min: hoverW ? wh * USABLE / hoverW * 60 : null,
       spacing_mm: neighbourSpacing(c.frame.wheelbase_mm, c.n), prop_mm: c.prop.diameter_in * IN,
     };
@@ -119,7 +120,7 @@
       c.motor.peak_a ? `${a.toFixed(1)} A with this prop, motor peak rating ${c.motor.peak_a} A` : 'No peak rating published');
     const need = r.max_total_a, have = r.battery_a;
     add('battery-amps', 'Battery current', have >= need ? 'pass' : r.hover && have >= r.hover.current * c.n * 1.5 ? 'warn' : 'fail',
-      `${need.toFixed(0)} A at full throttle, pack rated ${have.toFixed(0)} A${have < need ? '. Full throttle would overload this pack' : ''}`);
+      `${need.toFixed(0)} A at full throttle, pack rated ${have.toFixed(0)} A${have < need ? '. ' + (c.battery.pulse_a >= need ? `Short bursts are fine: the maker allows ${c.battery.pulse_a} A pulses` : 'Full throttle would overload this pack, so limit the throttle or pick a stronger one') : ''}`);
 
     const gap = r.spacing_mm - r.prop_mm;
     add('prop-fit', 'Propeller clearance', gap < 0 ? 'fail' : gap < 10 ? 'warn' : 'pass',

@@ -47,7 +47,7 @@ Steady hover to 20 % battery, no extra payload. 91 g of the weight is estimated.
 | ✅ OK | ESC voltage | 6S pack, rated 3-6S |
 | ✅ OK | ESC current | 35.3 A per motor at full throttle, ESC rated 60 A continuous, 80 A burst |
 | ✅ OK | Motor current | 35.3 A with this prop, motor peak rating 39.3 A |
-| ⚠️ Caution | Battery current | 141 A at full throttle, pack rated 130 A. Full throttle would overload this pack |
+| ⚠️ Caution | Battery current | 141 A at full throttle, pack rated 130 A. Full throttle would overload this pack, so limit the throttle or pick a stronger one |
 | ✅ OK | Propeller clearance | 30 mm between neighbouring prop tips (130 mm props, 160 mm spacing, assuming a regular layout) |
 | ❔ Unknown | Motor mounting holes | Hole pattern not confirmed for both parts. Check before buying |
 | ✅ OK | Stack mounting | ESC 30.5x30.5, FC 30.5x30.5; frame 20x20, 30.5x30.5 |

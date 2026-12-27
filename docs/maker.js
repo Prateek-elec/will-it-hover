@@ -27,11 +27,13 @@ window.AtlasMaker = function (o) {
       h += `<h2>What matters to you?</h2><label class="q">Extra weight to carry <output id="q-l"></output><input type="range" id="m-load" min="0" max="${LOADS.filter((q) => q <= max).length - 1}" value="${LOADS.indexOf(goal.payload_g)}"></label><label class="q">Hover for at least <output id="q-m"></output><input type="range" id="m-min" min="3" max="45" value="${goal.minutes}"></label>
         <fieldset><legend>Put first</legend>${WANT.map((w) => `<label><input type="radio" name="want" value="${w[0]}"${goal.want === w[0] ? ' checked' : ''}><span>${w[1]}</span></label>`).join('')}</fieldset><button class="act next" data-a="start">Choose the parts</button><button class="act alt next" data-a="auto">Pick the best of everything for me</button>`;
     } else if (step === 'done') {
-      const r = best.r, bad = r.checks.filter((c) => c.status !== 'pass'), met = r.hover_min >= goal.minutes; left('Your drone <br>is ready', numbers());
-      h += `<h2>${r.verdict === 'fail' ? 'Something needs fixing' : 'Your parts work together'}</h2><p class="lead">${met ? `It should hover about ${Math.round(r.hover_min)} minutes. You asked for ${goal.minutes}.` : `It should hover about ${Math.round(r.hover_min || 0)} minutes, under the ${goal.minutes} you asked for. Go back and try another battery, or carry less.`}</p>
-        <table>${steps().map((k) => { const c = r.config, i = c[k]; return `<tr><th>${SHORT[k]}</th><td>${i.link ? `<a href="${esc(i.link)}" rel="noopener">${esc(i.name)}</a>` : esc(i.name)}${k === 'motor' ? ` × ${c.n}, with ${esc(c.prop.name)}` : ''}</td></tr>`; }).join('')}</table>
+      const D = P.days(A, b, db, best.parts, goal), W = P.swap(A, b, db, builds, best.parts, goal), r = best.r, bad = r.checks.filter((c) => c.status !== 'pass'), met = r.hover_min >= goal.minutes; left('Your drone <br>is ready', numbers());
+      h += `<h2>${r.verdict === 'fail' ? 'Something needs fixing' : bad.some((c) => c.status === 'warn') ? 'It works, with a caution' : bad.length ? 'It fits, with something to confirm' : 'Your parts work together'}</h2><p class="lead">${met ? `It should hover about ${Math.round(r.hover_min)} minutes. You asked for ${goal.minutes}.` : `It should hover about ${Math.round(r.hover_min || 0)} minutes, under the ${goal.minutes} you asked for. Go back and try another battery, or carry less.`}</p>
+        <h3>Will it hover?</h3><ul class="days">${D.map((d) => `<li class="${d.status}">${icon(d.status)}<span>${d.name}<small>${d.text}</small></span><b>${d.min && d.status !== 'fail' ? Math.round(d.min) + ' min' : 'No'}</b></li>`).join('')}</ul><p class="note">Worked out from the thrust tables, not flown. Caution means it lifts, but with little thrust to spare or under 3 minutes.</p>
+        ${W ? `<div class="swap1"><p><b>The swap that helps most</b>${esc(W.name)} adds about ${Math.round(W.gain)} min of hover. Weight goes from ${kg(W.from.auw_g)} to ${kg(W.to.auw_g)}, thrust-to-weight from ${W.from.twr.toFixed(1)}:1 to ${W.to.twr.toFixed(1)}:1.</p><button class="act" data-w="${W.kind}|${esc(W.id)}">Swap it in</button></div>` : '<p class="note">No single swap in our data adds a minute without causing a new problem.</p>'}
+        <h3>Your parts</h3><table>${steps().map((k) => { const c = r.config, i = c[k]; return `<tr><th>${SHORT[k]}</th><td>${i.link ? `<a href="${esc(i.link)}" rel="noopener">${esc(i.name)}</a>` : esc(i.name)}${k === 'motor' ? ` × ${c.n}, with ${esc(c.prop.name)}` : ''}</td></tr>`; }).join('')}</table>
         ${bad.length ? `<h3>Check before you buy</h3><ul class="checks">${bad.map((k) => `<li>${icon(k.status)}<span>${esc(k.title)}<small>${esc(k.detail)}</small></span></li>`).join('')}</ul>` : '<p>Every check is OK.</p>'}
-        <button class="act next" data-a="shop">Open the shopping list</button><button class="act alt next" data-a="steps">See how to build it</button><button class="act alt next" data-a="fly">Fly it</button><button class="act alt next" data-a="copy">Copy a link to this drone</button>`;
+        ${o.stage() ? '<label class="nm">Name your drone<input id="m-name" maxlength="22" autocomplete="off" placeholder="Night Heron"></label><button class="act next" data-a="pic">Share a picture of it</button>' : ''}<button class="act alt next" data-a="shop">Open the shopping list</button><button class="act alt next" data-a="steps">See how to build it</button><button class="act alt next" data-a="fly">Fly it</button><button class="act alt next" data-a="copy">Copy a link to this drone</button>`;
     } else {
       const L = P.suggest(A, b, db, builds, picks, goal, step), ok = L.filter((q) => !q.blocked), no = L.filter((q) => q.blocked), E = X[step];
       const spec = (q) => { const i = q.item; return { frame: () => `${i.wheelbase_mm} mm, ${i.weight_g} g${i.ducted ? ', with propeller guards' : ''}`, motor: () => `${i.kv} KV, ${i.weight_g} g each, with ${q.prop.name}`, battery: () => `${i.cells}S, ${i.mah} mAh, ${i.weight_g} g`, esc: () => `${i.cont_a} A per motor${i.includes_fc ? ', flight controller included' : ''}`, fc: () => (i.firmware || []).join(', ') }[step](); };
@@ -41,7 +43,7 @@ window.AtlasMaker = function (o) {
         ${ok.length ? `<p class="note">The numbers show the finished drone with this part and the best matches for the rest.</p>${ok.map(opt).join('')}` : '<p class="lead">Nothing in our data fits the parts you picked. Go back and change one.</p>'}
         ${no.length ? `<details class="noway"><summary>${no.length} that will not work here</summary><ul>${no.map((q) => `<li><b>${esc(q.name)}</b><small>${esc(q.blocked)}</small></li>`).join('')}</ul></details>` : ''}`;
     }
-    panel.innerHTML = h; panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap'); panel.scrollTop = 0; if (step === 'goal') read(); panel.focus({ preventScroll: true });
+    url = location.href; panel.innerHTML = h; panel.classList.remove('swap'); void panel.offsetWidth; panel.classList.add('swap'); panel.scrollTop = 0; if (step === 'goal') read(); panel.focus({ preventScroll: true });
   }
   function read() { goal.payload_g = LOADS[$('#m-load').value]; goal.minutes = +$('#m-min').value; goal.want = panel.querySelector('[name=want]:checked').value; $('#q-l').textContent = goal.payload_g ? kg(goal.payload_g) : 'nothing'; $('#q-m').textContent = goal.minutes + ' min'; }
   function choose(k, id) {
@@ -51,15 +53,32 @@ window.AtlasMaker = function (o) {
     const next = steps().find((s) => !picks[s]); step = next || 'done'; show(step === 'done' ? true : k === 'motor' ? ['motor', 'prop'] : [k]); draw(); return L0;
   }
   function auto() { best = P.complete(A, b, db, builds, {}, goal); picks = { ...best.parts }; if (!picks.fc) delete picks.fc; step = 'done'; show(true); draw(); }
-  function open() { if (!live) { live = true; back = document.activeElement; panel.hidden = false; void panel.offsetWidth; o.on(true); } step = 'job'; if (o.stage()) o.stage().ghost([]); draw(); }
+  // A tall picture of the finished drone, made on the visitor's own device.
+  async function picture(btn) {
+    const r = best.r, c = r.config, W = 1080, H = 1350, cv = document.createElement('canvas'), g = cv.getContext('2d'), hue = HUE[b.id], font = getComputedStyle(document.body).fontFamily, name = $('#m-name').value.trim() || 'My drone'; cv.width = W; cv.height = H;
+    const src = o.stage().snap(), box = src.getBoundingClientRect(), pb = panel.getBoundingClientRect(), k = src.width / box.width, side = pb.left > 40, vw = side ? pb.left : box.width, vh = side ? box.height : pb.top, top = side ? vh * .2 : vh * .12, ih = 760, s = Math.min(vw / W, (vh - top) / ih), sw = W * s, sh = ih * s;
+    g.fillStyle = '#0b0d10'; g.fillRect(0, 0, W, H); g.drawImage(src, (vw - sw) / 2 * k, (top + (vh - top - sh) / 2) * k, sw * k, sh * k, 0, 210, W, ih);
+    let f = g.createLinearGradient(0, 210, 0, 330); f.addColorStop(0, '#0b0d10'); f.addColorStop(1, '#0b0d1000'); g.fillStyle = f; g.fillRect(0, 210, W, 120); f = g.createLinearGradient(0, 850, 0, 970); f.addColorStop(0, '#0b0d1000'); f.addColorStop(1, '#0b0d10'); g.fillStyle = f; g.fillRect(0, 850, W, 121);
+    const put = (t, x, y, size, w, col, max) => { do { g.font = `${w} ${size}px ${font}`; } while (max && g.measureText(t).width > max && --size > 20); g.fillStyle = col; g.fillText(t, x, y); };
+    put(name, 60, 170, 128, 900, '#fff', W - 120);
+    [[Math.round(r.hover_min) + ' min', 'estimated hover'], [kg(r.auw_g), 'ready to fly'], [r.twr.toFixed(1) + ':1', 'thrust-to-weight']].forEach((q, i) => { put(q[0], 60 + i * 335, 1060, 72, 900, hue, 315); put(q[1], 60 + i * 335, 1100, 28, 600, '#fff'); });
+    put(`${c.n} × ${c.motor.name}`, 60, 1160, 32, 600, '#c5ccd2', W - 120); put(`${c.battery.name}, ${c.frame.name}`, 60, 1204, 32, 600, '#c5ccd2', W - 120); const D = P.days(A, b, db, best.parts, goal), ok = D.filter((d) => d.status === 'pass').length; put(`Will it hover? Passes ${ok} of ${D.length} tough-day tests`, 60, 1262, 32, 750, hue, W - 120); put('Build yours: ' + (location.host + location.pathname).replace(/\/$/, ''), 60, 1312, 30, 750, '#fff', W - 120);
+    const blob = await new Promise((q) => cv.toBlob(q, 'image/png')), file = new File([blob], name.replace(/[^\w-]+/g, '-').toLowerCase() + '.png', { type: 'image/png' });
+    if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: name, url: location.href }); } catch (e) { /* the visitor closed the share sheet */ } return blob; }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); btn.textContent = 'Picture saved'; return blob;
+  }
+  function backStep() { const L = ['job', 'goal', ...(best ? steps() : []), 'done']; step = L[L.indexOf(step) - 1]; if (step !== 'job' && step !== 'goal') show(); draw(); }
+  // The phone's Back button goes one question back instead of leaving the site.
+  let url = ''; window.addEventListener('popstate', () => { if (!live) return; if (step === 'job') return close(); history.pushState(null, '', url); backStep(); });
+  function open() { if (!live) { live = true; history.pushState(null, '', location.href); back = document.activeElement; panel.hidden = false; void panel.offsetWidth; o.on(true); } step = 'job'; if (o.stage()) o.stage().ghost([]); draw(); }
   function close(quiet) { if (!live) return; live = false; o.on(false); setTimeout(() => { if (!live) panel.hidden = true; }, 500); if (!quiet && back && back.isConnected) back.focus({ preventScroll: true }); }
   panel.addEventListener('input', (e) => { if (step === 'goal' && e.target.closest('input')) read(); });
   panel.addEventListener('click', (e) => {
     const t = e.target.closest('button'); if (!t) return; const d = t.dataset;
     if (d.j) { job = P.JOBS.find((j) => j.id === d.j); b = builds.find((q) => q.id === job.base); picks = {}; best = null; goal = { payload_g: job.payload || 0, minutes: job.minutes, want: job.want, air: o.air() }; o.base(b.id); if (o.stage()) o.stage().ghost([]); step = 'goal'; return draw(); }
-    if (d.o) return choose(step, d.o); if (d.s) { step = d.s; show(); return draw(); }
+    if (d.o) return choose(step, d.o); if (d.w) { const i = d.w.indexOf('|'); return choose(d.w.slice(0, i), d.w.slice(i + 1)); } if (d.s) { step = d.s; show(); return draw(); }
     if (d.a === 'close') return close(); if (d.a === 'start') { read(); picks = {}; step = 'frame'; show(); return draw(); } if (d.a === 'auto') { read(); return auto(); }
-    if (d.a === 'back') { const L = ['job', 'goal', ...(best ? steps() : []), 'done']; step = L[L.indexOf(step) - 1]; if (step !== 'job' && step !== 'goal') show(); return draw(); }
+    if (d.a === 'back') return backStep(); if (d.a === 'pic') return picture(t);
     if (d.a === 'shop' || d.a === 'steps') { close(true); return $(d.a === 'shop' ? '#shop' : '#prog').scrollIntoView(); }
     if (d.a === 'fly') { close(true); return o.fly(); }
     if (d.a === 'copy') navigator.clipboard.writeText(location.href).then(() => { t.textContent = 'Link copied'; }, () => { t.textContent = 'Copy it from the address bar'; });

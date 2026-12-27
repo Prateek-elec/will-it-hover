@@ -48,7 +48,7 @@ Steady hover to 20 % battery, carrying 300 g. 567 g of the weight is estimated.
 | ✅ OK | ESC voltage | 6S pack, rated 6S |
 | ✅ OK | ESC current | 26.4 A per motor at full throttle, ESC rated 40 A continuous |
 | ✅ OK | Motor current | 26.4 A with this prop, motor peak rating 35 A |
-| ✅ OK | Battery current | 106 A at full throttle, pack rated 300 A |
+| ⚠️ Caution | Battery current | 106 A at full throttle, pack rated 70 A. Short bursts are fine: the maker allows 200 A pulses |
 | ✅ OK | Propeller clearance | 28 mm between neighbouring prop tips (432 mm props, 460 mm spacing, assuming a regular layout) |
 | ❔ Unknown | Motor mounting holes | Hole pattern not confirmed for both parts. Check before buying |
 | ✅ OK | Thrust-to-weight | 4.4:1, target for this class 2:1 or more |
@@ -60,6 +60,7 @@ Steady hover to 20 % battery, carrying 300 g. 567 g of the weight is estimated.
 - **Tarot 650 folding frame (TL65B01):** Only one listing found. Confirm the motor plate pattern and maximum prop size with the seller before ordering.
 - **T-Motor MN5008 340KV:** Maker recommends the AIR 40A ESC and 17-18 inch props.
 - **T-Motor AIR 40A:** Recommended by T-Motor for the MN5008 340KV. We only confirmed the 40 A name rating and 6S use through that recommendation.
+- **Tattu 6S 10000 mAh 30C:** Tattu says 30C describes the cells only. Its US page limits the same pack with an EC5 plug to 70 A continuous and 200 A pulse, and we use that here.
 
 ## Learn each part
 
@@ -114,6 +115,7 @@ flowchart LR
 - <https://store.tmotor.com/goods.php?id=368>
 - <https://docs.holybro.com/autopilot/pixhawk-6c>
 - <https://www.gensace.de/tattu-10000mah-22-2v-30c-6s1p-lipo-battery-pack-with-xt90-anti-spark-plug.html>
+- <https://genstattu.com/ta-30c-10000-6s1p-ec5.html>
 
 ---
 
