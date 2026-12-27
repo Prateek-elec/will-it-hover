@@ -3,6 +3,7 @@
 // `--check` changes nothing and fails if any generated file is out of date.
 const fs = require('fs'), path = require('path');
 const { A, ROOT, load, kg, PROOF } = require('./lib.js');
+const X = require('../docs/explain.js');
 const { db, builds } = load(), checkOnly = process.argv.includes('--check'), stale = [];
 function put(rel, text) {
   const p = path.join(ROOT, rel), old = fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : null;
@@ -12,6 +13,7 @@ function put(rel, text) {
 put('docs/data.js', 'window.ATLAS_DATA=' + JSON.stringify({ db, builds, proof: PROOF }) + ';\n');
 
 const SITE = 'https://prateek-elec.github.io/drone-build-atlas/', has = (n) => fs.existsSync(path.join(ROOT, 'docs/assets/renders', n + '.jpg'));
+const kinds = (b) => X.partsOf(b, b.kind === 'parts' ? A.resolve(b, db) : null);
 const MARK = { pass: '✅ OK', warn: '⚠️ Caution', fail: '❌ Problem', unknown: '❔ Unknown' };
 const li = (a) => a.map((x) => `- ${x}`).join('\n'), ol = (a) => a.map((x, i) => `${i + 1}. ${x}`).join('\n');
 for (const b of builds) {
@@ -32,6 +34,7 @@ for (const b of builds) {
     if (b.links) m.push(li(b.links.map((l) => `[${l[0]}](${l[1]})`)));
     src = b.kit.sources;
   }
+  m.push(`## Learn each part\n\nOpen a part to see inside it and read how it works, how to choose one and what goes wrong.\n\n${kinds(b).map((k) => `[${X[k].name}](${SITE}#build=${b.id}&part=${k})`).join(' · ')}`);
   m.push(`## Why this combination\n\n${li(b.why)}`);
   if (b.wiring) {
     const ids = {}, id = (n) => ids[n] || (ids[n] = 'n' + Object.keys(ids).length);

@@ -35,6 +35,12 @@
 - [Flight log, parameters and photos](https://github.com/Prateek-elec/rc-plane-speedybee-wing405)
 - [Analyse your own log](https://github.com/Prateek-elec/ardupilot-log-doctor)
 
+## Learn each part
+
+Open a part to see inside it and read how it works, how to choose one and what goes wrong.
+
+[Fuselage](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=fuselage) · [Wing](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=wing) · [Tail](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=tail) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=prop) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=battery) · [Flight controller](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=fc)
+
 ## Why this combination
 
 - Wings do the lifting: it averaged about 6 A in flight. One 5 inch freestyle motor draws more than that at half throttle.

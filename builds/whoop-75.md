@@ -30,6 +30,12 @@
 | Receiver | ELRS 2.4 GHz, built in |
 | Video | 5.8 GHz analog, up to 400 mW |
 
+## Learn each part
+
+Open a part to see inside it and read how it works, how to choose one and what goes wrong.
+
+[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=prop) · [All-in-one board](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=aio) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=battery) · [Camera](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=camera) · [Video antenna](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=antenna)
+
 ## Why this combination
 
 - At this size, buying ready-built is cheaper than buying parts, and the soldering is too fine for a first project.

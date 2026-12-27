@@ -4,7 +4,7 @@
 
 # Drone Build Atlas
 
-**Every size of drone. Taken apart, in 3D.**
+**Every size of drone. Every part explained, in 3D.**
 
 Ten drones and UAVs, from a 45 g whoop to a 27 kg crop sprayer. Every build has a parts list, wiring, setup steps and a compatibility check. Every part links to its sources, and every estimate is marked.
 
@@ -48,11 +48,18 @@ Models are sized from the parts data and shown at true scale, but the shapes are
 
 Hover time is calculated for a steady hover that lands with 20 % battery left.
 
+## See inside every part
+
+[![Six parts opened up: motor, battery, GPS, ESC, spray tank and tilting motor](docs/assets/renders/parts.jpg)](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=motor)
+
+The insides show a typical layout for each kind of part, not a teardown of the exact product.
+
 ## What makes this different
 
 - **It shows its proof.** Each build is labelled *Flown*, *Sold as a kit* or *Calculated only*. Most are calculated today. [Help change that](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml).
 - **It uses measured thrust.** Hover power comes from bench-test tables for the exact motor and propeller, not a rule of thumb.
 - **It admits what it doesn't know.** If a mounting pattern or weight limit could not be confirmed, the check says *Unknown*. It never counts as a pass.
+- **You can open every part.** Click a motor, ESC, battery or GPS. It flies out, opens up, and the site explains what it is, how it works, why this build uses it and how it fails. It can read the explanation aloud.
 - **You can take it apart.** Every aircraft opens up in 3D with its real part names. Fly it, spin it, or line up all ten at true scale.
 - **You can swap parts.** Change the battery, motor or payload in the builder and see what breaks. Then share the link.
 - **It's open data.** Parts and builds are plain JSON. No affiliate links or paid placements.

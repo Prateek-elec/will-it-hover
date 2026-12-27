@@ -61,6 +61,12 @@ Steady hover to 20 % battery, carrying 300 g. 567 g of the weight is estimated.
 - **T-Motor MN5008 340KV:** Maker recommends the AIR 40A ESC and 17-18 inch props.
 - **T-Motor AIR 40A:** Recommended by T-Motor for the MN5008 340KV. We only confirmed the 40 A name rating and 6S use through that recommendation.
 
+## Learn each part
+
+Open a part to see inside it and read how it works, how to choose one and what goes wrong.
+
+[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=prop) · [ESC](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=esc) · [Flight controller](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=fc) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=battery) · [GPS and compass](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=gps) · [Radio receiver](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=receiver) · [Landing gear](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=gear) · [Payload](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=payload)
+
 ## Why this combination
 
 - Large, slow props lift far more per watt: over 11 g/W here, against about 3 to 5 g/W for a 5 or 7 inch.

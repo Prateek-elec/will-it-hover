@@ -60,6 +60,12 @@ Steady hover to 20 % battery, carrying 10.0 kg. 900 g of the weight is estimated
 - **Hobbywing 80A FOC (built into X6 Plus):** 80 A is the maker's SHORT-duration input rating, not a continuous one.
 - **Tattu Plus 12S 16000 mAh 15C:** Listings range from 4.25 to 4.8 kg depending on version.
 
+## Learn each part
+
+Open a part to see inside it and read how it works, how to choose one and what goes wrong.
+
+[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=prop) · [ESC](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=esc) · [Flight controller](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=fc) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=battery) · [GPS and compass](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=gps) · [Radio receiver](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=receiver) · [Landing gear](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=gear) · [Spray tank](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=tank)
+
 ## Why this combination
 
 - Motor, ESC and prop come as one sealed (IPX6) unit, which matters around chemicals.

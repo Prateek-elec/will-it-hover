@@ -10,7 +10,8 @@
   let cur = builds[2], over = { parts: {} };
 
   const Q = new URLSearchParams(location.search), shot = Q.get('shot');
-  let stage = null, exploded = false, flying = false, fleet = false;
+  const X = window.AtlasExplain, GR = window.AtlasGraphic;
+  let stage = null, exploded = false, flying = false, fleet = false, part = null, isOpen = false, aloud = false, back = null;
   const HUE = { 'whoop-75': '#ffd21f', 'cine-35': '#2fd3c0', 'freestyle-5': '#ff5b22', 'longrange-7': '#68b4ff', 'heavy-10': '#ff86ad', 'dev-500': '#b4e33d', 'endurance-17': '#bda0ff', 'agri-10l': '#4fd06a', 'foam-plane': '#ffb347', 'vtol-1200': '#ff7466' };
   const ICON = { pass: '<path d="M4 12l5 6L20 5"/>', warn: '<path d="M12 3L22 20H2zM12 9v5M12 17v.5"/>', fail: '<path d="M5 5l14 14M19 5L5 19"/>', unknown: '<path d="M8 9a4 4 0 118 0c0 3-4 3-4 6M12 19v.5"/>' };
   const icon = (k) => `<svg class="${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
@@ -18,7 +19,7 @@
   $('#rail').innerHTML = builds.map((b) => `<button data-id="${b.id}" style="--k:${HUE[b.id]}">${mini(b)}<span>${esc(b.short)}</span></button>`).join('');
   const pick = (id) => { cur = builds.find((b) => b.id === id) || cur; const had = Object.keys(over.parts).length; if (had && stage) stage.rebuild(cur, {}); over = { parts: {} }; setFleet(false, true); save(); render(); };
   $('#rail').onclick = (e) => { const t = e.target.closest('button'); if (t) go(t.dataset.id); };
-  function go(id) { if (stage && Object.keys(over.parts).length) stage.rebuild(cur, {}); pick(id); if (stage) stage.select(cur.id); }
+  function go(id) { closePart(true); if (stage && Object.keys(over.parts).length) stage.rebuild(cur, {}); pick(id); if (stage) stage.select(cur.id); }
   function setFleet(on, quiet) { fleet = on; $('#stage').classList.toggle('fleet', on); press('#t-fleet', on); if (stage && !quiet) stage.fleet(on); }
   const press = (s, on) => $(s).setAttribute('aria-pressed', on);
   const setExplode = (on) => { exploded = on; press('#t-explode', on); $('#t-explode').textContent = on ? 'Put together' : 'Take it apart'; if (stage) { stage.explode(on); shift(); } };
@@ -26,42 +27,109 @@
   $('#t-explode').onclick = () => { if (fleet) setFleet(false); if (!exploded) setFly(false); setExplode(!exploded); };
   $('#t-fly').onclick = () => { if (fleet) setFleet(false); if (!flying) setExplode(false); setFly(!flying); };
   $('#t-fleet').onclick = () => { setExplode(false); setFly(false); setFleet(!fleet); };
-  addEventListener('keydown', (e) => { if (/SELECT|INPUT/.test(e.target.tagName) || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; const i = builds.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1); if (builds[i]) go(builds[i].id); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && part) return closePart(); if (/SELECT|INPUT/.test(e.target.tagName) || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return; if (part) { const L = kindsOf(cur); return openPart(L[(L.indexOf(part) + (e.key === 'ArrowRight' ? 1 : L.length - 1)) % L.length]); } const i = builds.indexOf(cur) + (e.key === 'ArrowRight' ? 1 : -1); if (builds[i]) go(builds[i].id); });
 
   // Callouts: labels in a column on the right, ordered by height so lines never cross.
   let tagKey = '';
   function tags() {
-    const show = exploded && stage && !fleet && stage.state.explode > .55; $('#tags').style.opacity = $('#leads').style.opacity = show ? 1 : 0; if (!show) return;
+    pins(); const show = exploded && stage && !fleet && !part && stage.state.explode > .55; $('#tags').classList.toggle('live', show); $('#tags').style.opacity = $('#leads').style.opacity = show ? 1 : 0; if (!show) return;
     const st = stage.state, L = stage.callouts().sort((a, b) => a.y - b.y), key = L.map((l) => l.name).join('|');
-    if (key !== tagKey) { tagKey = key; $('#tags').innerHTML = L.map((l) => `<div class="tag"><b>${esc(l.name)}</b>${esc(l.info || '')}</div>`).join(''); }
-    const small = st.w <= 860, h = small ? 26 : 50, top = small ? 200 : 92, bot = st.h - (small ? 290 : 236), gap = Math.min(h + 7, (bot - top) / Math.max(1, L.length - 1)), ys = []; L.forEach((l, i) => { ys[i] = Math.max(l.y, i ? ys[i - 1] + gap : top); }); for (let i = L.length - 1, lim = bot; i >= 0; i--) { ys[i] = Math.min(ys[i], lim); lim = ys[i] - gap; }
+    if (key !== tagKey) { tagKey = key; $('#tags').innerHTML = L.map((l) => `<button class="tag" tabindex="-1" data-kind="${l.kind}"><b>${esc(l.name)}</b><span>${esc(l.info || '')}</span></button>`).join(''); }
+    const small = st.w <= 860, tight = small || (st.h - 328) / Math.max(1, L.length - 1) < 52, h = small ? 26 : tight ? 28 : 50, top = small ? 200 : 92, bot = st.h - (small ? 290 : 236), gap = Math.min(h + 7, (bot - top) / Math.max(1, L.length - 1)), ys = []; $('#tags').classList.toggle('tight', tight); L.forEach((l, i) => { ys[i] = Math.max(l.y, i ? ys[i - 1] + gap : top); }); for (let i = L.length - 1, lim = bot; i >= 0; i--) { ys[i] = Math.min(ys[i], lim); lim = ys[i] - gap; }
     const el = $('#tags').children, edge = el[0] ? el[0].offsetLeft : st.w; let p = '';
     L.forEach((l, i) => { el[i].style.top = ys[i] - h / 2 + 'px'; p += `<path d="M${edge} ${ys[i].toFixed(1)}H${edge - (small ? 8 : 26)}L${l.x.toFixed(1)} ${l.y.toFixed(1)}"/><circle cx="${l.x.toFixed(1)}" cy="${l.y.toFixed(1)}" r="4"/>`; }); $('#leads').innerHTML = p;
   }
+  // ---- learn a part ----
+  const kindsOf = (b) => X.partsOf(b, b.kind === 'parts' ? A.resolve(b, db, over) : null);
+  function strip() { $('#strip').innerHTML = kindsOf(cur).map((k) => `<button data-kind="${k}" aria-pressed="${k === part}">${esc(X[k].name)}</button>`).join(''); }
+  $('#strip').onclick = $('#tags').onclick = (e) => { const t = e.target.closest('[data-kind]'); if (t) openPart(t.dataset.kind, t); };
+  const item = (k, c) => c && (k === 'prop' ? c.prop : c[k]);
+  const own = (k) => { const c = cur.kind === 'parts' ? A.resolve(cur, db, over) : null, it = item(k, c); return it && it.name ? it : null; };
+  function specs(k) {
+    const it = own(k); if (!it) return ''; const R = [], add = (a, b) => { if (b != null && b !== '') R.push([a, b]); }, S = (a) => Array.isArray(a) ? (a[0] === a[1] ? a[0] : a.join('-')) + 'S' : null, grams = it.weight_g ? it.weight_g + ' g' + (it.weight_estimated ? ' (estimated)' : '') : null;
+    if (k === 'motor') { add('Speed constant', it.kv + ' KV'); add('Battery', S(it.cells)); add('Peak current', it.peak_a && it.peak_a + ' A'); add('Magnets', it.poles); add('Weight', grams); }
+    if (k === 'prop') { add('Diameter', it.diameter_in + ' in (' + Math.round(it.diameter_in * 25.4) + ' mm)'); add('Weight', grams); add('Bench-test points', it.table.length); }
+    if (k === 'esc') { add('Rated current', it.cont_a + ' A' + (it.rating_kind ? ' ' + it.rating_kind : '')); add('Burst', it.burst_a && it.burst_a + ' A'); add('Battery', S(it.cells)); add('Mounting', it.mount && it.mount + ' mm'); add('Weight', grams); }
+    if (k === 'fc') { add('Firmware', it.firmware && it.firmware.join(', ')); add('Mounting', it.mount === 'case' ? 'Closed case' : it.mount + ' mm'); add('Weight', grams); }
+    if (k === 'battery') { add('Cells', it.cells + 'S, ' + (it.cells * 3.7).toFixed(1) + ' V'); add('Capacity', it.mah + ' mAh'); add('Energy', (it.cells * 3.7 * it.mah / 1000).toFixed(0) + ' Wh'); add('Label C rating', it.c + 'C'); add('Plug', it.connector); add('Weight', grams); }
+    if (k === 'frame') { add('Wheelbase', it.wheelbase_mm + ' mm'); add('Largest propeller', it.max_prop_in && it.max_prop_in + ' in'); add('Takeoff limit', it.mtow_g && kg(it.mtow_g)); add('Weight', grams); }
+    return `<section><h3>This one in numbers</h3><table>${R.map((q) => `<tr><th>${esc(q[0])}</th><td>${esc(q[1])}</td></tr>`).join('')}</table>${it.notes ? `<p class="note">${esc(it.notes)}</p>` : ''}${it.sources ? `<details><summary>Sources</summary><ul class="src-list">${srcs(it.sources)}</ul></details>` : ''}</section>`;
+  }
+  let insideKeys = [];
+  function openPart(k, from) {
+    const E = X[k]; if (!E) return; hush(); if (!part) back = from || document.activeElement; const first = !part; part = k; if (fleet) setFleet(false); if (flying) setFly(false);
+    const r = cur.kind === 'parts' ? A.analyse(cur, db, over) : null, it = own(k), single = k === 'esc' && r && r.config.esc.type !== '4in1', boxed = !r || !r.config.fc || r.config.fc.mount === 'case';
+    const skip = { esc: single ? [ 'capacitor' ] : ['sleeve'], fc: boxed ? ['grommets'] : ['case'], frame: [...(r && !r.config.frame.ducted ? ['ducts'] : []), ...(!r ? ['standoffs', 'top', 'screws'] : [])] }[k] || [];
+    insideKeys = Object.keys(E.inside).filter((q) => !skip.includes(q));
+    const G = GR[E.graphic] && GR[E.graphic](r && r.config.prop ? r : null, cur, A, db, over), P = $('#panel'), L = kindsOf(cur), next = L[(L.indexOf(k) + 1) % L.length], say = (a) => a.map((t) => `<li data-say>${esc(t)}</li>`).join(''), why = E.because(r, cur);
+    $('#ptitle').innerHTML = `<div class="h">${esc(E.name)}</div><p>${esc(it ? it.name : E.full || cur.name)}</p>`;
+    P.innerHTML = `<div class="ph"><button id="p-say" aria-pressed="false">Listen</button><button id="p-x" aria-label="Close explanation">Close</button></div><h2 class="vh">${esc(E.name)}</h2>
+      <p class="lead" data-say>${E.full ? `<b>${esc(E.full)}.</b> ` : ''}${esc(E.what)}</p>${G ? `<div class="gfx">${G.html}</div>` : ''}
+      <section><h3 data-say>How it works</h3><ol>${say(E.how)}</ol></section>
+      ${why.length ? `<section class="why"><h3 data-say>Why this one, on this ${cur.plane ? 'plane' : 'drone'}</h3><ul>${say(why)}</ul></section>` : ''}
+      <section><h3 data-say>What is inside</h3><div class="ins">${insideKeys.map((q, i) => `<button data-i="${i}" data-key="${q}"><i>${i + 1}</i><span data-say data-sub="${i}"><b>${esc(E.inside[q][0])}.</b> ${esc(E.inside[q][1])}</span></button>`).join('')}</div></section>
+      <section><h3 data-say>How to choose one</h3><ul>${say(E.choose)}</ul></section><section><h3 data-say>What goes wrong</h3><ul>${say(E.fail)}</ul></section>${specs(k)}<button class="act next" id="p-next">Next: ${esc(X[next].name)}</button>`;
+    P.hidden = false; void P.offsetWidth; $('#stage').classList.add('learn'); P.classList.remove('swap'); void P.offsetWidth; P.classList.add('swap'); P.scrollTop = 0; if (G) G.bind(P.querySelector('.gfx'));
+    $('#p-x').onclick = () => closePart(); $('#p-next').onclick = () => openPart(next); $('#p-say').onclick = () => { if (speaking) { aloud = false; hush(); } else { aloud = true; speak(); } }; if (!('speechSynthesis' in window)) $('#p-say').hidden = true;
+    P.querySelector('.ins').onclick = (e) => { const t = e.target.closest('button'); if (t) pickKey(t.dataset.key, true); };
+    $('#pins').innerHTML = ''; strip(); const on = $('#strip [aria-pressed=true]'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
+    if (stage) { stage.part(k); setOpen(false); setTimeout(() => { if (part === k) setOpen(true); }, 750); shift(); }
+    save(); if (first) scrollTo({ top: 0, behavior: 'smooth' }); P.focus({ preventScroll: true }); if (aloud) setTimeout(() => { if (part === k) speak(); }, 700);
+  }
+  function closePart(quiet) {
+    if (!part) return; hush(); part = null; $('#stage').classList.remove('learn'); $('#pins').innerHTML = ''; const P = $('#panel'); setTimeout(() => { if (!part) P.hidden = true; }, 450); if (stage) { stage.part(null); shift(); } strip();
+    if (!quiet) { save(); if (back && back.isConnected) back.focus({ preventScroll: true }); }
+  }
+  function setOpen(on) { isOpen = on; press('#p-open', on); $('#p-open').textContent = on ? 'Close it up' : 'Open it up'; if (stage) stage.open(on); }
+  $('#p-back').onclick = () => closePart(); $('#p-open').onclick = () => setOpen(!isOpen);
+  $('#z-in').onclick = () => stage && stage.zoom(1.35); $('#z-out').onclick = () => stage && stage.zoom(1 / 1.35);
+  function pickKey(key, fromList) {
+    document.querySelectorAll('#panel .ins button').forEach((b) => { const on = b.dataset.key === key; b.setAttribute('aria-current', on); if (on && !fromList) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+    document.querySelectorAll('#pins button').forEach((b) => b.classList.toggle('on', b.dataset.key === key)); if (stage) { if (key && !isOpen) setOpen(true); const a = stage.anchors().find((q) => q.key === key); stage.sub(a ? a.i : -1); }
+  }
+  function pickSub(i) { const a = stage.anchors()[i]; pickKey(a ? a.key : null); }
+  $('#pins').onclick = (e) => { const t = e.target.closest('button'); if (t) pickKey(t.dataset.key); };
+  function pins() {
+    const box = $('#pins'), show = part && stage && isOpen && stage.state.open > .6; box.classList.toggle('live', !!show); if (!show) return;
+    const L = stage.anchors().filter((a) => insideKeys.includes(a.key)); if (box.children.length !== L.length) box.innerHTML = L.map((a) => `<button tabindex="-1" data-key="${a.key}"><i>${insideKeys.indexOf(a.key) + 1}</i><span>${esc(X[part].inside[a.key][0])}</span></button>`).join('');
+    L.forEach((a, i) => { box.children[i].style.transform = `translate(${a.x.toFixed(1)}px,${a.y.toFixed(1)}px)`; });
+  }
+  function hover(kind, id, e) { const t = $('#tip'), name = kind ? X[kind].name : id ? builds.find((b) => b.id === id).name : ''; t.classList.toggle('live', !!name); if (name) { t.textContent = kind ? name + ': click to learn' : name; const r = $('#stage').getBoundingClientRect(); t.style.transform = `translate(${e.clientX - r.left + 18}px,${e.clientY - r.top + 18}px)`; } }
+  $('#gl').addEventListener('pointermove', (e) => { if (e.buttons) $('#hint').classList.add('gone'); });
+  let speaking = false, run = 0;
+  function hush() { run++; speaking = false; if ('speechSynthesis' in window) speechSynthesis.cancel(); document.querySelectorAll('#panel .now-say').forEach((e) => e.classList.remove('now-say')); const b = $('#p-say'); if (b) { b.textContent = 'Listen'; press('#p-say', false); } }
+  function speak() {
+    if (!('speechSynthesis' in window)) return; hush(); const id = run, L = [...document.querySelectorAll('#panel [data-say]')]; let i = 0; speaking = true; $('#p-say').textContent = 'Stop'; press('#p-say', true);
+    const step = () => { if (id !== run) return; L.forEach((e) => e.classList.remove('now-say')); const el = L[i++]; if (!el) return hush(); el.classList.add('now-say'); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); if (el.dataset.sub != null) pickKey(insideKeys[el.dataset.sub], true); const u = new SpeechSynthesisUtterance(el.textContent); u.lang = 'en-US'; u.rate = 1; u.onend = step; u.onerror = () => { if (id === run) hush(); }; speechSynthesis.speak(u); }; step();
+  }
+  addEventListener('pagehide', () => { if ('speechSynthesis' in window) speechSynthesis.cancel(); });
+
   async function boot() {
     try {
       const m = await import('./scene.js'); await document.fonts.load('800 74px Archivo').catch(() => {});
-      stage = m.createStage($('#gl'), { builds, db, onPick: go, still: !!shot });
-    } catch (e) { console.warn('3D view unavailable, showing drawings instead.', e); $('#gl').hidden = true; $('#gl').style.display = 'none'; flat(); return; }
+      stage = m.createStage($('#gl'), { builds, db, onPick: go, onPart: openPart, onSub: pickSub, onHover: hover, still: !!shot });
+    } catch (e) { console.warn('3D view unavailable, showing drawings instead.', e); $('#gl').hidden = true; $('#gl').style.display = 'none'; $('#stage').classList.add('no3d'); flat(); if (part) { const k = part; part = null; openPart(k); } return; }
     shift(); addEventListener('resize', shift);
     if (Object.keys(over.parts).length) stage.rebuild(cur, over.parts);
     stage.select(cur.id, true);
     if (shot) { document.body.classList.add('shot'); stage.state.shift = [Number(Q.get('sx') || 0), Number(Q.get('sy') || 0)]; stage.resize(); stage.state.spin = false; if (Q.has('yaw')) stage.state.yaw = +Q.get('yaw'); if (Q.has('pitch')) stage.state.pitch = +Q.get('pitch'); if (shot === 'fleet') setFleet(true); if (shot === 'explode') setExplode(true); if (shot === 'fly') setFly(true); for (let i = 0; i < 4; i++) stage.frame(0, .6); tags(); window.STAGE = stage; document.title = 'ready'; return; }
+    if (part) { const k = part; part = null; openPart(k); }
     stage.start(tags);
   }
-  function shift() { if (stage && !shot) stage.state.shift = innerWidth > 860 ? [.17, .02] : [exploded ? -.2 : 0, .03]; }
+  function shift() { if (stage && !shot) stage.state.shift = part ? innerWidth > 860 ? [-Math.min(460, innerWidth * .4) / 2 / innerWidth, innerHeight < 780 ? -.055 : -.03] : [0, -.255] : innerWidth > 860 ? [.17, innerWidth < 1181 ? -.05 : .02] : [exploded ? -.2 : 0, exploded ? .03 : -.08]; }
   function flat() { $('#flat').hidden = false; $('#t-explode').hidden = $('#t-fly').hidden = $('#t-fleet').hidden = true; const d = D.dims(cur, db) || { w: 1000, h: 1110, plane: true }, s = Math.max(d.w, d.h) * 1.05; $('#flat').innerHTML = `<svg viewBox="${-s / 2} ${-s / 2} ${s} ${s}">${D.shape(d)}</svg>`; }
 
   function save() {
     const q = new URLSearchParams({ build: cur.id });
     Object.entries(over.parts).forEach(([k, v]) => q.set(k, v));
     if (over.payload_g != null) q.set('payload', over.payload_g);
+    if (part) q.set('part', part);
     history.replaceState(null, '', '#' + q);
   }
   function restore() {
     const q = new URLSearchParams(location.hash.slice(1)), b = builds.find((x) => x.id === q.get('build'));
     if (!b) return false;
-    cur = b; over = { parts: {} };
+    cur = b; over = { parts: {} }; part = null; const want = q.get('part'); if (kindsOf(b).includes(want)) part = want;
     if (b.kind !== 'parts') return true;
     for (const k of Object.keys(LISTS)) {
       const v = q.get(k); if (!v || k === 'prop') continue;
@@ -99,6 +167,7 @@
     const nums = R0 ? [[kg(R0.auw_g), 'ready to fly'], [mins(R0.hover_min), 'hover'], [R0.twr.toFixed(1) + ':1', 'thrust-to-weight']] : (b.headline || []);
     const T = $('#title'), html = `<h1>${esc(b.name)}</h1><p>${esc(b.tagline)}.</p><ul class="big">${nums.map((n) => `<li><b>${esc(n[0])}</b><span>${esc(n[1])}</span></li>`).join('')}</ul><div class="proof">${esc(pf[0])}</div>`;
     if (T.dataset.id !== b.id) { T.dataset.id = b.id; T.classList.remove('in'); void T.offsetWidth; T.classList.add('in'); } if (T.innerHTML !== html) T.innerHTML = html;
+    strip();
     let h = `<div class="head"><div><h2>Make it yours</h2><p>${esc(b.name)}. Level: ${esc(b.level.toLowerCase())}. Firmware: ${esc(b.firmware)}. ${esc(pf[1])}</p></div>
       <div class="acts"><button class="act" id="share">Copy link</button><button class="act" id="card">Download spec card</button>${changed || over.payload_g != null ? '<button class="act" id="reset">Reset</button>' : ''}</div></div>`;
     let sources = [];
@@ -171,7 +240,7 @@
   $('#cmp').onclick = (e) => { const t = e.target.closest('tr[data-id]'); if (t) { e.preventDefault(); go(t.dataset.id); scrollTo({ top: 0 }); } };
   const v = builds.find((b) => b.published_hover_min), vr = A.analyse(v, db);
   $('#valid').textContent = `Holybro publishes about ${v.published_hover_min} minutes of hover for the X500 V2 with a 5000 mAh pack. We calculate ${vr.hover_min.toFixed(0)}. That is one check, using a similar motor's test data, so send us your measured times.`;
-  window.addEventListener('hashchange', () => { if (restore()) { render(); if (stage) { stage.rebuild(cur, over.parts); stage.select(cur.id); } scrollTo({ top: 0 }); } });
+  window.addEventListener('hashchange', () => { if (restore()) { render(); if (stage) { stage.rebuild(cur, over.parts); stage.select(cur.id); } const k = part; part = null; if (k) openPart(k); else closePart(true); scrollTo({ top: 0 }); } });
   if (Q.get('id')) cur = builds.find((b) => b.id === Q.get('id')) || cur;
   restore(); render(); boot();
 })();

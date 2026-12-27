@@ -63,6 +63,12 @@ Steady hover to 20 % battery, carrying 1.0 kg. 241 g of the weight is estimated.
 - **T-Motor 3115 900KV:** Maker recommends a 70 A ESC and a 10.5 inch X4 frame. The Power column in the maker's table is shaft output, so we use measured volts x amps for battery power.
 - **T-Motor Cine 80A 4-in-1:** Often out of stock. The NewBeeDrone Hummingbird 305 80A is an alternative, but its listings disagree on voltage (2-6S or 3-8S).
 
+## Learn each part
+
+Open a part to see inside it and read how it works, how to choose one and what goes wrong.
+
+[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=prop) · [ESC](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=esc) · [Flight controller](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=fc) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=battery) · [Camera](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=camera) · [Video antenna](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=antenna) · [Radio receiver](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=receiver) · [Payload](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=payload)
+
 ## Why this combination
 
 - T-Motor tested this motor and prop together and recommends a 10.5 inch frame for it.

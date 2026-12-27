@@ -62,6 +62,12 @@ Steady hover to 20 % battery, no extra payload. 109 g of the weight is estimated
 - **SpeedyBee BLS 60A 4-in-1:** BLHeli_S firmware. Fit the supplied 1000 uF capacitor. XT60 lead assumed.
 - **CNHL Black 6S 1300 mAh 100C:** The V2 130C pack is a different, lighter battery (about 209 g).
 
+## Learn each part
+
+Open a part to see inside it and read how it works, how to choose one and what goes wrong.
+
+[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=prop) · [ESC](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=esc) · [Flight controller](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=fc) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=battery) · [Camera](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=camera) · [Video antenna](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=antenna) · [Radio receiver](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=receiver)
+
 ## Why this combination
 
 - Parts for this size are the cheapest and easiest to find, so repairs are quick.

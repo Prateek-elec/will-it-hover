@@ -61,6 +61,12 @@ Steady hover to 20 % battery, no extra payload. 92 g of the weight is estimated.
 - **SpeedyBee F405 Mini 35A stack (FC + ESC):** Listings give 7.2 g without saying whether that covers the whole stack, so we assume 20 g. XT60 lead assumed.
 - **CNHL Black 6S 1300 mAh 100C:** The V2 130C pack is a different, lighter battery (about 209 g).
 
+## Learn each part
+
+Open a part to see inside it and read how it works, how to choose one and what goes wrong.
+
+[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=prop) · [ESC](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=esc) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=battery) · [Camera](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=camera) · [Video antenna](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=antenna) · [Radio receiver](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=receiver)
+
 ## Why this combination
 
 - Ducts let you fly near walls and make contact less damaging. They never make it safe to touch people.

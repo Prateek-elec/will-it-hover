@@ -61,6 +61,12 @@ Steady hover to 20 % battery, no extra payload. 148 g of the weight is estimated
 - **Hobbywing XRotor 2807 1300KV:** Maker limits continuous full throttle to 14 s (HQ7x3.5x3) or 9 s (HQ7x4x3).
 - **SpeedyBee BLS 60A 4-in-1:** BLHeli_S firmware. Fit the supplied 1000 uF capacitor. XT60 lead assumed.
 
+## Learn each part
+
+Open a part to see inside it and read how it works, how to choose one and what goes wrong.
+
+[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=longrange-7&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=longrange-7&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=longrange-7&part=prop) · [ESC](https://prateek-elec.github.io/drone-build-atlas/#build=longrange-7&part=esc) · [Flight controller](https://prateek-elec.github.io/drone-build-atlas/#build=longrange-7&part=fc) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=longrange-7&part=battery) · [Camera](https://prateek-elec.github.io/drone-build-atlas/#build=longrange-7&part=camera) · [Video antenna](https://prateek-elec.github.io/drone-build-atlas/#build=longrange-7&part=antenna) · [Radio receiver](https://prateek-elec.github.io/drone-build-atlas/#build=longrange-7&part=receiver)
+
 ## Why this combination
 
 - 7 inch props lift more per watt than 5 inch, so the same energy goes further.

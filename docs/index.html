@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ff5b22">
 <title>Drone Build Atlas: a complete build for every size</title>
-<meta name="description" content="Explore ten drone builds in 3D, from a 45 g whoop to a 27 kg crop sprayer. Explode them, swap parts, and check that everything works together.">
-<meta property="og:title" content="Drone Build Atlas"><meta property="og:description" content="Ten drone builds in 3D, at true scale. Take them apart, swap parts, check what works.">
+<meta name="description" content="Explore ten drone builds in 3D, from a 45 g whoop to a 27 kg crop sprayer. Click any part to see inside it and learn how it works, then swap parts and check the build.">
+<meta property="og:title" content="Drone Build Atlas"><meta property="og:description" content="Ten drone builds in 3D, at true scale. Click any part to see inside it and learn how it works.">
 <meta property="og:image" content="https://prateek-elec.github.io/drone-build-atlas/assets/social.png"><meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="vendor/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
@@ -15,6 +15,13 @@
   <svg class="leads" id="leads" aria-hidden="true"></svg><div class="tags" id="tags" aria-hidden="true"></div>
   <header class="top"><a class="brand" href="./">Drone Build Atlas</a><nav><a href="#build">Specs</a><a href="#compare">Compare</a><a href="#method">Method</a><a href="https://github.com/Prateek-elec/drone-build-atlas">GitHub</a></nav></header>
   <div class="title" id="title"></div><div class="title all" aria-hidden="true"><div class="h">Every size.<br>True scale.</div><p>Click any aircraft to fly to it.</p></div>
+  <div class="title ptitle" id="ptitle" aria-hidden="true"></div>
+  <div class="pins" id="pins"></div><div class="tip" id="tip" aria-hidden="true"></div>
+  <p class="hint" id="hint">Drag to turn it. Click any part to learn it.</p>
+  <div class="zoom"><button id="z-in" aria-label="Zoom in">+</button><button id="z-out" aria-label="Zoom out">−</button></div>
+  <div class="strip" id="strip" role="group" aria-label="Choose a part to learn about"></div>
+  <div class="ptools"><button id="p-back">Back to the drone</button><button id="p-open" aria-pressed="true">Close it up</button></div>
+  <aside class="panel" id="panel" tabindex="-1" aria-label="Part explanation" hidden></aside>
   <div class="tools"><button id="t-explode" aria-pressed="false">Take it apart</button><button id="t-fly" aria-pressed="false">Fly</button><button id="t-fleet" aria-pressed="false">Show all</button></div>
   <div class="rail" id="rail" role="group" aria-label="Choose a build"></div>
 </section>
@@ -27,11 +34,11 @@
   <div><h3>Flight time</h3><p>Steady hover, using 80 % of the battery at 3.7 V per cell. Hard flying can halve it. Efficient forward flight can beat it.</p></div>
   <div><h3>Checked against reality</h3><p id="valid"></p></div>
   <div><h3>Unknown means unknown</h3><p>If we could not confirm a spec, the check says so. It never counts as a pass.</p></div>
-  <div><h3>The 3D models</h3><p>Sized from the parts data and shown at true scale. The shapes are illustrations, not CAD. The foam plane's wingspan is not recorded, so it is drawn at about 1 m.</p></div>
+  <div><h3>The 3D models</h3><p>Sized from the parts data and shown at true scale. The shapes and the insides of parts show a typical layout, not CAD of the exact product. The foam plane's wingspan is not recorded, so it is drawn at about 1 m.</p></div>
   </div>
   <p class="safety"><strong>Before you build:</strong> these are planning figures, not a safety approval. LiPo packs can burn and propellers cut. Remove propellers for bench work, check every spec with the seller, and follow the drone law where you live.</p>
 </section>
 </main>
 <footer><span>MIT licensed. No affiliate links or paid placements.</span> <a href="https://github.com/Prateek-elec/drone-build-atlas/issues/new/choose">Report a wrong spec or add your build</a></footer>
-<script src="core.js"></script><script src="draw.js"></script><script src="data.js"></script><script src="app.js"></script>
+<script src="core.js"></script><script src="draw.js"></script><script src="data.js"></script><script src="explain.js"></script><script src="graphics.js"></script><script src="app.js"></script>
 </body></html>
