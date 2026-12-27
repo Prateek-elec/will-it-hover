@@ -1,5 +1,5 @@
 blank_issues_enabled: true
 contact_links:
   - name: Ask a question
-    url: https://github.com/Prateek-elec/drone-build-atlas/discussions/new?category=q-a
+    url: https://github.com/Prateek-elec/will-it-hover/discussions/new?category=q-a
     about: Get help choosing a motor, battery, ESC or flight controller in the forum

@@ -1,16 +1,16 @@
 <div align="center">
 
-<a href="https://prateek-elec.github.io/drone-build-atlas/"><img src="docs/assets/hero.webp" alt="Animation: six drones and planes in 3D, coming apart and going back together" width="100%"></a>
+<a href="https://prateek-elec.github.io/will-it-hover/"><img src="docs/assets/hero.webp" alt="Animation: six drones and planes in 3D, coming apart and going back together" width="100%"></a>
 
-# Drone Build Atlas
+# Will It Hover?
 
-**Every size of drone. Every part explained, in 3D.**
+**Build your own drone in 3D. Then test it on a bad day.**
 
 Ten drones and UAVs, from a 45 g whoop to a 27 kg crop sprayer. Every build has a parts list, wiring, setup steps and a compatibility check. Every part links to its sources, and every estimate is marked.
 
-### [Open the 3D atlas](https://prateek-elec.github.io/drone-build-atlas/)
+### [Build yours](https://prateek-elec.github.io/will-it-hover/#make) · [Explore the drones](https://prateek-elec.github.io/will-it-hover/)
 
-[![tests](https://github.com/Prateek-elec/drone-build-atlas/actions/workflows/test.yml/badge.svg)](https://github.com/Prateek-elec/drone-build-atlas/actions/workflows/test.yml)
+[![tests](https://github.com/Prateek-elec/will-it-hover/actions/workflows/test.yml/badge.svg)](https://github.com/Prateek-elec/will-it-hover/actions/workflows/test.yml)
 
 </div>
 
@@ -50,24 +50,24 @@ Hover time is calculated for a steady hover that lands with 20 % battery left.
 
 ## See inside every part
 
-[![Six parts opened up: motor, battery, GPS, ESC, spray tank and tilting motor](docs/assets/renders/parts.jpg)](https://prateek-elec.github.io/drone-build-atlas/#build=freestyle-5&part=motor)
+[![Six parts opened up: motor, battery, GPS, ESC, spray tank and tilting motor](docs/assets/renders/parts.jpg)](https://prateek-elec.github.io/will-it-hover/#build=freestyle-5&part=motor)
 
 The insides show a typical layout for each kind of part, not a teardown of the exact product.
 
 ## What makes this different
 
-- **It shows its proof.** Each build is labelled *Flown*, *Sold as a kit* or *Calculated only*. Most are calculated today. [Help change that](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml).
+- **It shows its proof.** Each build is labelled *Flown*, *Sold as a kit* or *Calculated only*. Most are calculated today. [Help change that](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml).
 - **It uses measured thrust.** Hover power comes from bench-test tables for the exact motor and propeller, not a rule of thumb.
 - **It admits what it doesn't know.** If a mounting pattern or weight limit could not be confirmed, the check says *Unknown*. It never counts as a pass.
 - **You can open every part.** Click a motor, ESC, battery or GPS. It flies out, opens up, and the site explains what it is, how it works, why this build uses it and how it fails. It can read the explanation aloud.
 - **You can fly it.** Press Fly and race any aircraft around eight gates, in chase view or pilot view.
-- **You can build your own.** [Start here](https://prateek-elec.github.io/drone-build-atlas/#make). Say what the drone is for, then pick one part at a time. The best match is on top with its flight time and thrust, parts that will not work say why, and the drone comes together in 3D.
+- **You can build your own.** [Start here](https://prateek-elec.github.io/will-it-hover/#make). Say what the drone is for, then pick one part at a time. The best match is on top with its flight time and thrust, parts that will not work say why, and the drone comes together in 3D.
 - **Will it hover?** The builder tests your finished drone on a hot afternoon, a high mountain, an old battery and 20% extra weight, then names the one part to swap for the most extra flight time.
 - **It finds a build for your job.** Say how much to carry and how long to hover. It tries every motor, propeller, ESC and battery in the data and shows what works.
 - **It knows thin air.** Set the altitude and temperature to see what they cost in flight time and thrust.
 - **It helps you finish.** A shopping list adds up your own local prices, and you can tick off build steps. Both are saved only in your browser.
-- **It helps you choose.** The [guide](https://prateek-elec.github.io/drone-build-atlas/guide.html) covers motor size, KV, battery types, C rating, ESCs and flight controllers, with live tools. [What's new](https://prateek-elec.github.io/drone-build-atlas/news.html) lists firmware, battery and rule changes, each with a date and a source.
-- **You can ask.** Stuck on a motor or battery? Post it in the [forum](https://github.com/Prateek-elec/drone-build-atlas/discussions).
+- **It helps you choose.** The [guide](https://prateek-elec.github.io/will-it-hover/guide.html) covers motor size, KV, battery types, C rating, ESCs and flight controllers, with live tools. [What's new](https://prateek-elec.github.io/will-it-hover/news.html) lists firmware, battery and rule changes, each with a date and a source.
+- **You can ask.** Stuck on a motor or battery? Post it in the [forum](https://github.com/Prateek-elec/will-it-hover/discussions).
 - **You can take it apart.** Every aircraft opens up in 3D with its real part names. Fly it, spin it, or line up all ten at true scale.
 - **You can swap parts.** Change the battery, motor or payload in the builder and see what breaks. Then share the link.
 - **It's open data.** Parts and builds are plain JSON. No affiliate links or paid placements.
@@ -113,7 +113,7 @@ Ideas, not promises. Help with any of them is welcome.
 
 ## Add a part or a build
 
-Your measured weight and flight time are the most useful thing you can send. [Report a build](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml), or read [CONTRIBUTING.md](CONTRIBUTING.md) to add data.
+Your measured weight and flight time are the most useful thing you can send. [Report a build](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml), or read [CONTRIBUTING.md](CONTRIBUTING.md) to add data.
 
 ## Safety
 

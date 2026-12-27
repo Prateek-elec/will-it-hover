@@ -1,4 +1,4 @@
-// Drone Build Atlas engine. Used unchanged by the website, the CLI and the tests.
+// Will It Hover engine. Used unchanged by the website, the CLI and the tests.
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
   else root.Atlas = factory();

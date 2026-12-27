@@ -1,8 +1,8 @@
 {
-  "name": "drone-build-atlas",
+  "name": "will-it-hover",
   "version": "1.0.0",
   "private": true,
-  "description": "Complete drone builds for every size, with sourced specs and a compatibility check",
+  "description": "Build your own drone in 3D from sourced parts, check that they work together, and test it on a bad day",
   "license": "MIT",
   "engines": { "node": ">=20" },
   "scripts": { "build": "node scripts/generate.js", "test": "node --test" }

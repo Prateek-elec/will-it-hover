@@ -12,7 +12,7 @@ function put(rel, text) {
 }
 put('docs/data.js', 'window.ATLAS_DATA=' + JSON.stringify({ db, builds, proof: PROOF }) + ';\n');
 
-const SITE = 'https://prateek-elec.github.io/drone-build-atlas/', has = (n) => fs.existsSync(path.join(ROOT, 'docs/assets/renders', n + '.jpg'));
+const SITE = 'https://prateek-elec.github.io/will-it-hover/', has = (n) => fs.existsSync(path.join(ROOT, 'docs/assets/renders', n + '.jpg'));
 const kinds = (b) => X.partsOf(b, b.kind === 'parts' ? A.resolve(b, db) : null);
 const MARK = { pass: '✅ OK', warn: '⚠️ Caution', fail: '❌ Problem', unknown: '❔ Unknown' };
 const li = (a) => a.map((x) => `- ${x}`).join('\n'), ol = (a) => a.map((x, i) => `${i + 1}. ${x}`).join('\n');
@@ -41,7 +41,7 @@ for (const b of builds) {
     m.push('## Wiring\n\n```mermaid\nflowchart LR\n' + b.wiring.map((w) => `  ${id(w[0])}["${w[0]}"] -->|"${w[2]}"| ${id(w[1])}["${w[1]}"]`).join('\n') + '\n```');
   }
   m.push(`## Setup, in order\n\n${ol(b.setup.map((x) => { const d = A.docs(b, x); return x + (d.length ? ` *ArduPilot docs: ${d.map((q) => `[${q.name}](${q.url})`).join(', ')}*` : ''); }))}`, `## Mistakes to avoid\n\n${li(b.mistakes)}`, `## Other options\n\n${li(b.alternatives.map((a) => `**[${a[0]}](${a[2]}):** ${a[1]}`))}`);
-  m.push(`## Sources\n\n${li([...new Set(src)].map((s) => `<${s}>`))}`, `---\n\n[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)`);
+  m.push(`## Sources\n\n${li([...new Set(src)].map((s) => `<${s}>`))}`, `---\n\n[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml)`);
   put(`builds/${b.id}.md`, m.join('\n\n') + '\n');
 }
 const readme = fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8').replace(/\r\n/g, '\n');

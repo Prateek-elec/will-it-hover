@@ -8,7 +8,7 @@
 
 ![3.5 inch Cinewhoop, taken apart, with every part named](../docs/assets/renders/cine-35-parts.jpg)
 
-[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35)
+[Open it in 3D](https://prateek-elec.github.io/will-it-hover/#build=cine-35)
 
 | | |
 |---|---|
@@ -65,7 +65,7 @@ Steady hover to 20 % battery, no extra payload. 92 g of the weight is estimated.
 
 Open a part to see inside it and read how it works, how to choose one and what goes wrong.
 
-[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=prop) · [ESC](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=esc) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=battery) · [Camera](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=camera) · [Video antenna](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=antenna) · [Radio receiver](https://prateek-elec.github.io/drone-build-atlas/#build=cine-35&part=receiver)
+[Frame](https://prateek-elec.github.io/will-it-hover/#build=cine-35&part=frame) · [Motor](https://prateek-elec.github.io/will-it-hover/#build=cine-35&part=motor) · [Propeller](https://prateek-elec.github.io/will-it-hover/#build=cine-35&part=prop) · [ESC](https://prateek-elec.github.io/will-it-hover/#build=cine-35&part=esc) · [Battery](https://prateek-elec.github.io/will-it-hover/#build=cine-35&part=battery) · [Camera](https://prateek-elec.github.io/will-it-hover/#build=cine-35&part=camera) · [Video antenna](https://prateek-elec.github.io/will-it-hover/#build=cine-35&part=antenna) · [Radio receiver](https://prateek-elec.github.io/will-it-hover/#build=cine-35&part=receiver)
 
 ## Why this combination
 
@@ -118,4 +118,4 @@ flowchart LR
 
 ---
 
-[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)
+[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml)

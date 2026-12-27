@@ -2,7 +2,7 @@
 
 ## Report a build you flew
 
-Open a [build report](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml) with your parts, the weight on a scale, and a measured hover time. A flight log or photo lets us mark the build as *Flown*.
+Open a [build report](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml) with your parts, the weight on a scale, and a measured hover time. A flight log or photo lets us mark the build as *Flown*.
 
 ## Add or fix a part
 

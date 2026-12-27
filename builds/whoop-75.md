@@ -8,7 +8,7 @@
 
 ![75 mm Whoop, taken apart, with every part named](../docs/assets/renders/whoop-75-parts.jpg)
 
-[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75)
+[Open it in 3D](https://prateek-elec.github.io/will-it-hover/#build=whoop-75)
 
 | | |
 |---|---|
@@ -34,7 +34,7 @@
 
 Open a part to see inside it and read how it works, how to choose one and what goes wrong.
 
-[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=prop) · [All-in-one board](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=aio) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=battery) · [Camera](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=camera) · [Video antenna](https://prateek-elec.github.io/drone-build-atlas/#build=whoop-75&part=antenna)
+[Frame](https://prateek-elec.github.io/will-it-hover/#build=whoop-75&part=frame) · [Motor](https://prateek-elec.github.io/will-it-hover/#build=whoop-75&part=motor) · [Propeller](https://prateek-elec.github.io/will-it-hover/#build=whoop-75&part=prop) · [All-in-one board](https://prateek-elec.github.io/will-it-hover/#build=whoop-75&part=aio) · [Battery](https://prateek-elec.github.io/will-it-hover/#build=whoop-75&part=battery) · [Camera](https://prateek-elec.github.io/will-it-hover/#build=whoop-75&part=camera) · [Video antenna](https://prateek-elec.github.io/will-it-hover/#build=whoop-75&part=antenna)
 
 ## Why this combination
 
@@ -66,4 +66,4 @@ Open a part to see inside it and read how it works, how to choose one and what g
 
 ---
 
-[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)
+[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml)

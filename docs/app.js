@@ -322,7 +322,7 @@
     rows.forEach((q, i) => { text(q[0], 60 + i * 182, y0 + 86, 40, K, 850); text(q[1], 60 + i * 182, y0 + 114, 19, K, 550); });
     x.fillStyle = K; x.fillRect(0, 492, W, 138);
     if (parts) [r.config.motor.name + ' + ' + r.config.prop.name, r.config.battery.name + ', ' + r.config.frame.name].forEach((s, i) => text(s, 60, 536 + i * 30, 22, '#fff', 600));
-    text('Drone Build Atlas · ' + (Object.keys(over.parts).length ? 'Calculated only' : proof[b.proof][0]) + ' · planning figures', 60, parts ? 604 : 566, 18, '#b9c0c7');
+    text('Will It Hover · ' + (Object.keys(over.parts).length ? 'Calculated only' : proof[b.proof][0]) + ' · planning figures', 60, parts ? 604 : 566, 18, '#b9c0c7');
     const done = () => { const a = document.createElement('a'); a.download = b.id + '-spec-card.png'; a.href = cv.toDataURL('image/png'); a.click(); };
     if (stage) { setFleet(false); if (chapter) { const S = stage.state; if (told) stage.part(told = null); S.nightT = S.scanT = S.riseT = S.explodeT = 0; S.shift = innerWidth > 860 ? [.17, .02] : [0, -.08]; for (let i = 0; i < 30; i++) stage.frame(performance.now(), .1); } stage.frame(performance.now(), 0); const c = $('#gl'), cw = c.width, chh = c.height, wide = innerWidth > 860, sw = wide ? cw * .56 : cw, sh = Math.min(chh * .8, sw * 492 / 590), sx = wide ? cw * .44 : 0, sy = Math.max(0, chh * .5 - sh / 2 + chh * .02); x.save(); x.beginPath(); x.rect(600, 0, 600, 492); x.clip(); x.drawImage(c, sx, sy, sw, sh, 600, 0, 600, 492); x.restore(); return done(); }
     if (!d) return done();

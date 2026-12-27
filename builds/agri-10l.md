@@ -8,7 +8,7 @@
 
 ![10 L Spray Hexacopter, taken apart, with every part named](../docs/assets/renders/agri-10l-parts.jpg)
 
-[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l)
+[Open it in 3D](https://prateek-elec.github.io/will-it-hover/#build=agri-10l)
 
 | | |
 |---|---|
@@ -64,7 +64,7 @@ Steady hover to 20 % battery, carrying 10.0 kg. 900 g of the weight is estimated
 
 Open a part to see inside it and read how it works, how to choose one and what goes wrong.
 
-[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=prop) · [ESC](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=esc) · [Flight controller](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=fc) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=battery) · [GPS and compass](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=gps) · [Radio receiver](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=receiver) · [Landing gear](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=gear) · [Spray tank](https://prateek-elec.github.io/drone-build-atlas/#build=agri-10l&part=tank)
+[Frame](https://prateek-elec.github.io/will-it-hover/#build=agri-10l&part=frame) · [Motor](https://prateek-elec.github.io/will-it-hover/#build=agri-10l&part=motor) · [Propeller](https://prateek-elec.github.io/will-it-hover/#build=agri-10l&part=prop) · [ESC](https://prateek-elec.github.io/will-it-hover/#build=agri-10l&part=esc) · [Flight controller](https://prateek-elec.github.io/will-it-hover/#build=agri-10l&part=fc) · [Battery](https://prateek-elec.github.io/will-it-hover/#build=agri-10l&part=battery) · [GPS and compass](https://prateek-elec.github.io/will-it-hover/#build=agri-10l&part=gps) · [Radio receiver](https://prateek-elec.github.io/will-it-hover/#build=agri-10l&part=receiver) · [Landing gear](https://prateek-elec.github.io/will-it-hover/#build=agri-10l&part=gear) · [Spray tank](https://prateek-elec.github.io/will-it-hover/#build=agri-10l&part=tank)
 
 ## Why this combination
 
@@ -115,4 +115,4 @@ flowchart LR
 
 ---
 
-[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)
+[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml)

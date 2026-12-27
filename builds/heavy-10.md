@@ -8,7 +8,7 @@
 
 ![10 inch Payload, taken apart, with every part named](../docs/assets/renders/heavy-10-parts.jpg)
 
-[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10)
+[Open it in 3D](https://prateek-elec.github.io/will-it-hover/#build=heavy-10)
 
 | | |
 |---|---|
@@ -68,7 +68,7 @@ Steady hover to 20 % battery, carrying 1.0 kg. 241 g of the weight is estimated.
 
 Open a part to see inside it and read how it works, how to choose one and what goes wrong.
 
-[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=prop) · [ESC](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=esc) · [Flight controller](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=fc) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=battery) · [Camera](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=camera) · [Video antenna](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=antenna) · [Radio receiver](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=receiver) · [Payload](https://prateek-elec.github.io/drone-build-atlas/#build=heavy-10&part=payload)
+[Frame](https://prateek-elec.github.io/will-it-hover/#build=heavy-10&part=frame) · [Motor](https://prateek-elec.github.io/will-it-hover/#build=heavy-10&part=motor) · [Propeller](https://prateek-elec.github.io/will-it-hover/#build=heavy-10&part=prop) · [ESC](https://prateek-elec.github.io/will-it-hover/#build=heavy-10&part=esc) · [Flight controller](https://prateek-elec.github.io/will-it-hover/#build=heavy-10&part=fc) · [Battery](https://prateek-elec.github.io/will-it-hover/#build=heavy-10&part=battery) · [Camera](https://prateek-elec.github.io/will-it-hover/#build=heavy-10&part=camera) · [Video antenna](https://prateek-elec.github.io/will-it-hover/#build=heavy-10&part=antenna) · [Radio receiver](https://prateek-elec.github.io/will-it-hover/#build=heavy-10&part=receiver) · [Payload](https://prateek-elec.github.io/will-it-hover/#build=heavy-10&part=payload)
 
 ## Why this combination
 
@@ -122,4 +122,4 @@ flowchart LR
 
 ---
 
-[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)
+[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml)

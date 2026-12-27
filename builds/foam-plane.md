@@ -8,7 +8,7 @@
 
 ![Foam-Board Autopilot Plane, taken apart, with every part named](../docs/assets/renders/foam-plane-parts.jpg)
 
-[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane)
+[Open it in 3D](https://prateek-elec.github.io/will-it-hover/#build=foam-plane)
 
 | | |
 |---|---|
@@ -39,7 +39,7 @@
 
 Open a part to see inside it and read how it works, how to choose one and what goes wrong.
 
-[Fuselage](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=fuselage) · [Wing](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=wing) · [Tail](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=tail) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=prop) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=battery) · [Flight controller](https://prateek-elec.github.io/drone-build-atlas/#build=foam-plane&part=fc)
+[Fuselage](https://prateek-elec.github.io/will-it-hover/#build=foam-plane&part=fuselage) · [Wing](https://prateek-elec.github.io/will-it-hover/#build=foam-plane&part=wing) · [Tail](https://prateek-elec.github.io/will-it-hover/#build=foam-plane&part=tail) · [Motor](https://prateek-elec.github.io/will-it-hover/#build=foam-plane&part=motor) · [Propeller](https://prateek-elec.github.io/will-it-hover/#build=foam-plane&part=prop) · [Battery](https://prateek-elec.github.io/will-it-hover/#build=foam-plane&part=battery) · [Flight controller](https://prateek-elec.github.io/will-it-hover/#build=foam-plane&part=fc)
 
 ## Why this combination
 
@@ -72,4 +72,4 @@ Open a part to see inside it and read how it works, how to choose one and what g
 
 ---
 
-[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)
+[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml)

@@ -8,7 +8,7 @@
 
 ![17 inch Endurance, taken apart, with every part named](../docs/assets/renders/endurance-17-parts.jpg)
 
-[Open it in 3D](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17)
+[Open it in 3D](https://prateek-elec.github.io/will-it-hover/#build=endurance-17)
 
 | | |
 |---|---|
@@ -66,7 +66,7 @@ Steady hover to 20 % battery, carrying 300 g. 567 g of the weight is estimated.
 
 Open a part to see inside it and read how it works, how to choose one and what goes wrong.
 
-[Frame](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=frame) · [Motor](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=motor) · [Propeller](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=prop) · [ESC](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=esc) · [Flight controller](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=fc) · [Battery](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=battery) · [GPS and compass](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=gps) · [Radio receiver](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=receiver) · [Landing gear](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=gear) · [Payload](https://prateek-elec.github.io/drone-build-atlas/#build=endurance-17&part=payload)
+[Frame](https://prateek-elec.github.io/will-it-hover/#build=endurance-17&part=frame) · [Motor](https://prateek-elec.github.io/will-it-hover/#build=endurance-17&part=motor) · [Propeller](https://prateek-elec.github.io/will-it-hover/#build=endurance-17&part=prop) · [ESC](https://prateek-elec.github.io/will-it-hover/#build=endurance-17&part=esc) · [Flight controller](https://prateek-elec.github.io/will-it-hover/#build=endurance-17&part=fc) · [Battery](https://prateek-elec.github.io/will-it-hover/#build=endurance-17&part=battery) · [GPS and compass](https://prateek-elec.github.io/will-it-hover/#build=endurance-17&part=gps) · [Radio receiver](https://prateek-elec.github.io/will-it-hover/#build=endurance-17&part=receiver) · [Landing gear](https://prateek-elec.github.io/will-it-hover/#build=endurance-17&part=gear) · [Payload](https://prateek-elec.github.io/will-it-hover/#build=endurance-17&part=payload)
 
 ## Why this combination
 
@@ -119,4 +119,4 @@ flowchart LR
 
 ---
 
-[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/drone-build-atlas/issues/new?template=build-report.yml)
+[All builds](../README.md#the-builds) · Built this? [Send your measured weight and flight time](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml)
