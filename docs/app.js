@@ -37,7 +37,7 @@
   // Callouts: labels in a column on the right, ordered by height so lines never cross.
   let tagKey = '';
   function tags() {
-    pins(); const show = exploded && stage && !fleet && !part && stage.state.explode > .55; $('#tags').classList.toggle('live', show); $('#tags').style.opacity = $('#leads').style.opacity = show ? 1 : 0; if (!show) return;
+    pins(); const show = (exploded || chapter === 2) && stage && !fleet && !part && stage.state.explode > .55; $('#tags').classList.toggle('live', show); $('#tags').style.opacity = $('#leads').style.opacity = show ? 1 : 0; if (!show) return;
     const st = stage.state, L = stage.callouts().sort((a, b) => a.y - b.y), key = L.map((l) => l.name).join('|');
     if (key !== tagKey) { tagKey = key; $('#tags').innerHTML = L.map((l) => `<button class="tag" tabindex="-1" data-kind="${l.kind}"><b>${esc(l.name)}</b><span>${esc(l.info || '')}</span></button>`).join(''); }
     const small = st.w <= 860, tight = small || (st.h - 380) / Math.max(1, L.length - 1) < 52, h = small ? 26 : tight ? 28 : 50, top = small ? 200 : 92, bot = st.h - (small ? 322 : 288), gap = Math.min(h + 7, (bot - top) / Math.max(1, L.length - 1)), ys = []; $('#tags').classList.toggle('tight', tight); L.forEach((l, i) => { ys[i] = Math.max(l.y, i ? ys[i - 1] + gap : top); }); for (let i = L.length - 1, lim = bot; i >= 0; i--) { ys[i] = Math.min(ys[i], lim); lim = ys[i] - gap; }
@@ -92,7 +92,7 @@
     document.querySelectorAll('#panel .ins button').forEach((b) => { const on = b.dataset.key === key; b.setAttribute('aria-current', on); if (on && !fromList) b.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
     document.querySelectorAll('#pins button').forEach((b) => b.classList.toggle('on', b.dataset.key === key)); if (stage) { if (key && !isOpen) setOpen(true); const a = stage.anchors().find((q) => q.key === key); stage.sub(a ? a.i : -1); }
   }
-  function pickSub(i) { const a = stage.anchors()[i]; pickKey(a ? a.key : null); }
+  function pickSub(i) { if (!part) { if (told) openPart(told); return; } const a = stage.anchors()[i]; pickKey(a ? a.key : null); }
   $('#pins').onclick = (e) => { const t = e.target.closest('button'); if (t) pickKey(t.dataset.key); };
   function pins() {
     const box = $('#pins'), show = part && stage && isOpen && stage.state.open > .6; box.classList.toggle('live', !!show); if (!show) return;
@@ -118,10 +118,32 @@
     if (Object.keys(over.parts).length) stage.rebuild(cur, over.parts);
     stage.select(cur.id, true);
     if (shot) { document.body.classList.add('shot'); stage.state.shift = [Number(Q.get('sx') || 0), Number(Q.get('sy') || 0)]; stage.resize(); stage.state.spin = false; if (Q.has('yaw')) stage.state.yaw = +Q.get('yaw'); if (Q.has('pitch')) stage.state.pitch = +Q.get('pitch'); if (shot === 'fleet') setFleet(true); if (shot === 'explode') setExplode(true); if (shot === 'fly') setFly(true); for (let i = 0; i < 4; i++) stage.frame(0, .6); tags(); window.STAGE = stage; document.title = 'ready'; return; }
+    if (!stage.calm) { $('#ride').classList.add('on'); tell(); if (!part && scrollY < 40 && !location.hash) { stage.intro(); $('#stage').classList.add('opening'); setTimeout(() => $('#stage').classList.remove('opening'), 900); } }
     if (part) { const k = part; part = null; openPart(k); }
-    stage.start(() => { tags(); if (hud) hud.tick(); });
+    stage.start(() => { story(); tags(); if (hud) hud.tick(); });
   }
-  function shift() { if (stage && !shot) stage.state.shift = part ? innerWidth > 860 ? [-Math.min(460, innerWidth * .4) / 2 / innerWidth, innerHeight < 780 ? -.055 : -.03] : [0, -.255] : innerWidth > 860 ? [.17, innerWidth < 1181 ? -.05 : .02] : [exploded ? -.2 : 0, exploded ? .03 : -.08]; }
+  // ---- scroll story: night falls, an X-ray scan, the parts come apart, two of them open, then it lifts off ----
+  const STAR = { 'agri-10l': 'tank', 'vtol-1200': 'tiltmotor', 'dev-500': 'gps' };
+  let chapter = 0, told = null, seenU = 0, wired = null, shown = -1;
+  const pairOf = (b) => { const K = kindsOf(b); return [STAR[b.id] || 'motor', 'battery'].map((k) => K.includes(k) ? k : K[0]); };
+  function tell() {
+    const [a, z] = pairOf(cur), n = kindsOf(cur).length, wb = cur.kind === 'parts' ? A.resolve(cur, db, over).frame.wheelbase_mm : cur.size_mm;
+    const fact = (k) => { const it = own(k); return !it ? '' : k === 'motor' ? `<b class="fact">${it.kv} KV</b><span>${esc(it.name)}</span>` : k === 'battery' ? `<b class="fact">${(it.cells * 3.7 * it.mah / 1000).toFixed(0)} Wh</b><span>${esc(it.name)}</span>` : ''; };
+    const C = [['See right through it', wb ? `${wb} mm ${cur.plane ? 'from wingtip to wingtip' : 'from motor to motor'}, drawn at true scale.` : `${esc(cur.tagline)}.`, ''], [`${n} kinds of part`, 'Every label opens. Click one to see how it works.', ''], ...[a, z].map((k) => [`Inside the ${esc(X[k].name.toLowerCase().replace('gps', 'GPS'))}`, esc(X[k].what), fact(k) + `<button class="act" data-kind="${k}">Explain this part</button>`]), cur.kind === 'parts' ? ['Now make it yours', 'Swap the parts below and check that they work together.', ''] : ['Ready for the details?', 'The full specs and sources are just below.', '']];
+    $('#story').innerHTML = C.map((c, i) => `<div class="ch" data-c="${i + 1}"><h2>${c[0]}</h2><p>${c[1]}</p>${c[2]}</div>`).join('') + '<a class="skip" href="#build">Skip to the specs</a>'; shown = -1;
+  }
+  $('#story').onclick = (e) => { const t = e.target.closest('[data-kind]'); if (t) openPart(t.dataset.kind, t); else if (e.target.closest('.skip')) { e.preventDefault(); $('#build').scrollIntoView(); } };
+  function story() {
+    if (!stage || stage.calm) return; const S = stage.state, free = !part && !flying && !fleet && !exploded, u = free ? scrollY / S.h : 0, seg = (a, b) => { const t = Math.max(0, Math.min(1, (u - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const was = chapter; chapter = u < .4 ? 0 : u < 1.75 ? 1 : u < 2.85 ? 2 : u < 3.85 ? 3 : u < 4.85 ? 4 : 5;
+    if (wired !== cur.id && (u > .1 || S.t >= 1 && S.explode < .01)) { wired = cur.id; stage.wires(cur.id); }
+    S.nightT = u > .3 && u < 4.9 ? 1 : 0; S.scanT = chapter === 1 ? seg(.65, 1.35) : chapter === 2 ? 1 - seg(1.75, 2.05) : 0; S.riseT = seg(5.05, 5.9);
+    if (free && (chapter || was)) { S.explodeT = chapter === 2 ? seg(1.95, 2.45) : 0; S.yaw += (u - seenU) * .8; const P = [.19, .42, .16, .3, .3, .1][chapter]; S.pitch += (P - S.pitch) * .05; S.zoomT = chapter === 1 ? 1.12 : chapter === 2 ? 1.15 : 1; }
+    seenU = u; const want = chapter === 3 || chapter === 4 ? pairOf(cur)[chapter - 3] : null;
+    if (want !== told || want && S.part !== want && free) { if (free) stage.part(want); told = want; } if (told) S.openT = seg(chapter + .12, chapter + .55);
+    if (chapter !== shown) { shown = chapter; $('#stage').classList.toggle('riding', chapter > 0); $('#stage').classList.toggle('dark', chapter > 0 && chapter < 5); document.querySelectorAll('#story .ch').forEach((c) => c.classList.toggle('live', +c.dataset.c === chapter)); shift(); }
+  }
+  function shift() { if (stage && !shot) stage.state.shift = chapter ? innerWidth > 860 ? [chapter === 2 ? .05 : .17, chapter === 2 ? .02 : 0] : [chapter === 2 ? -.18 : 0, chapter > 2 && chapter < 5 ? .12 : .08] : part ? innerWidth > 860 ? [-Math.min(460, innerWidth * .4) / 2 / innerWidth, innerHeight < 780 ? -.055 : -.03] : [0, -.255] : innerWidth > 860 ? [.17, innerWidth < 1181 ? -.05 : .02] : [exploded ? -.2 : 0, exploded ? .03 : -.08]; }
   function flat() { $('#flat').hidden = false; $('#t-explode').hidden = $('#t-fly').hidden = $('#t-fleet').hidden = true; const d = D.dims(cur, db) || { w: 1000, h: 1110, plane: true }, s = Math.max(d.w, d.h) * 1.05; $('#flat').innerHTML = `<svg viewBox="${-s / 2} ${-s / 2} ${s} ${s}">${D.shape(d)}</svg>`; }
 
   function save() {
@@ -184,7 +206,7 @@
     const nums = R0 ? [[kg(R0.auw_g), 'ready to fly'], [mins(R0.hover_min), 'hover'], [R0.twr.toFixed(1) + ':1', 'thrust-to-weight']] : (b.headline || []);
     const T = $('#title'), html = `<h1>${esc(b.name)}</h1><p>${esc(b.tagline)}.</p><ul class="big">${nums.map((n) => `<li><b>${esc(n[0])}</b><span>${esc(n[1])}</span></li>`).join('')}</ul><div class="proof">${esc(pf[0])}</div>`;
     if (T.dataset.id !== b.id) { T.dataset.id = b.id; T.classList.remove('in'); void T.offsetWidth; T.classList.add('in'); } if (T.innerHTML !== html) T.innerHTML = html;
-    strip();
+    strip(); if (stage && !stage.calm) tell();
     let h = `<div class="head"><div><h2>Make it yours</h2><p>${esc(b.name)}. Level: ${esc(b.level.toLowerCase())}. Firmware: ${esc(b.firmware)}. ${esc(pf[1])}</p></div>
       <div class="acts"><button class="act" id="share">Copy link</button><button class="act" id="card">Download spec card</button>${changed || over.payload_g != null ? '<button class="act" id="reset">Reset</button>' : ''}</div></div>`;
     let sources = [];
@@ -242,7 +264,7 @@
     if (parts) [r.config.motor.name + ' + ' + r.config.prop.name, r.config.battery.name + ', ' + r.config.frame.name].forEach((s, i) => text(s, 60, 536 + i * 30, 22, '#fff', 600));
     text('Drone Build Atlas · ' + (Object.keys(over.parts).length ? 'Calculated only' : proof[b.proof][0]) + ' · planning figures', 60, parts ? 604 : 566, 18, '#b9c0c7');
     const done = () => { const a = document.createElement('a'); a.download = b.id + '-spec-card.png'; a.href = cv.toDataURL('image/png'); a.click(); };
-    if (stage) { setFleet(false); stage.frame(performance.now(), 0); const c = $('#gl'), cw = c.width, chh = c.height, wide = innerWidth > 860, sw = wide ? cw * .56 : cw, sh = Math.min(chh * .8, sw * 492 / 590), sx = wide ? cw * .44 : 0, sy = Math.max(0, chh * .5 - sh / 2 + chh * .02); x.save(); x.beginPath(); x.rect(600, 0, 600, 492); x.clip(); x.drawImage(c, sx, sy, sw, sh, 600, 0, 600, 492); x.restore(); return done(); }
+    if (stage) { setFleet(false); if (chapter) { const S = stage.state; if (told) stage.part(told = null); S.nightT = S.scanT = S.riseT = S.explodeT = 0; S.shift = innerWidth > 860 ? [.17, .02] : [0, -.08]; for (let i = 0; i < 30; i++) stage.frame(performance.now(), .1); } stage.frame(performance.now(), 0); const c = $('#gl'), cw = c.width, chh = c.height, wide = innerWidth > 860, sw = wide ? cw * .56 : cw, sh = Math.min(chh * .8, sw * 492 / 590), sx = wide ? cw * .44 : 0, sy = Math.max(0, chh * .5 - sh / 2 + chh * .02); x.save(); x.beginPath(); x.rect(600, 0, 600, 492); x.clip(); x.drawImage(c, sx, sy, sw, sh, 600, 0, 600, 492); x.restore(); return done(); }
     if (!d) return done();
     const s = Math.max(d.w, d.h) * 1.06, img = new Image();
     img.onload = () => { x.drawImage(img, 770, 115, 390, 390); done(); }; img.onerror = done;

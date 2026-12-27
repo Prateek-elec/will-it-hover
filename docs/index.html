@@ -10,8 +10,10 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="ride" id="ride">
 <section class="stage" id="stage" aria-label="3D view">
   <canvas id="gl"></canvas><div class="flat" id="flat" hidden></div>
+  <div class="story" id="story"></div>
   <svg class="leads" id="leads" aria-hidden="true"></svg><div class="tags" id="tags" aria-hidden="true"></div>
   <header class="top"><a class="brand" href="./">Drone Build Atlas</a><nav><a href="guide.html">How to choose</a><a href="news.html">What's new</a><a href="#build">Specs</a><a href="#compare">Compare</a><a href="#method">Method</a><a href="https://github.com/Prateek-elec/drone-build-atlas/discussions">Forum</a><a href="https://github.com/Prateek-elec/drone-build-atlas">GitHub</a></nav></header>
   <div class="title" id="title"></div><div class="title all" aria-hidden="true"><div class="h">Every size.<br>True scale.</div><p>Click any aircraft to fly to it.</p></div>
@@ -27,6 +29,7 @@
   <div class="tools"><button id="t-explode" aria-pressed="false">Take it apart</button><button id="t-fly" aria-pressed="false">Fly</button><button id="t-fleet" aria-pressed="false">Show all</button></div>
   <div class="rail" id="rail" role="group" aria-label="Choose a build"></div>
 </section>
+</div>
 <div class="flyby" id="flyby" aria-hidden="true"></div>
 <nav class="route" id="route" aria-label="Sections"></nav>
 <main>

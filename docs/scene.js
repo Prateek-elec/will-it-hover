@@ -36,7 +36,7 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
     panel(9, 4, 0, 8, 0, 7); panel(2, 8, -9, 2, 3, 6); panel(2, 8, 9, 3, -2, 4); panel(10, 1.2, 0, 1, -10, 5);
     const p = new THREE.PMREMGenerator(renderer); scene.environment = p.fromScene(s, 0.03).texture; p.dispose(); }
   const sun = new THREE.DirectionalLight(0xffffff, 1.8); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.radius = 5; sun.shadow.bias = -0.0006;
-  scene.add(sun, sun.target, new THREE.HemisphereLight(0xffffff, 0x667077, 0.9));
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x667077, 0.9); scene.add(sun, sun.target, hemi);
 
   const tex = weave();
   const std = (color, metalness, roughness, extra) => new THREE.MeshStandardMaterial(Object.assign({ color, metalness, roughness }, extra));
@@ -193,7 +193,24 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
   const NP = 420, pg = new THREE.BufferGeometry(), pp = new Float32Array(NP * 3), seed = Array.from({ length: NP }, () => [Math.random(), Math.random(), Math.random()]); pg.setAttribute('position', new THREE.BufferAttribute(pp, 3));
   const wash = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0xffffff, size: 2.4, sizeAttenuation: false, transparent: true, opacity: 0 })); wash.frustumCulled = false; scene.add(wash);
 
-  const S = { id: null, mode: 'build', explode: 0, explodeT: 0, fly: 0, flyT: 0, yaw: .7, pitch: .19, yd: 0, pd: 0, land: 0, chase: 0, fpv: 0, fpvT: 0, ts: null, from: null, t: 1, shift: [0, 0], fit: 1.08, zoom: 1, zoomT: 1, w: 1, h: 1, spin: true, col: bg.clone(), part: null, burst: 0, burstV: 0, open: 0, openV: 0, openT: 0, sub: -1, hover: null, px: 0, py: 0, sx: 0, sy: 0 };
+  // X-ray: a scan line moves down the aircraft. Above it only the edges of every part are drawn.
+  const cut = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e6); renderer.clippingPlanes = [cut];
+  const wireMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { y: { value: 0 }, r: { value: 1 }, c: { value: bg } }, vertexShader: 'varying float h; void main(){ vec4 w = modelMatrix * vec4(position, 1.); h = w.y; gl_Position = projectionMatrix * viewMatrix * w; }', fragmentShader: `uniform float y, r; uniform vec3 c; varying float h; void main(){ if (h < y) discard; float b = exp(-(h - y) / (r * .09)); gl_FragColor = vec4(mix(c, vec3(1), .25 + b * .75), .34 + b * .66);
+    #include <colorspace_fragment>
+    }` });
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { c: { value: bg } }, vertexShader: 'varying vec2 q; void main(){ q = position.xy; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: `uniform vec3 c; varying vec2 q; void main(){ float d = length(q), e = fwidth(d); vec2 g = abs(fract(q * 9.) - .5), f = fwidth(q * 9.); float l = max(1. - smoothstep(0., f.x * 1.3, .5 - g.x), 1. - smoothstep(0., f.y * 1.3, .5 - g.y)), rim = 1. - smoothstep(0., e * 2.5, abs(d - .97)); float a = (.07 + l * .2) * smoothstep(1., .3, d) + rim * .9; if (d > 1.) discard; gl_FragColor = vec4(mix(c, vec3(1), .3), a);
+    #include <colorspace_fragment>
+    }` })); beam.rotation.x = -Math.PI / 2; beam.visible = false; beam.frustumCulled = false; scene.add(beam);
+  // Edge lines are worked out a few parts per frame, ahead of time, so scrolling never stutters.
+  let todo = null;
+  function wires(id) { const it = items[id]; if (!it || it.userData.wires || todo && todo.it === it) return; const list = []; it.traverse((o) => { if (o.isMesh && o.geometry.type !== 'RingGeometry') list.push(o); }); todo = { it, list, out: [] }; }
+  function wireStep() {
+    if (!todo) return; const end = performance.now() + 4;
+    while (todo.list.length && performance.now() < end) { const o = todo.list.pop(), w = new THREE.LineSegments(new THREE.EdgesGeometry(o.geometry, 34), wireMat); w.raycast = () => {}; w.visible = false; o.add(w); todo.out.push(w); }
+    if (!todo.list.length) { todo.it.userData.wires = todo.out; todo.it.userData.wireOn = false; todo = null; }
+  }
+
+  const S = { night: 0, nightT: 0, scan: 0, scanT: 0, rise: 0, riseT: 0, id: null, mode: 'build', explode: 0, explodeT: 0, fly: 0, flyT: 0, yaw: .7, pitch: .19, yd: 0, pd: 0, land: 0, chase: 0, fpv: 0, fpvT: 0, ts: null, from: null, t: 1, shift: [0, 0], fit: 1.08, zoom: 1, zoomT: 1, w: 1, h: 1, spin: true, col: bg.clone(), part: null, burst: 0, burstV: 0, open: 0, openV: 0, openT: 0, sub: -1, hover: null, px: 0, py: 0, sx: 0, sy: 0 };
   let labs = [], parts0 = {};
   const calm = still || matchMedia('(prefers-reduced-motion:reduce)').matches;
   // Damped spring: value and velocity live on the object.
@@ -234,6 +251,8 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
     S.face = lerp(S.face || 0, S.mode === 'fleet' ? 1 : 0, still ? 1 : Math.min(1, dt * 4));
     S.zoom = lerp(S.zoom, S.zoomT, calm ? 1 : Math.min(1, dt * 8)); S.sx = lerp(S.sx, S.px, Math.min(1, dt * 4)); S.sy = lerp(S.sy, S.py, Math.min(1, dt * 4));
     spring(S, 'burst', 'burstV', S.part ? 1 : 0, dt, 60, 14); spring(S, 'open', 'openV', S.openT, dt, 55, 10.5);
+    for (const [k, q] of [['night', 4], ['scan', 9], ['rise', 7]]) { S[k] = lerp(S[k], S[k + 'T'], still ? 1 : Math.min(1, dt * q)); if (Math.abs(S[k] - S[k + 'T']) < .0015) S[k] = S[k + 'T']; }
+    sun.intensity = 1.8 - S.night * .5; hemi.intensity = .9 - S.night * .45; scene.environmentIntensity = 1 - S.night * .12;
     const g = goal(); g.d /= S.zoom;
     if (S.t < 1) { S.t = Math.min(1, S.t + dt / 1.7); const k = ease(S.t); view.p.lerpVectors(S.from.p, g.p, k); view.d = Math.exp(lerp(Math.log(S.from.d), Math.log(g.d), k)) * (1 + .5 * Math.sin(Math.PI * k)); bg.lerpColors(S.from.c, S.col, k); } else { view.p.lerp(g.p, still ? 1 : Math.min(1, dt * 6)); view.d = lerp(view.d, g.d, still ? 1 : Math.min(1, dt * 6)); bg.copy(S.col); }
     scene.fog.near = view.d * 2; scene.fog.far = view.d * 16;
@@ -254,10 +273,11 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
       { const want = me || S.mode === 'fleet' || S.t < .8 ? 1 : 0, g2 = items[id]; g2.userData.s = me ? 1 : lerp(g2.userData.s == null ? 1 : g2.userData.s, want, still ? 1 : Math.min(1, dt * 7)); g2.visible = g2.userData.s > .02; g2.scale.setScalar(Math.max(.02, g2.userData.s)); }
       const bu = me ? S.burst : 0; if (me && S.part && bu > .97) items[id].visible = false;
       if (items[id].visible) u.pieces.forEach((p, i) => { spring(p, 'k', 'v', me ? S.explodeT : 0, dt, 105 - (i % 7) * 9, 12 - (i % 5) * .6); const hv = me && !S.part && S.hover === p.kind ? 1 : 0; p.hv = lerp(p.hv, hv, calm ? 1 : Math.min(1, dt * 12)); p.o.position.copy(p.base).addScaledVector(p.dir, (p.k + p.hv * .07 + bu * .9) * u.R); p.o.scale.setScalar(Math.max(.001, (1 - Math.min(1, bu * 1.05)) * (1 + p.hv * .06))); }); const g3 = items[id], ld = me ? S.land : S.mode === 'fleet' ? 0 : 1 - g3.userData.s, bob = f * .05 * Math.sin(clock * 2), pl = me && !calm;
-      g3.position.set(u.home + (pl ? pilot.x * u.r * f : 0), u.y0 + f * u.r * (pl ? pilot.y : .75) + (bob + ld * 1.5) * u.r, pl ? pilot.z * u.r * f : 0); g3.rotation.order = 'YXZ';
-      g3.rotation.set(f * (.04 * Math.sin(clock * 1.3) + (pl ? pilot.pitch : 0)) - ld * .3, S.face * 2.75 + (pl ? wrap(pilot.yaw) * f : 0) + ld * .7, f * (.05 * Math.sin(clock * .9 + 1) + (pl ? pilot.roll : 0)) + ld * .22);
-      u.props.forEach((p) => { const q = p.userData; const da = dt * q.dir * (me ? .5 + Math.max(f, Math.min(1, S.land * 1.6)) * 46 : .5); q.spin.rotation.y += da; if (q.bell) q.bell.rotation.y += da; const bl = me ? Math.max(f, Math.min(1, S.land * 1.6)) : 0; q.blur.material.opacity = bl * .3; q.blade.transparent = true; q.blade.opacity = lerp(q.base, .3, bl); });
+      g3.position.set(u.home + (pl ? pilot.x * u.r * f : 0), u.y0 + f * u.r * (pl ? pilot.y : .75) + (bob + ld * 1.5 + (me ? S.rise * S.rise * 5.5 : 0)) * u.r, pl ? pilot.z * u.r * f : 0); g3.rotation.order = 'YXZ';
+      g3.rotation.set(f * (.04 * Math.sin(clock * 1.3) + (pl ? pilot.pitch : 0)) - ld * .3 - (me ? S.rise * .35 : 0), S.face * 2.75 + (pl ? wrap(pilot.yaw) * f : 0) + ld * .7, f * (.05 * Math.sin(clock * .9 + 1) + (pl ? pilot.roll : 0)) + ld * .22);
+      u.props.forEach((p) => { const q = p.userData; const da = dt * q.dir * (me ? .5 + Math.max(f, Math.min(1, S.land * 1.6), Math.min(1, S.rise * 5)) * 46 : .5); q.spin.rotation.y += da; if (q.bell) q.bell.rotation.y += da; const bl = me ? Math.max(f, Math.min(1, S.land * 1.6), Math.min(1, S.rise * 5)) : 0; q.blur.material.opacity = bl * .3; q.blade.transparent = true; q.blade.opacity = lerp(q.base, .3, bl); });
     }
+    { const it = items[S.id], u = it.userData, on = S.scan > .002 && S.mode === 'build' && !S.part, y = lerp(u.h * 1.12 + .02 * u.r, .001 * u.r, S.scan); if (on) wires(S.id); wireStep(); cut.constant = on ? y : 1e6; wireMat.uniforms.y.value = y; wireMat.uniforms.r.value = u.r; if (u.wires && u.wireOn !== on) { u.wireOn = on; u.wires.forEach((w) => { w.visible = on; }); } beam.visible = on && S.scan < .985; beam.position.set(it.position.x, y, 0); beam.scale.setScalar(u.r * 1.25); }
     for (const q of labs) {
       spring(q, 'k', 'v', q.kT, dt, 48, 11.5); const k = Math.max(0, q.k), here = q === labs.at(-1), o = here ? Math.max(0, S.open) : 0; q.g.visible = k > .01;
       q.g.position.lerpVectors(q.kT ? q.from : V.copy(q.to).setX(q.to.x - q.R * 2.6), q.to, Math.min(1.2, k)); q.g.scale.setScalar(Math.max(.001, k * q.R)); q.g.rotation.y = calm ? 0 : (1 - k) * 2.4;
@@ -266,7 +286,7 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
     labs = labs.filter((q) => { if (q.kT || q.k > .02) return true; scene.remove(q.g); q.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); return false; });
     const it = items[S.id]; wash.material.opacity = S.id === 'foam-plane' ? 0 : S.fly * .75; if (S.fly > .02 && it) { const u = it.userData, y = it.position.y; it.updateMatrixWorld(); const ps = u.props.map((p) => p.getWorldPosition(new THREE.Vector3())), pr = u.r * .3; for (let i = 0; i < NP; i++) { const q = seed[i], c = ps[i % ps.length], a = q[0] * 6.283, k = (q[2] + clock * (.7 + q[1] * .5)) % 1, r = pr * Math.sqrt(q[1]) * (1 + k * k * 1.6); pp[i * 3] = c.x + Math.cos(a) * r; pp[i * 3 + 1] = Math.max(.02, c.y * (1 - k)); pp[i * 3 + 2] = c.z + Math.sin(a) * r; } pg.attributes.position.needsUpdate = true; }
     if (ch > .001) { if (pilot.passed >= 0) { world.pop(pilot.passed); passed = pilot.passed; } world.trail(pilot, dt, ch * Math.min(1, pilot.speed / pilot.max * 1.6) * (1 - S.fpv)); }
-    world.update({ cam, color: bg, x: it ? it.userData.home : 0, r: S.mode === 'fleet' ? total / 46 : it.userData.r, dt, clock: calm ? 12 : clock, settle: Math.max(0, S.t * 3 - 2) * (S.part ? .5 : 1), fleet: S.mode === 'fleet', fly: calm ? 0 : S.fly, next: pilot.next, snap: still || S.land === 0 && S.ts == null, look: view.p }); S.ts = 1;
+    world.update({ cam, color: bg, x: it ? it.userData.home : 0, r: S.mode === 'fleet' ? total / 46 : it.userData.r, dt, clock: calm ? 12 : clock, settle: Math.max(0, S.t * 3 - 2) * (S.part ? .5 : 1), fleet: S.mode === 'fleet', fly: calm ? 0 : S.fly, next: pilot.next, snap: still || S.land === 0 && S.ts == null, look: view.p, dark: S.night }); S.ts = 1;
     // Ten aircraft at once: their shadows barely change, so redraw them less often.
     renderer.shadowMap.autoUpdate = !(S.mode === 'fleet' && S.t >= 1 && !calm); if (!renderer.shadowMap.autoUpdate && ++beat % 6 === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, cam);
@@ -295,6 +315,6 @@ export function createStage(canvas, { builds, db, onPick, onPart, onSub, onHover
   let after = null;
   function loop() { if (running || !visible || still || manual) return; running = true; last = performance.now(); const tick = (n) => { if (!visible || document.hidden) { running = false; return; } if (hoverDue && !drag) { hoverAt(hoverDue); hoverDue = null; } pace(n - last); frame(n); if (after) after(); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) loop(); });
-  return { select, rebuild, callouts, part, anchors, zoom, kinds: (id) => [...new Set(items[id].userData.pieces.map((p) => p.kind))], open: (on) => { S.openT = on ? 1 : 0; }, sub: (i) => { S.sub = i; }, resize, frame, state: S, start: (cb) => { after = cb; loop(); }, fleet: (on) => { if (!on && quality < 1) { quality = 1; seen = slow = 0; resize(); } S.mode = on ? 'fleet' : 'build'; fly(); }, explode: (on) => { S.explodeT = on ? 1 : 0; }, flight: (on, o) => { if (on) { if (S.fly < .05) { flyReset(o); S.cy = 0; } } else { S.fpvT = 0; stick.t = stick.y = stick.p = stick.r = 0; } S.flyT = on ? 1 : 0; }, pilot, stick, calm, fpv: () => (S.fpvT = S.fpvT ? 0 : 1),
+  return { wires, intro: () => { if (calm) return; S.explode = 1; S.night = 1; S.land = 0; items[S.id].userData.pieces.forEach((p, i) => { p.k = 1.5 + (i % 5) * .25; p.v = 0; }); }, select, rebuild, callouts, part, anchors, zoom, kinds: (id) => [...new Set(items[id].userData.pieces.map((p) => p.kind))], open: (on) => { S.openT = on ? 1 : 0; }, sub: (i) => { S.sub = i; }, resize, frame, state: S, start: (cb) => { after = cb; loop(); }, fleet: (on) => { if (!on && quality < 1) { quality = 1; seen = slow = 0; resize(); } S.mode = on ? 'fleet' : 'build'; fly(); }, explode: (on) => { S.explodeT = on ? 1 : 0; }, flight: (on, o) => { if (on) { if (S.fly < .05) { flyReset(o); S.cy = 0; } } else { S.fpvT = 0; stick.t = stick.y = stick.p = stick.r = 0; } S.flyT = on ? 1 : 0; }, pilot, stick, calm, fpv: () => (S.fpvT = S.fpvT ? 0 : 1),
     passed: () => { const p = passed; passed = -1; return p; }, marker: () => { const u = items[S.id].userData, q = gateAt(pilot.next); V.set(u.home + q.x * u.r, q.y * u.r, q.z * u.r).applyMatrix4(cam.matrixWorldInverse); const behind = V.z > 0; V.applyMatrix4(cam.projectionMatrix); return { x: behind ? -V.x : V.x, y: behind ? -V.y : V.y, behind }; }, metres: () => items[S.id].userData.r * .1, project: (id) => { const u = items[id]; V.set(u.position.x, u.userData.h * 1.05 + .4, 0).project(cam); return [(V.x + 1) / 2 * S.w, (1 - V.y) / 2 * S.h]; } };
 }

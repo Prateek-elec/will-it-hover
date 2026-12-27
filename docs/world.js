@@ -11,38 +11,45 @@ export const GATES = 8;
 export const gateAt = (i) => { const a = -(i + 1) / GATES * Math.PI * 2, R = 15 + (i === GATES - 1 ? 0 : Math.sin(i * 2.3) * 1.8); return { x: -15 + Math.cos(a) * R, z: Math.sin(a) * R, y: 2.6 + (i === GATES - 1 ? 0 : Math.sin(i * 1.7) * .7), yaw: -a }; };
 
 export function createWorld(scene, sun) {
-  const c = new THREE.Color(), haze = new THREE.Color(), white = new THREE.Color(0xffffff), dir = new THREE.Vector3(-.42, .2, -.88).normalize();
+  const night = { value: 0 }, moon = new THREE.Color(), INK = new THREE.Color(0x101215), c = new THREE.Color(), haze = new THREE.Color(), white = new THREE.Color(0xffffff), dir = new THREE.Vector3(-.42, .2, -.88).normalize();
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, fog: false, toneMapped: false,
-    uniforms: { c: { value: c }, z: { value: haze }, inv: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, s: { value: dir }, t: { value: 0 } },
+    uniforms: { n: night, c: { value: c }, z: { value: haze }, inv: { value: new THREE.Matrix4() }, eye: { value: new THREE.Vector3() }, s: { value: dir }, t: { value: 0 } },
     vertexShader: 'uniform mat4 inv; uniform vec3 eye; varying vec3 d; void main(){ vec4 p = inv * vec4(position.xy, 1., 1.); d = p.xyz / p.w - eye; gl_Position = vec4(position.xy, 1., 1.); }',
-    fragmentShader: `uniform vec3 c, z, s; uniform float t; varying vec3 d; ${NOISE}
+    fragmentShader: `uniform vec3 c, z, s; uniform float t, n; varying vec3 d; ${NOISE}
       void main(){ vec3 v = normalize(d); float y = max(v.y, 0.), a = acos(clamp(dot(v, s), -1., 1.)), e = fwidth(a) + .0005;
         vec3 o = mix(z, c, smoothstep(0., .42, y)); vec2 q = v.xz / (y + .16);
         float k = fb(q * vec2(.55, 1.5) + vec2(t * .018, 0.)); o = mix(o, z, smoothstep(.5, .53, k) * .4 * smoothstep(.02, .16, y));
         o = mix(o, vec3(1), .16 * (1. - smoothstep(.17 - e, .17 + e, a))); o = mix(o, vec3(1), .55 * (1. - smoothstep(.105 - e, .105 + e, a)));
+        if (n > .001) { // night: stars, a moon in the build's colour and a glow on the horizon
+          vec3 b = mix(c * .13, vec3(.004, .005, .008), smoothstep(-.02, .34, y)); vec2 g = vec2(atan(v.x, v.z) * 80., v.y * 95.), f = fract(g) - .5; float r = h2(floor(g));
+          b += step(.982, r) * smoothstep(.2, .0, length(f)) * (.45 + .4 * sin(t * 2. + r * 900.)) * smoothstep(.02, .2, y); b += c * .4 * exp(-a * 6.); b = mix(b, mix(c, vec3(1), .35), 1. - smoothstep(.105 - e, .105 + e, a)); o = mix(o, b, n); }
         gl_FragColor = vec4(o, 1.);
         #include <colorspace_fragment>
       }` })); sky.frustumCulled = false; sky.renderOrder = -10; scene.add(sky);
 
   const gg = new THREE.PlaneGeometry(300, 300, 200, 200); gg.rotateX(-Math.PI / 2);
   const ground = new THREE.Mesh(gg, new THREE.ShaderMaterial({ fog: false, toneMapped: false, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2,
-    uniforms: { c: { value: c }, z: { value: haze }, o: { value: new THREE.Vector2() }, sc: { value: 1 } },
+    uniforms: { n: night, t: { value: 0 }, c: { value: c }, z: { value: haze }, o: { value: new THREE.Vector2() }, sc: { value: 1 } },
     vertexShader: `uniform vec2 o; uniform float sc; varying vec2 q; varying float d, h; varying vec3 w; ${NOISE}
       void main(){ vec3 p = position; q = p.xz; float m = smoothstep(33., 66., length(q - vec2(-10., 0.))), v = fb(q * .05 + o); h = m * (v * v * 30. + 1.5); p.y += h; w = p; vec4 mv = modelViewMatrix * vec4(p, 1.); d = length(mv.xyz) / sc; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform vec3 c, z; uniform vec2 o; varying vec2 q; varying float d, h; varying vec3 w; ${NOISE}
+    fragmentShader: `uniform vec3 c, z; uniform float n, t; uniform vec2 o; varying vec2 q; varying float d, h; varying vec3 w; ${NOISE}
       void main(){ float m = smoothstep(.1, 2.5, h), k = mix(fb(q * .13 + o * 2.6) * 11., h * .62, m), e = fwidth(k), i = floor(k + .5), big = mod(i, 5.) < .5 ? 1.9 : 1.;
         float l = (1. - smoothstep(e * .45 * big, e * (.45 * big + .9), abs(k - i))) * (1. - smoothstep(.2, .55, e));
-        vec3 a = mix(c * .9, mix(c, z, .42), clamp(fract(floor(k) * .37), 0., 1.) * .8); vec3 n = normalize(cross(dFdy(w), dFdx(w))); if (n.y < 0.) n = -n;
-        a *= mix(1., .8 + .3 * clamp(dot(n, normalize(vec3(-.6, .6, .5))), 0., 1.), m); a = mix(a, vec3(.005), l * (big > 1. ? .3 : .17));
-        gl_FragColor = vec4(mix(a, z, 1. - exp(-d * d / 5200.)), 1.);
+        vec3 a = mix(c * .9, mix(c, z, .42), clamp(fract(floor(k) * .37), 0., 1.) * .8); vec3 nm = normalize(cross(dFdy(w), dFdx(w))); if (nm.y < 0.) nm = -nm;
+        a *= mix(1., .8 + .3 * clamp(dot(nm, normalize(vec3(-.6, .6, .5))), 0., 1.), m); a = mix(a, vec3(.005), l * (big > 1. ? .3 : .17));
+        a = mix(a, z, 1. - exp(-d * d / 5200.));
+        if (n > .001) { // night: contour lines glow, and a radar pulse runs out from the aircraft
+          float R = mod(t * 7., 40.), pu = exp(-abs(length(q) - R) * .9) * (1. - R / 40.); vec3 b = vec3(.003, .004, .006) + c * (.01 + l * (big > 1. ? .75 : .2) + pu * (.05 + l * 2.)); a = mix(a, mix(b, c * .13, 1. - exp(-d * d / 5200.)), n); }
+        gl_FragColor = vec4(a, 1.);
         #include <colorspace_fragment>
       }` })); ground.frustumCulled = false; ground.renderOrder = -5; scene.add(ground);
 
   // Landing pad: a compass ring with the true size of the aircraft written on it.
   const pc = document.createElement('canvas'); pc.width = pc.height = 1024; const px = pc.getContext('2d'), pt = new THREE.CanvasTexture(pc); pt.colorSpace = THREE.SRGBColorSpace; pt.anisotropy = 8;
   const pad = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1), new THREE.MeshBasicMaterial({ map: pt, transparent: true, depthWrite: false, toneMapped: false, fog: false })); pad.rotation.x = -Math.PI / 2; pad.renderOrder = -4; scene.add(pad);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.21, 64), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false, toneMapped: false, fog: false })); disc.rotation.x = -Math.PI / 2; disc.renderOrder = -4.5; scene.add(disc);
   function drawPad(text) {
-    const x = px; x.clearRect(0, 0, 1024, 1024); x.save(); x.translate(512, 512); x.fillStyle = 'rgba(255,255,255,.2)'; x.beginPath(); x.arc(0, 0, 400, 0, 7); x.fill(); x.strokeStyle = x.fillStyle = '#101215';
+    const x = px; x.clearRect(0, 0, 1024, 1024); x.save(); x.translate(512, 512); x.strokeStyle = x.fillStyle = '#fff';
     x.lineWidth = 7; x.beginPath(); x.arc(0, 0, 400, 0, 7); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 440, 0, 7); x.stroke();
     x.textAlign = 'center'; x.textBaseline = 'middle';
     for (let i = 0; i < 72; i++) { x.save(); x.rotate(i * Math.PI / 36); x.lineWidth = i % 6 ? 2 : 6; x.beginPath(); x.moveTo(0, -440); x.lineTo(0, i % 6 ? -455 : -466); x.stroke(); if (i % 6 === 0) { x.font = `${i % 18 ? 600 : 850} ${i % 18 ? 26 : 40}px Archivo`; x.fillText(i % 18 ? i * 5 : 'NESW'[i / 18], 0, -488); } x.restore(); }
@@ -82,11 +89,12 @@ export function createWorld(scene, sun) {
     haze, drawPad, trail, gates,
     pop(i) { gates[i].userData.pop = 1; },
     // color: current stage colour; x, r: where and how large the aircraft is; k: 0..1 how settled the camera is
-    update({ cam, color, x, r, dt, clock, settle, fleet, fly, next, snap, look }) {
-      c.copy(color); color.getHSL(hsl, THREE.SRGBColorSpace); if (fleet) haze.copy(color).lerp(white, .5); else haze.setHSL(hsl.h + (hsl.h < .12 ? .035 : 0), hsl.s, Math.min(.86, hsl.l + (1 - hsl.l) * .4), THREE.SRGBColorSpace); sc = sc == null || snap ? r : Math.exp(Math.log(sc) + (Math.log(r) - Math.log(sc)) * Math.min(1, dt * 3.2));
+    update({ cam, color, x, r, dt, clock, settle, fleet, fly, next, snap, look, dark = 0 }) {
+      night.value = dark; ground.material.uniforms.t.value = clock;
+      c.copy(color); color.getHSL(hsl, THREE.SRGBColorSpace); if (fleet) haze.copy(color).lerp(white, .5); else haze.setHSL(hsl.h + (hsl.h < .12 ? .035 : 0), hsl.s, Math.min(.86, hsl.l + (1 - hsl.l) * .4), THREE.SRGBColorSpace); haze.lerp(moon.copy(color).multiplyScalar(.13), dark); sc = sc == null || snap ? r : Math.exp(Math.log(sc) + (Math.log(r) - Math.log(sc)) * Math.min(1, dt * 3.2));
       sky.material.uniforms.t.value = clock; cam.updateMatrixWorld(); sky.material.uniforms.inv.value.copy(cam.projectionMatrixInverse).premultiply(cam.matrixWorld); sky.material.uniforms.eye.value.copy(cam.position);
       ground.position.set(look.x, -.004 * sc, 0); ground.scale.setScalar(sc); ground.material.uniforms.sc.value = sc; ground.material.uniforms.o.value.set(look.x * .012 + 1.7, 4.3);
-      pad.position.set(x, -.002 * r, 0); pad.scale.setScalar(r); pad.material.opacity = fleet ? 0 : settle * .6; pad.visible = pad.material.opacity > .01;
+      pad.position.set(x, -.002 * r, 0); pad.scale.setScalar(r); pad.material.opacity = fleet ? 0 : settle * .6; pad.visible = disc.visible = pad.material.opacity > .01; pad.material.color.copy(INK).lerp(color, dark); disc.position.set(x, -.003 * r, 0); disc.scale.setScalar(r); disc.material.opacity = pad.material.opacity * .2 * (1 - dark * .8); rim.intensity = 1.5 + dark * 7; rim.color.copy(white).lerp(color, dark * .8);
       rim.position.set(look.x + r * 3, r * 2.2, -r * 4); rim.target.position.copy(look);
       course.visible = fly > .02; course.position.set(x, 0, 0); course.scale.setScalar(r);
       if (course.visible) gates.forEach((g, i) => { const u = g.userData, on = i === next; u.pop = Math.max(0, u.pop - dt * 2.2); const grow = Math.max(.001, Math.min(1, fly * 1.7 - i * .06)); g.scale.setScalar(grow * (1 + (on ? .025 * Math.sin(clock * 5) : 0) + u.pop * .14)); u.f.visible = on || u.pop > 0; g.visible = i < GATES - 1 || next > 3 || u.pop > 0; });
