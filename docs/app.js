@@ -158,7 +158,7 @@
     const q = new URLSearchParams(location.hash.slice(1)), b = builds.find((x) => x.id === q.get('build'));
     if (!b) return false;
     cur = b; over = { parts: {} }; part = null; const want = q.get('part'); if (kindsOf(b).includes(want)) part = want;
-    if (q.has('alt') || q.has('temp')) { const n = (k, d, lo, hi) => { const v = q.has(k) ? Number(q.get(k)) : d; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }; over.air = { alt_m: n('alt', 0, 0, 5000), temp_c: n('temp', 15, -20, 50) }; }
+    if (q.has('alt') || q.has('temp')) { const n = (k, d, lo, hi) => { const v = q.has(k) ? Number(q.get(k)) : d; return isFinite(v) ? Math.max(lo, Math.min(hi, v)) : d; }; over.air = { alt_m: n('alt', 0, 0, 9000), temp_c: n('temp', 15, -20, 50) }; }
     if (b.kind !== 'parts') return true;
     for (const k of Object.keys(LISTS)) {
       const v = q.get(k); if (!v || k === 'prop') continue;
@@ -225,7 +225,7 @@
       h += `<div class="grid"><div><h3>Swap any part</h3>${Object.keys(LISTS).map(sel).join('')}
         <div class="field"><label for="pay">Payload</label><div><input type="range" id="pay" min="0" max="${maxPay(b)}" step="${maxPay(b) / 100}" value="${c.payload}"><output for="pay">${kg(c.payload)}</output></div></div>
         <h3 class="gap">Where will you fly?</h3>
-        <div class="field"><label for="alt">Altitude</label><div><input type="range" id="alt" min="0" max="5000" step="100" value="${air.alt_m}"><output for="alt">${air.alt_m} m above sea level</output></div></div>
+        <div class="field"><label for="alt">Altitude</label><div><input type="range" id="alt" min="0" max="9000" step="100" value="${air.alt_m}"><output for="alt">${air.alt_m} m above sea level</output></div></div>
         <div class="field"><label for="temp">Air temperature</label><div><input type="range" id="temp" min="-20" max="50" step="1" value="${air.temp_c}"><output for="temp">${air.temp_c} °C</output></div></div>
         ${over.air ? `<p class="note">The air there is ${Math.round(r.air * 100)}% as dense as standard air. ${r.hover_min ? `Hover time is ${mins(r.hover_min)}, against ${mins(A.analyse(b, db, { parts: over.parts, payload_g: over.payload_g }).hover_min)} in standard air.` : 'This build cannot hover there.'}</p>` : ''}
         <h3 style="margin-top:36px">Hover minutes against payload</h3>${chart(r)}</div>

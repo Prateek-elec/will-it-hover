@@ -62,7 +62,7 @@ The insides show a typical layout for each kind of part, not a teardown of the e
 - **You can open every part.** Click a motor, ESC, battery or GPS. It flies out, opens up, and the site explains what it is, how it works, why this build uses it and how it fails. It can read the explanation aloud.
 - **You can fly it.** Press Fly and race any aircraft around eight gates, in chase view or pilot view.
 - **You can build your own.** [Start here](https://prateek-elec.github.io/will-it-hover/#make). Say what the drone is for, then pick one part at a time. The best match is on top with its flight time and thrust, parts that will not work say why, and the drone comes together in 3D.
-- **Will it hover?** The builder tests your finished drone on a hot afternoon, a high mountain, an old battery and 20% extra weight, then names the one part to swap for the most extra flight time.
+- **Will it hover?** The builder tests your finished drone on a hot afternoon, a high mountain, an old battery, 20% extra weight and even the top of Mount Everest, then names the one part to swap for the most extra flight time.
 - **It finds a build for your job.** Say how much to carry and how long to hover. It tries every motor, propeller, ESC and battery in the data and shows what works.
 - **It knows thin air.** Set the altitude and temperature to see what they cost in flight time and thrust.
 - **It helps you finish.** A shopping list adds up your own local prices, and you can tick off build steps. Both are saved only in your browser.

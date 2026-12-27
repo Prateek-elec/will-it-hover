@@ -58,8 +58,11 @@ test('autopilot jobs only offer controllers that run an autopilot', () => {
 });
 
 test('will it hover: hard days are never easier than a normal one, and a hopeless load says no', () => {
-  for (const b of parts) { const D = P.days(A, b, db, {}, { payload_g: b.payload_g || 0 }), n = D[0]; for (const d of D) { assert.ok(d.min <= n.min + 1e-9 && d.twr <= n.twr + 1e-9, `${b.id} ${d.id}`); } assert.ok(D.at(-1).min <= Math.min(...D.map((d) => d.min)) + 1e-9, b.id); }
+  for (const b of parts) { const D = P.days(A, b, db, {}, { payload_g: b.payload_g || 0 }), n = D[0]; for (const d of D) { assert.ok(d.min <= n.min + 1e-9 && d.twr <= n.twr + 1e-9, `${b.id} ${d.id}`); } const W = D.find((d) => d.id === 'worst'); assert.ok(W.min <= Math.min(...D.filter((d) => d.id !== 'everest').map((d) => d.min)) + 1e-9, b.id); }
   const b = builds.find((x) => x.id === 'cine-35'); assert.equal(P.days(A, b, db, {}, { payload_g: 6000 })[0].status, 'fail');
+  // The mapping drone hovers longest at home but cannot lift itself on Everest. The video shows this, so keep it true.
+  const G = (id) => { const j = P.JOBS.find((x) => x.id === id), q = builds.find((x) => x.id === j.base), g = { payload_g: j.payload, minutes: j.minutes, want: j.want }; return P.days(A, q, db, P.complete(A, q, db, builds, {}, g).parts, g); };
+  const map = G('map'), carry = G('carry'); assert.ok(map[0].min > carry[0].min && map.at(-1).twr < 1 && map.at(-1).min === 0); assert.ok(carry.at(-1).twr > 1.3);
 });
 test('the suggested swap really adds time and no new problem', () => {
   let n = 0; for (const b of parts) { const base = A.analyse(b, db), s = P.swap(A, b, db, builds, { ...b.parts }, { payload_g: b.payload_g || 0 }); if (!s) continue; n++; assert.ok(s.to.hover_min >= base.hover_min + 1 || b.payload_g); assert.ok(s.to.checks.filter((k) => k.status === 'fail').length <= s.from.checks.filter((k) => k.status === 'fail').length); } assert.ok(n > 2);

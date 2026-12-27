@@ -81,7 +81,8 @@
     { id: 'high', name: 'High mountain', text: '3500 m, 5 °C', air: () => ({ alt_m: 3500, temp_c: 5 }) },
     { id: 'old', name: 'Old battery', text: '80% of its capacity left', cap: .8 },
     { id: 'heavy', name: 'Heavier than planned', text: '20% more weight', load: .2 },
-    { id: 'worst', name: 'All of it at once', text: '3500 m, 25 °C, old battery, 20% more weight', air: () => ({ alt_m: 3500, temp_c: 25 }), cap: .8, load: .2 }];
+    { id: 'worst', name: 'All of it at once', text: '3500 m, 25 °C, old battery, 20% more weight', air: () => ({ alt_m: 3500, temp_c: 25 }), cap: .8, load: .2 },
+    { id: 'everest', name: 'Top of Mount Everest', text: '8849 m, -42 °C, just for fun', air: () => ({ alt_m: 8849, temp_c: -42 }) }];
   function days(A, b, db, parts, goal) {
     const air = goal.air || { alt_m: 0, temp_c: 15 }, load = goal.payload_g || 0, run = (d, extra) => A.analyse(b, db, { parts, payload_g: load + extra, air: d.air ? d.air(air) : air }), base = run({}, 0);
     return DAYS.map((d) => { const r = run(d, d.load ? base.auw_g * d.load : 0), min = r.hover_min ? r.hover_min * (d.cap || 1) : 0, twr = r.twr; return { ...d, min, twr, status: !min || twr < 1.3 ? 'fail' : twr < Math.min(2, b.min_twr || 2) || min < 3 ? 'warn' : 'pass' }; });
