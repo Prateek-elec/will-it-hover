@@ -1,5 +1,5 @@
 (function () {
-  const { db, builds, proof } = window.ATLAS_DATA, A = window.Atlas, D = window.AtlasDraw;
+  const { db, builds, proof, real } = window.ATLAS_DATA, A = window.Atlas, D = window.AtlasDraw;
   const $ = (s) => document.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const kg = (g) => g < 1000 ? Math.round(g / 10) * 10 + ' g' : (g / 1000).toFixed(g < 10000 ? 2 : 1) + ' kg';
@@ -342,8 +342,13 @@
     return `<tr data-id="${b.id}"><td><a href="#build=${b.id}">${esc(b.name)}</a></td><td>${r ? `<div class="bar" style="--k:${HUE[b.id]}"><i style="width:${(r.hover_min / best * 70).toFixed(1)}%"></i><span>${mins(r, true).replace(' to ', '–')} min</span></div>` : 'See build'}</td><td class="n">${esc(b.weight_label || 'Not recorded')}</td><td class="n">${r ? r.twr.toFixed(1) + ':1' : '-'}</td><td>${esc(b.level)}</td><td>${esc(proof[b.proof][0])}</td></tr>`;
   }).join('') + '</tbody>';
   $('#cmp').onclick = (e) => { const t = e.target.closest('tr[data-id]'); if (t) { e.preventDefault(); go(t.dataset.id); scrollTo({ top: 0 }); } };
-  const pub = builds.filter((b) => b.published_hover_min).map((b) => { const m = A.published(b, db).hover_min; return `${b.published_name}: Holybro says about ${b.published_hover_min} minutes, we calculate ${m.toFixed(0)} (${m > b.published_hover_min ? '+' : ''}${((m / b.published_hover_min - 1) * 100).toFixed(0)} %)`; });
-  $('#valid').textContent = `${pub.join('. ')}. Two checks do not prove every build, and both use test data from similar parts. Expect a difference of 15 % or more, and send us your measured times.`;
+  const RB = real.map((x) => A.real(x, db, builds)), RS = A.realSum(RB), two = (a, z) => a === z ? `${a}` : `${a} to ${z}`;
+  $('#real-sum').textContent = `We set the calculator to the weight and battery of drones that other people built and timed. In ${RS.n} comparisons, ${RS.hit} match, ${RS.near} are within 15 %, and ${RS.off} is far off.`;
+  $('#real-t').innerHTML = '<thead><tr><th>Drone</th><th class="n">Weight</th><th>They say</th><th>We calculate</th><th>Result</th></tr></thead><tbody>' + real.map((x, i) => {
+    const q = RB[i], bad = Math.abs(q.gap) > 0.15;
+    return `<tr><td><a href="${esc(x.link)}">${esc(x.name)}</a>${x.note ? `<small>${esc(x.note)}</small>` : ''}</td><td class="n" data-l="Weight">${x.auw_g ? `${x.auw_g} g` : 'Not given'}${q.own_g ? `<small>We estimate ${Math.round(q.own_g)} g</small>` : ''}</td><td data-l="They say">${two(...x.says)} min<small>${esc(x.how)}, from the ${esc(x.who)}</small></td><td data-l="We calculate">${two(Math.round(q.low), Math.round(q.high))} min</td><td data-l="Result" class="${bad ? 'off' : q.gap ? 'near' : 'hit'}">${q.gap ? `${Math.abs(q.gap * 100).toFixed(0)} % too ${q.gap > 0 ? 'high' : 'low'}` : 'Matches'}</td></tr>`;
+  }).join('') + '</tbody>';
+  $('#real-note').textContent = `Our own weight estimate was too high on all ${RS.heavy.length} drones where we could compare it, by ${RS.heavy[0]} to ${RS.heavy[RS.heavy.length - 1]} %. The result is measured from the nearest end of our range. ` + 'The motor and propeller are the closest size in our list, not always the same model. Makers do not say how empty their battery was at the end; we stop at 20 %. There is no tiny whoop here, because we have no thrust test for its motor. A few comparisons do not prove every build, so expect a difference of 15 % or more.';
   window.addEventListener('hashchange', () => { if (making) return; if (location.hash === '#make') return maker.open(); if (restore()) { render(); if (stage) { stage.rebuild(cur, over.parts); stage.select(cur.id); } const k = part; part = null; if (k) openPart(k); else closePart(true); scrollTo({ top: 0 }); } });
   if (Q.get('id')) cur = builds.find((b) => b.id === Q.get('id')) || cur;
   const wantMaker = location.hash === '#make'; restore(); search(); const way = window.AtlasFlight.route(() => mini(cur)); render(); way.build(); new MutationObserver(way.build).observe($('#build'), { childList: true }); boot().then(() => { if (wantMaker) maker.open(); });

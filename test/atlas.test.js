@@ -1,7 +1,7 @@
 const test = require('node:test'), assert = require('node:assert/strict');
 const { execFile } = require('node:child_process'), { promisify } = require('node:util'), path = require('node:path');
 const { A, ROOT, load, PROOF } = require('../scripts/lib.js');
-const { db, builds } = load(), run = promisify(execFile);
+const { db, builds, real } = load(), run = promisify(execFile);
 const get = (id) => builds.find((b) => b.id === id);
 const st = (r, id) => (r.checks.find((c) => c.id === id) || {}).status;
 
@@ -87,4 +87,15 @@ test('every recommended part has a product link, and ArduPilot links only appear
     for (const q of d) assert.ok(q.url.startsWith(`https://ardupilot.org/${b.plane ? 'plane' : 'copter'}/docs/`), q.url);
   }
   assert.ok(n > 20);
+});
+test('real builds: every row has a source, a sane result, and bad results stay in', () => {
+  const R = real.map((x) => A.real(x, db, builds)); assert.ok(real.length >= 8);
+  real.forEach((x, i) => {
+    assert.ok(x.link.startsWith('https://') && ['maker', 'reviewer', 'pilot'].includes(x.who) && x.says[0] <= x.says[1], x.name);
+    assert.ok(R[i].low > 0 && R[i].high >= R[i].low && Number.isFinite(R[i].gap), x.name);
+  });
+  const s = A.realSum(R); assert.equal(s.hit + s.near + s.off, s.n); assert.equal(s.off, R.filter((q) => Math.abs(q.gap) > 0.15).length);
+  assert.equal(s.off, 1, 'the text says "1 is far off", so change it if this number changes');
+  const nz = A.real(real.find((x) => /1400 mAh/.test(x.name)), db, builds); assert.ok(nz.own_g > 600 && nz.own_g < 800);
+  assert.ok(s.heavy.every((v) => v > 0), 'the text says the estimate was too high on all of them');
 });

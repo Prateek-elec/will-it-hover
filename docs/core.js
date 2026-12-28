@@ -241,5 +241,17 @@
   const vehicle = (b) => !/ardupilot/i.test(b.firmware) ? null : b.plane ? 'plane' : 'copter', wiki = (v, p) => `https://ardupilot.org/${v}/docs/${p}.html`;
   const docs = (b, text, flies) => { const v = flies === 'Betaflight' || /\b(Setup|Motors|Ports|Modes) tab\b/.test(text) ? null : vehicle(b); return v ? WIKI.filter((w) => w[0].test(text) && (!w[3] || w[3] === v)).map((w) => ({ name: w[2], url: wiki(v, w[1]) })) : []; };
   const partDoc = (b, kind, part) => { const v = vehicle(b); if (!v) return null; if (part && part.ardupilot) return { name: part.name, url: part.ardupilot }; const w = WIKI_PART[kind]; return w && (!w[2] || w[2] === v) ? { name: w[1], url: wiki(v, w[0]) } : null; };
-  return { guide, docs, partDoc, published, benchCells, fair, thrustAt, airRatio, atThrust, neighbourSpacing, resolve, analyse, weightLines, CELL_V, USABLE };
+  // A drone that somebody else weighed and flew. The calculator gets its real weight and battery size, so only the flight time is tested.
+  const real = (x, db, builds) => {
+    const b = builds.find((q) => q.id === x.build); let own = null, r;
+    if (x.published) r = published(b, db);
+    else {
+      const base = db.batteries.find((q) => q.id === b.parts.battery), d = { ...db, batteries: [...db.batteries, { ...base, ...x.battery, id: 'real' }] }, parts = { ...x.parts, battery: 'real' };
+      own = analyse(b, d, { parts, payload_g: 0 }).auw_g; r = analyse(b, d, { parts, payload_g: x.auw_g - own });
+    }
+    const low = r.hover_min_low, high = r.hover_min, [a, z] = x.says;
+    return { low, high, auw_g: x.auw_g || null, own_g: x.same_frame ? own : null, motor: r.config.motor.name, prop: r.config.prop.name, gap: low > z ? low / z - 1 : high < a ? high / a - 1 : 0 };
+  };
+  const realSum = (list) => ({ heavy: list.filter((q) => q.own_g).map((q) => Math.round((q.own_g / q.auw_g - 1) * 100)).sort((a, b) => a - b), n: list.length, hit: list.filter((q) => !q.gap).length, near: list.filter((q) => q.gap && Math.abs(q.gap) <= 0.15).length, off: list.filter((q) => Math.abs(q.gap) > 0.15).length });
+  return { guide, docs, partDoc, published, real, realSum, benchCells, fair, thrustAt, airRatio, atThrust, neighbourSpacing, resolve, analyse, weightLines, CELL_V, USABLE };
 });

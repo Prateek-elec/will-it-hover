@@ -41,14 +41,24 @@ Say what the drone is for and pick one part at a time. Parts that will not work 
 
 ## How accurate is it?
 
-We found two published hover times to test against:
+<!-- real:start -->
+We set the calculator to the weight and battery of drones that other people built and timed. In 8 comparisons, **3 match, 4 are within 15 %, and 1 is far off.**
 
-| Aircraft | Holybro says | We calculate |
-|---|---|---|
-| X500 V2, 5000 mAh, nothing extra on board | about 18 min | 16 min (12 % low) |
-| X650, 1200 g 10000 mAh battery, no payload | about 30 min | 34 min (12 % high) |
+| Drone | Real weight | Our own estimate | They say | We calculate | Result |
+|---|---:|---:|---|---|---|
+| [Holybro X500 V2, 5000 mAh](https://docs.holybro.com/drone-development-kit/px4-development-kit-x500v2) | not given | - | 18 min hover (maker) | 16 min | 12 % too low |
+| [Holybro X650, 10000 mAh](https://holybro.com/products/x650-kits) | not given | - | 30 min hover (maker) | 33–34 min | 11 % too high |
+| [iFlight Nazgul XL5 ECO, 5 inch, 1400 mAh](https://www.defiancerc.com/products/iflight-nazgul-xl5-eco-analog-6s-elrs-drone) | 652 g | 727 g | 7.5 min hover (maker) | 8–11 min | 12 % too high |
+| [iFlight Nazgul XL5 ECO V1.1, 5 inch, 1550 mAh](https://www.rotorama.com/assets/docs/bd994f4755911871ff049609a8582380/49764-1/nazgul-xl5-eco-v1.1-6s-pnp-manual-en.pdf) | 676 g | - | 11.5 min hover (maker) | 9–12 min | Matches |
+| [A pilot's own 5 inch, 1300 mAh](https://intofpv.com/archive/index.php/thread-19195.html) | 662 g | - | 8 min easy flying (pilot) | 8–10 min | Matches |
+| [SpeedyBee Bee35 cinewhoop, 1100 mAh](https://oscarliang.com/speedybee-bee35-cinewhoop/) | 502 g | 513 g | 6–7 min cruising (reviewer) | 7–8 min | Matches |
+| [iFlight Chimera7 ECO, 7.5 inch, 8000 mAh Li-ion](https://iflight-rc.eu/en-it/products/chimera7-eco-6s-analog) | 1556 g | 1663 g | 30 min hover (maker) | 26–28 min | 8 % too low |
+| [iFlight Chimera CX10 ECO, 10 inch, 8000 mAh Li-ion](https://iflight-rc.eu/en/products/chimera-cx10-eco-6s-analog) | 1706 g | 2144 g | 20 min hover (maker) | 31–34 min | 54 % too high |
 
-Both use bench data from a similar motor or propeller, because Holybro does not publish thrust tables. Two comparisons are not proof for every build, so expect a difference of 15 % or more. Known limits:
+Our own weight estimate was too high on all 4 drones where we could compare it, by 2 to 26 %. The result is measured from the nearest end of our range.
+<!-- real:end -->
+
+The motor and propeller are the closest size in our list, not always the same model. Makers do not say how empty their battery was at the end; we stop at 20 %. A few comparisons are not proof for every build, so expect a difference of 15 % or more. [Send us your own numbers](https://github.com/Prateek-elec/will-it-hover/issues/new?template=build-report.yml), good or bad. Known limits:
 
 - Small parts such as receivers, wires and screws use estimated weights. Each build page shows how much is estimated.
 - Light quads hover below the lowest throttle the maker tested, so their times are extrapolated.

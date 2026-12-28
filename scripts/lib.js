@@ -8,7 +8,7 @@ function load() {
   const builds = fs.readdirSync(path.join(ROOT, 'data/builds')).filter((f) => f.endsWith('.json'))
     .map((f) => read('data/builds/' + f)).sort((a, b) => a.order - b.order);
   for (const b of builds) if (b.kind === 'parts') b.weight_label = kg(A.analyse(b, db).auw_g);
-  return { db, builds };
+  return { db, builds, real: read('data/real-builds.json') };
 }
 const kg = (g) => g < 1000 ? `${Math.round(g / 10) * 10} g` : `${(g / 1000).toFixed(1)} kg`;
 const PROOF = {

@@ -4,13 +4,13 @@
 const fs = require('fs'), path = require('path');
 const { A, ROOT, load, kg, PROOF } = require('./lib.js');
 const X = require('../docs/explain.js');
-const { db, builds } = load(), checkOnly = process.argv.includes('--check'), stale = [];
+const { db, builds, real } = load(), checkOnly = process.argv.includes('--check'), stale = [];
 function put(rel, text) {
   const p = path.join(ROOT, rel), old = fs.existsSync(p) ? fs.readFileSync(p, 'utf8').replace(/\r\n/g, '\n') : null;
   if (old === text) return;
   if (checkOnly) stale.push(rel); else { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); }
 }
-put('docs/data.js', 'window.ATLAS_DATA=' + JSON.stringify({ db, builds, proof: PROOF }) + ';\n');
+put('docs/data.js', 'window.ATLAS_DATA=' + JSON.stringify({ db, builds, proof: PROOF, real }) + ';\n');
 
 const SITE = 'https://prateek-elec.github.io/will-it-hover/', has = (n) => fs.existsSync(path.join(ROOT, 'docs/assets/renders', n + '.jpg'));
 const kinds = (b) => X.partsOf(b, b.kind === 'parts' ? A.resolve(b, db) : null);
@@ -53,6 +53,10 @@ const table = '| Build | Weight | Hover time | Thrust-to-weight | Level | Proof 
 const pics = builds.filter((b) => has(b.id)).map((b) => `<a href="builds/${b.id}.md"><img src="docs/assets/renders/${b.id}.jpg" width="49%" alt="${b.name}"></a>`).join('\n');
 const slot = /(<!-- builds:start -->\n)[\s\S]*?(<!-- builds:end -->)/;
 if (!slot.test(readme)) throw new Error('README.md has lost its builds:start and builds:end markers');
-put('README.md', readme.replace(slot, (_, a, z) => `${a}${pics}\n\n${table}\n${z}`));
+const pct = (v) => `${Math.abs(v * 100).toFixed(0)} %`, two = (a, z) => a === z ? `${a}` : `${a}–${z}`, R = real.map((x) => A.real(x, db, builds)), S = A.realSum(R);
+const proofTable = `We set the calculator to the weight and battery of drones that other people built and timed. In ${S.n} comparisons, **${S.hit} match, ${S.near} are within 15 %, and ${S.off} is far off.**\n\n| Drone | Real weight | Our own estimate | They say | We calculate | Result |\n|---|---:|---:|---|---|---|\n` + real.map((x, i) => `| [${x.name}](${x.link}) | ${x.auw_g ? x.auw_g + ' g' : 'not given'} | ${R[i].own_g ? `${Math.round(R[i].own_g)} g` : '-'} | ${two(...x.says)} min ${x.how} (${x.who}) | ${two(Math.round(R[i].low), Math.round(R[i].high))} min | ${R[i].gap ? `${pct(R[i].gap)} too ${R[i].gap > 0 ? 'high' : 'low'}` : 'Matches'} |`).join('\n') + `\n\nOur own weight estimate was too high on all ${S.heavy.length} drones where we could compare it, by ${S.heavy[0]} to ${S.heavy[S.heavy.length - 1]} %. The result is measured from the nearest end of our range.`;
+const slot2 = /(<!-- real:start -->\n)[\s\S]*?(<!-- real:end -->)/;
+if (!slot2.test(readme)) throw new Error('README.md has lost its real:start and real:end markers');
+put('README.md', readme.replace(slot, (_, a, z) => `${a}${pics}\n\n${table}\n${z}`).replace(slot2, (_, a, z) => `${a}${proofTable}\n${z}`));
 if (stale.length) { console.error('Out of date, run "node scripts/generate.js":\n  ' + stale.join('\n  ')); process.exit(1); }
 console.log(checkOnly ? 'Generated files are up to date.' : `Generated ${builds.length} build pages.`);
